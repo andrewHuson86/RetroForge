@@ -66,3 +66,11 @@
 - `ValidationRunner::validate_asset` runs all supplied object validators for one definition. `validate_project` runs object validators for every registered asset, then all project validators, and aggregates every diagnostic.
 - The runner reports null assets and null validator entries as errors rather than silently skipping them. Validator implementations are responsible for assigning stable diagnostic codes and useful messages.
 - `format_diagnostics` emits one line per message, including severity, code, available asset/file/field context, object type, and message. Output preserves aggregation order.
+
+
+## Built-in validation rules (Phase 3.2)
+
+- `AssetMetadataValidator` checks every common metadata invariant independently and emits a separate error for each issue, including invalid IDs/kinds/schema versions/names and malformed dependency entries.
+- `AssetDependencyGraphValidator` reports missing dependency targets and directed dependency cycles using the shared resolver. Diagnostics include the referring asset where applicable and identify the `dependencies` field.
+- Both validators implement the Phase 3.1 interfaces and can be passed directly to `ValidationRunner`. They are read-only and deterministic for a stable registry.
+- The graph validator checks cross-asset reference integrity; it does not replace object-level metadata validation. Registering definitions still enforces the registry's existing metadata checks.

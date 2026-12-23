@@ -5,6 +5,7 @@ endif()
 add_executable(retroforge_tests
     test_project_foundation.cpp
     test_core_types.cpp
+    test_filesystem.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

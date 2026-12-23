@@ -42,3 +42,7 @@ CMake 3.25 or newer is required. CMakePresets.json provides Visual Studio 2026
 x64 configure settings and Debug/Release build and test presets. Tests and
 Catch2 fetching are controlled by RETROFORGE_BUILD_TESTS and
 RETROFORGE_FETCH_CATCH2; initial test configuration requires network access.
+
+## Phase 1.2 — File and resource utilities
+
+The shared core provides portable filesystem operations through `FileSystem`: text-file reads and writes, atomic replacement, directory creation and sorted enumeration, lowercase extension detection, relative resolution, and project-root-constrained resource resolution. The API reports operational failures using the existing `Result` and `Error` contracts. It uses the C++ standard library and platform-specific replacement behavior only where needed for atomic writes.

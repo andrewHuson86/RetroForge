@@ -39,3 +39,20 @@ Not executed in this environment. The code has not been compiled with MSVC or ru
 - EntityId allocation/lifetime policy is intentionally deferred.
 - Serialization support is deferred to Phase 2.
 - Logging sinks are interfaces only; concrete sinks are deferred.
+
+## 2026-12-23 — Phase 1.2 file and resource utilities
+**Branch:** phase-1-2-file-resource-utilities
+
+**Implemented**
+- Added shared `FileSystem` APIs for text-file I/O, atomic replacement, directory creation/enumeration, extension detection, relative resolution, and project resource-path validation.
+- Added temporary-directory unit tests for read/write, missing files, atomic replacement, enumeration, path traversal rejection, and extension handling.
+- Updated API contracts and architecture documentation.
+
+**Validation status**
+Implementation committed for local Windows/MSVC validation. No build or test result is claimed from this environment. Run the Debug and Release build/test presets before marking this milestone complete.
+
+**Known limitations**
+- Text-file APIs preserve bytes in `std::string`; they do not decode or validate UTF-8.
+- Atomic replacement relies on same-directory temporary files and platform rename/replace semantics; durability guarantees vary by filesystem.
+- Directory enumeration returns paths but does not impose file-only filtering.
+- Project path validation canonicalizes existing path components to detect symlink escapes, but callers must still account for filesystem changes between validation and later file access (TOCTOU).

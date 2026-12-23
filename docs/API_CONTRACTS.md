@@ -31,3 +31,13 @@
 - `Axis`, `Direction2D`, and `AssetKind` are shared, non-owning classification enums.
 
 These contracts intentionally avoid serialization formats and runtime allocation policy; those belong to later milestones.
+
+## File and resource utilities
+
+- `FileSystem::read_text_file` reads a file as bytes into a string; it does not perform text-encoding conversion.
+- `write_text_file` truncates or creates the destination and reports failures through `Result`.
+- `atomic_write_text_file` writes a sibling temporary file and replaces the destination atomically where the platform supports it (Windows uses replace-existing/write-through; POSIX uses rename).
+- Directory creation is idempotent when the target is already a directory. Enumeration returns sorted paths and can be recursive.
+- File extensions are returned in lowercase, including the leading dot.
+- Relative-path resolution requires a non-empty relative path. Project resource resolution additionally canonicalizes the candidate and rejects paths outside the canonical project root, including escapes through existing symlinks.
+- Resource paths are resolved, not required to exist; callers that need existence must check separately.

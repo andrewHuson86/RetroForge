@@ -168,8 +168,11 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Added eight Catch2 test cases for configuration validation, filtering, severity overrides, defaults, built-in profiles, and runner integration.
 - Updated API contracts, architecture, and data-format documentation.
 
-**Validation status**
-Implementation committed; local Windows/MSVC Debug and Release builds and tests are pending user verification.
+**Validation results**
+- Windows / Visual Studio 2026 Debug: build successful; 62/62 tests passed in 1.07 seconds.
+- Windows / Visual Studio 2026 Release: build successful; 62/62 tests passed in 0.79 seconds.
+
+**Status:** Phase 3.3 implementation and user-reported Debug/Release validation complete.
 
 **Known limitations**
 - Profile matching uses exact diagnostic codes; wildcard, category, and inheritance rules are not supported.

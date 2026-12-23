@@ -98,3 +98,18 @@ project-level dependency validator uses the shared dependency resolver to report
 missing targets and cycles with source-asset context. Both integrate directly
 with the Phase 3.1 validation runner and do not mutate asset definitions or the
 registry.
+
+
+## Phase 3.3 — Validation profiles
+
+Validation execution can be tailored to a workflow with `ValidationProfile`.
+Profiles configure individual diagnostics by their exact stable code, allowing
+a rule to be disabled or its severity to be overridden without coupling rule
+implementations to editor, runtime, or build policy. Unconfigured diagnostics
+retain their original severity and remain enabled.
+
+The editor profile presents missing dependency targets and dependency cycles
+as warnings while users are editing. Runtime and build profiles retain the
+validators' original severities, so dependency-integrity failures remain
+blocking. Existing runner calls use the strict build profile for backward-
+compatible behavior; callers can pass an explicit profile when needed.

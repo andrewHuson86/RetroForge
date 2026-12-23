@@ -149,7 +149,7 @@ User verified successful Debug and Release builds; all 47 tests passed in each c
 - Updated CMake, API contracts, architecture, data-format, and progress documentation.
 
 **Validation status**
-Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+User verified successful Debug and Release builds; all 54 tests passed in each configuration (0.92 seconds Debug, 0.71 seconds Release).
 
 **Known limitations**
 - Built-in rules cover only the common metadata and dependency graph; asset-type-specific payload rules will be added alongside concrete asset types.

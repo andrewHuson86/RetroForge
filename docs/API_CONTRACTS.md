@@ -104,3 +104,36 @@
 - SDL's video subsystem is process-global. The initial implementation assumes
   one owning \`WindowSystem\` instance at a time; multiple simultaneous window
   owners and subsystem coordination are not supported.
+
+
+## Pixel-art renderer (Phase 4.2)
+
+- `PixelArtRenderer::initialize` requires an initialized `WindowSystem` and a
+  positive logical resolution. The renderer creates and owns a fixed-size RGBA
+  render-target texture; SDL types remain hidden from the public API.
+- The `WindowSystem` must outlive the `PixelArtRenderer`. Shut down the renderer
+  before shutting down its window so its SDL textures are destroyed while the
+  SDL renderer is still valid.
+- `begin_frame` selects and clears the logical target and starts a new command
+  queue. Draw commands are accepted only between `begin_frame` and `present`.
+- Rectangles and sprites are ordered by ascending integer layer. Commands
+  submitted to the same layer preserve their submission order.
+- `create_texture` accepts tightly packed RGBA8 data containing exactly
+  `width * height * 4` bytes. Created textures use nearest-neighbor sampling
+  and alpha blending. The renderer owns the texture until it is destroyed or
+  the renderer shuts down.
+- A sprite source rectangle of `{0, 0, 0, 0}` means the complete texture;
+  otherwise it must be a positive rectangle within the texture bounds.
+  Destination rectangles must have positive dimensions. Tint and alpha are
+  applied per draw command.
+- A texture cannot be destroyed while a queued sprite command in the current
+  frame refers to it. Texture handles are local to their creating renderer.
+- `present` draws queued commands into the logical target, restores the window
+  target, clears letterbox space to opaque black, and scales the logical image
+  using nearest-neighbor sampling. Integer scale is selected when enabled and
+  it fits; smaller output sizes fall back to fractional scaling. The logical
+  resolution never changes in response to window resizing.
+- `calculate_presentation_rect` is a pure helper for testing the centered,
+  aspect-preserving output rectangle. Rendering is camera-independent; camera
+  transforms, entity integration, resource caching, and persistent sprite
+  definitions are intentionally outside this milestone.

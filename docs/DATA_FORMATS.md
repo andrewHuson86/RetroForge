@@ -119,3 +119,18 @@ the common metadata and dependency references already defined above:
 - Project-level dependency validation checks that every referenced target is
   registered and that the directed dependency graph contains no cycles.
 - Diagnostics are validation output only; they are not written into asset JSON.
+
+
+## Validation profiles (Phase 3.3)
+
+Validation profiles are execution policy, not serialized asset data. A profile
+maps exact diagnostic codes to settings:
+
+- `enabled`: whether diagnostics with that code are retained.
+- `severity_override`: optional replacement severity; when absent, the
+  validator-assigned severity is preserved.
+
+Codes not present in a profile remain enabled and unchanged. The built-in
+editor profile downgrades missing-dependency and dependency-cycle diagnostics
+to warnings; runtime and build profiles retain their original severities.
+Profiles are configured in code and are not written into asset JSON.

@@ -45,3 +45,21 @@ CMake package discovery, configure with:
 ```powershell
 cmake --preset windows-msvc -DRETROFORGE_FETCH_NLOHMANN_JSON=OFF
 ```
+
+
+## SDL3 window-system checks (Phase 4.1)
+
+The default configuration fetches the pinned SDL3 v3.2.10 source and builds
+the static SDL library. To use an installed SDL3 CMake package (version 3.2
+or newer), configure with:
+
+\`\`\`powershell
+cmake --preset windows-msvc -DRETROFORGE_FETCH_SDL3=OFF
+\`\`\`
+
+The unit tests cover pre-initialization behavior, invalid window
+configuration, and render-call error handling without requiring a display.
+The runtime executable is the interactive smoke test: launch it on a desktop,
+confirm that the window appears and clears, then close it to verify orderly
+shutdown. Headless CI environments may not be able to run this interactive
+smoke test.

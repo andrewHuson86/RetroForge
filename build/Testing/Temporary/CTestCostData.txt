@@ -1,4 +1,0 @@
-The project exposes a semantic version 1 0.0152309
-The engine links against the shared core 1 0.0151449
-The editor framework is a separate library 1 0.0139552
----

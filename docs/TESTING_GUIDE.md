@@ -49,7 +49,7 @@ cmake --preset windows-msvc -DRETROFORGE_FETCH_NLOHMANN_JSON=OFF
 
 ## SDL3 window-system checks (Phase 4.1)
 
-The default configuration fetches the pinned SDL3 v3.2.10 source and builds
+The default configuration fetches the pinned SDL3 v3.4.22 source and builds
 the static SDL library. To use an installed SDL3 CMake package (version 3.2
 or newer), configure with:
 

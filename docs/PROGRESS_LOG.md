@@ -69,7 +69,7 @@ User verified successful Debug and Release builds; all 14 tests passed in each c
 - Updated API, architecture, and data-format documentation.
 
 **Validation status**
-Implementation committed for local Windows/MSVC validation. Build and test results are pending; no successful result is claimed from this environment.
+User verified successful Debug and Release builds; all 21 tests passed in each configuration (0.36 seconds Debug, 0.29 seconds Release).
 
 **Known limitations**
 - Registry is intentionally single-threaded and requires external synchronization if shared across threads.

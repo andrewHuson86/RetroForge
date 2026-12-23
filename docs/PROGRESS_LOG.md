@@ -116,3 +116,24 @@ User verified successful Debug and Release builds; all 37 tests passed in each c
 - Resolution covers the entire registry; selecting a subset of roots is not supported in this milestone.
 - Cycle diagnostics report deterministic DFS back-edge cycles; a graph with overlapping cycles may yield multiple cycle paths.
 - Registry mutation during resolution is unsupported; callers must provide thread confinement or external synchronization.
+
+## 2026-12-23 — Phase 3.1 common validation system
+**Branch:** phase-3-1-common-validation
+
+**Implemented**
+- Added structured validation messages with info, warning, and error severities, stable caller-defined codes, and optional asset/file/field context.
+- Added ValidationResult aggregation, severity counts, and compilation eligibility checks; warnings remain non-blocking while errors prevent compilation.
+- Added extensible object-level and project-level validator interfaces.
+- Added ValidationRunner to execute validators across individual assets or an entire asset registry and aggregate all diagnostics.
+- Added explicit diagnostics for null assets and null validator entries.
+- Added readable, deterministic diagnostic formatting.
+- Added ten Catch2 test cases covering result states, severity behavior, aggregation, object and project validation, null inputs, and formatted output.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation status**
+Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+
+**Known limitations**
+- This milestone defines validator extension points; concrete domain rules for sprite, animation, map, item, and other asset types will be implemented with those asset types.
+- Validators execute synchronously and are expected not to mutate the registry or assets during validation.
+- Diagnostic codes are caller-defined strings; centralized code catalogs and localization are deferred.

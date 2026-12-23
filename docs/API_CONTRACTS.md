@@ -55,3 +55,14 @@
 - `AssetDependencyResolver::resolve` analyzes every registered definition without modifying the registry. It returns a dependency-first load order when the graph is valid; ties are resolved by ascending `AssetId`.
 - Missing references are returned with the source ID, missing target ID, and semantic role. Circular references are returned as deterministic closed paths (the first ID is repeated at the end). If either diagnostic collection is non-empty, the load-order vector is empty rather than exposing a misleading partial order.
 - Resolution diagnostics are sorted deterministically. The resolver is single-threaded and expects the registry not to be mutated during the call.
+
+## Validation framework (Phase 3.1)
+
+- `ValidationSeverity` distinguishes informational messages, warnings, and errors.
+- A `ValidationMessage` carries a stable caller-defined code, human-readable message, optional asset ID, object type, field path, and file path.
+- `ValidationResult` preserves diagnostic insertion order, supports aggregation, and exposes severity counts. Warnings and informational messages do not prevent compilation; any error makes `can_compile()` false.
+- `IObjectValidator` supplies rules for one `AssetDefinition`; future concrete asset validators can specialize these rules without changing the runner.
+- `IProjectValidator` supplies project-wide rules and receives the read-only `AssetRegistry`.
+- `ValidationRunner::validate_asset` runs all supplied object validators for one definition. `validate_project` runs object validators for every registered asset, then all project validators, and aggregates every diagnostic.
+- The runner reports null assets and null validator entries as errors rather than silently skipping them. Validator implementations are responsible for assigning stable diagnostic codes and useful messages.
+- `format_diagnostics` emits one line per message, including severity, code, available asset/file/field context, object type, and message. Output preserves aggregation order.

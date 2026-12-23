@@ -95,3 +95,15 @@ are reported with the source asset ID, target asset ID, and role. Directed
 cycles are reported as closed paths with the first ID repeated at the end.
 When any missing target or cycle is found, the sequence is empty; callers must
 correct the graph before attempting an ordered load.
+
+## Validation diagnostics (Phase 3.1)
+
+Validation diagnostics are runtime output, not a new serialized asset format.
+Each message contains a severity (`info`, `warning`, or `error`), a
+caller-defined stable code, and a human-readable message. Optional context
+identifies an asset ID, object type, field path, and source file path.
+
+A validation result is an ordered collection of messages. Multiple validators
+can contribute diagnostics to the same result. Informational messages and
+warnings do not block compilation; one or more errors do. Formatted output
+presents one diagnostic per line while retaining the result's insertion order.

@@ -73,3 +73,17 @@ a closed ID path. When the graph is invalid, no load order is returned, so
 callers cannot accidentally treat a partial traversal as a safe load sequence.
 `AssetRegistry` remains externally synchronized and must not be mutated during
 resolution.
+
+## Phase 3.1 — Common validation system
+
+The shared core provides a reusable validation layer for asset-level and
+project-wide rules. Validators return structured messages rather than stopping
+at the first failure. Results aggregate informational messages, warnings, and
+errors; warnings remain non-blocking, while any error prevents compilation.
+
+Object validators inspect one asset definition. Project validators inspect the
+asset registry as a whole. A common runner executes both categories and
+aggregates their output. Diagnostics can include stable codes, asset IDs, file
+paths, field paths, and object types, and can be rendered as readable text.
+The framework defines the extension points; concrete validation rules for
+future asset types are added alongside those types.

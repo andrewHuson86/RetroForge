@@ -30,8 +30,6 @@
 - `Color` stores 8-bit RGBA channels; alpha defaults to 255.
 - `Axis`, `Direction2D`, and `AssetKind` are shared, non-owning classification enums.
 
-These contracts intentionally avoid serialization formats and runtime allocation policy; those belong to later milestones.
-
 ## File and resource utilities
 
 - `FileSystem::read_text_file` reads a file as bytes into a string; it does not perform text-encoding conversion.
@@ -41,3 +39,12 @@ These contracts intentionally avoid serialization formats and runtime allocation
 - File extensions are returned in lowercase, including the leading dot.
 - Relative-path resolution requires a non-empty relative path. Project resource resolution additionally canonicalizes the candidate and rejects paths outside the canonical project root, including escapes through existing symlinks.
 - Resource paths are resolved, not required to exist; callers that need existence must check separately.
+
+## Shared asset model
+
+- `AssetMetadata` contains the stable `AssetId`, concrete `AssetKind`, schema `VersionId`, non-empty display name, optional description, and dependency references.
+- Metadata validation rejects null IDs, unknown kinds, schema major version zero, blank display names or dependency roles, null/self dependencies, and duplicate dependency IDs.
+- `AssetDefinition` is an immutable-facing polymorphic definition contract. It stores reusable metadata only; mutable per-game or per-playthrough state belongs to runtime instances and is not represented here.
+- `IAssetDefinitionCodec` is a format-independent serialization boundary. Concrete format implementations must declare their supported asset kind and return failures through `Result`. The JSON codec and concrete data-format rules are Phase 2.2.
+- `AssetRegistry` owns shared immutable definitions keyed by `AssetId`. Registration rejects null, invalid, or duplicate definitions. Lookup reports invalid IDs and missing assets as structured errors.
+- Registry enumeration is deterministic by ascending `AssetId`. The registry is not internally synchronized; its owning subsystem is responsible for thread confinement or external synchronization.

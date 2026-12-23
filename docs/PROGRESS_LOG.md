@@ -32,12 +32,11 @@ test result is claimed.
 - Added Catch2 tests for identifiers, results, vector arithmetic, and geometry.
 
 **Validation status**
-Not executed in this environment. The code has not been compiled with MSVC or run under CTest. The user should configure/build Debug and Release and run CTest locally before treating this milestone as complete.
+User verified successful Debug and Release builds; all 8 tests passed in each configuration.
 
 **Known limitations**
 - AssetId generation relies on the implementation's std::random_device quality; it is not a cryptographic security primitive.
 - EntityId allocation/lifetime policy is intentionally deferred.
-- Serialization support is deferred to Phase 2.
 - Logging sinks are interfaces only; concrete sinks are deferred.
 
 ## 2026-12-23 — Phase 1.2 file and resource utilities
@@ -49,10 +48,31 @@ Not executed in this environment. The code has not been compiled with MSVC or ru
 - Updated API contracts and architecture documentation.
 
 **Validation status**
-Implementation committed for local Windows/MSVC validation. No build or test result is claimed from this environment. Run the Debug and Release build/test presets before marking this milestone complete.
+User verified successful Debug and Release builds; all 14 tests passed in each configuration.
 
 **Known limitations**
 - Text-file APIs preserve bytes in `std::string`; they do not decode or validate UTF-8.
 - Atomic replacement relies on same-directory temporary files and platform rename/replace semantics; durability guarantees vary by filesystem.
 - Directory enumeration returns paths but does not impose file-only filtering.
 - Project path validation canonicalizes existing path components to detect symlink escapes, but callers must still account for filesystem changes between validation and later file access (TOCTOU).
+
+## 2026-12-23 — Phase 2.1 shared asset model
+**Branch:** phase-2-1-shared-asset-model
+
+**Implemented**
+- Added common asset metadata: stable ID, concrete kind, schema version, display name, description, and dependency references.
+- Added metadata validation for required fields and invalid/duplicate dependency references.
+- Added immutable-facing polymorphic asset definitions, distinct from runtime instances.
+- Added a format-independent asset definition codec interface for later JSON integration.
+- Added an asset registry with registration, ID lookup, duplicate detection, and deterministic enumeration.
+- Added unit tests for metadata validation, registration, lookup, duplicate rejection, deterministic ordering, and definition/runtime separation.
+- Updated API, architecture, and data-format documentation.
+
+**Validation status**
+Implementation committed for local Windows/MSVC validation. Build and test results are pending; no successful result is claimed from this environment.
+
+**Known limitations**
+- Registry is intentionally single-threaded and requires external synchronization if shared across threads.
+- Dependency target existence and graph/cycle validation are deferred to Phase 2.3.
+- JSON serialization implementation and schema policies are deferred to Phase 2.2.
+- No concrete game asset types or runtime instances are introduced in this milestone.

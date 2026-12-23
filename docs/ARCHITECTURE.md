@@ -30,19 +30,19 @@ The core module remains independent of SDL3, editor code, and platform-specific
 APIs. Asset ID generation uses the standard library random source; identifiers
 can be parsed, formatted, compared, and hashed.
 
-## Dependency policy
-
-CMake FetchContent retrieves Catch2 v3.8.1 for tests. Catch2 is test-only and is
-not linked into runtime libraries. SDL3 will be evaluated at the first milestone
-that needs platform, window, input, audio, or rendering functionality. Dear ImGui
-will be introduced with the editor UI milestone. Record each dependency's purpose
-and license in THIRD_PARTY_LICENSES.md.
-
-CMake 3.25 or newer is required. CMakePresets.json provides Visual Studio 2026
-x64 configure settings and Debug/Release build and test presets. Tests and
-Catch2 fetching are controlled by RETROFORGE_BUILD_TESTS and
-RETROFORGE_FETCH_CATCH2; initial test configuration requires network access.
-
 ## Phase 1.2 — File and resource utilities
 
 The shared core provides portable filesystem operations through `FileSystem`: text-file reads and writes, atomic replacement, directory creation and sorted enumeration, lowercase extension detection, relative resolution, and project-root-constrained resource resolution. The API reports operational failures using the existing `Result` and `Error` contracts. It uses the C++ standard library and platform-specific replacement behavior only where needed for atomic writes.
+
+## Phase 2.1 — Shared asset model
+
+The shared core now defines a common asset metadata and definition contract.
+Definitions carry stable IDs, an asset kind, schema version, display name,
+description, and explicit dependency references. Metadata is validated before
+registration. The asset registry owns immutable-facing definition objects,
+supports ID lookup and deterministic enumeration, and rejects duplicate IDs.
+
+Definitions are deliberately distinct from runtime instances: this milestone
+does not create entity instances or hold mutable gameplay state. A
+format-independent codec interface establishes the serialization boundary;
+the concrete JSON implementation is deferred to Phase 2.2.

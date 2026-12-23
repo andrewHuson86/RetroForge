@@ -176,7 +176,11 @@ core::Result<void> WindowSystem::render_frame(core::Color clear_color)
             make_sdl_error("window.render_failed", "Renderer clear failed"));
     }
 
-    SDL_RenderPresent(renderer_);
+    if (!SDL_RenderPresent(renderer_)) {
+        return core::Result<void>::failure(
+            make_sdl_error("window.present_failed", "Renderer presentation failed"));
+    }
+
     return core::Result<void>::success();
 }
 

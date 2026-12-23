@@ -74,3 +74,13 @@
 - `AssetDependencyGraphValidator` reports missing dependency targets and directed dependency cycles using the shared resolver. Diagnostics include the referring asset where applicable and identify the `dependencies` field.
 - Both validators implement the Phase 3.1 interfaces and can be passed directly to `ValidationRunner`. They are read-only and deterministic for a stable registry.
 - The graph validator checks cross-asset reference integrity; it does not replace object-level metadata validation. Registering definitions still enforces the registry's existing metadata checks.
+
+
+## Validation profiles (Phase 3.3)
+
+- `ValidationProfile` configures diagnostics by exact, stable diagnostic code. Unconfigured codes remain enabled and retain the severity assigned by the validator.
+- Each configured rule can be disabled or assigned a severity override (`info`, `warning`, or `error`). Overrides change the resulting diagnostic severity and therefore affect `ValidationResult::can_compile()`.
+- Empty diagnostic codes are rejected with a structured `invalid_argument` result. Reconfiguring a code replaces its prior settings.
+- `ValidationRunner` retains its original overloads, which use the strict build profile, and adds overloads accepting an explicit profile.
+- The editor profile reports missing dependency targets and dependency cycles as warnings so incomplete work remains visible without blocking an editor workflow. Runtime and build profiles retain validator-assigned severities; dependency graph errors therefore remain compilation-blocking.
+- Profiles are applied after validators execute. They do not change validator behavior, mutate assets, or alter registry contents.

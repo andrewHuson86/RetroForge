@@ -13,35 +13,35 @@ TEST_CASE("Pixel-art presentation uses the full output at an exact integer scale
 {
     const auto rect = calculate_presentation_rect(960, 540, 320, 180);
 
-    REQUIRE(rect == PresentationRect{0, 0, 960, 540});
+    REQUIRE((rect == PresentationRect{0, 0, 960, 540}));
 }
 
 TEST_CASE("Pixel-art presentation letterboxes while preserving integer pixel scale")
 {
     const auto rect = calculate_presentation_rect(800, 600, 320, 180, true);
 
-    REQUIRE(rect == PresentationRect{80, 120, 640, 360});
+    REQUIRE((rect == PresentationRect{80, 120, 640, 360}));
 }
 
 TEST_CASE("Pixel-art presentation uses fractional scaling when integer scaling is disabled")
 {
     const auto rect = calculate_presentation_rect(800, 600, 320, 180, false);
 
-    REQUIRE(rect == PresentationRect{0, 75, 800, 450});
+    REQUIRE((rect == PresentationRect{0, 75, 800, 450}));
 }
 
 TEST_CASE("Pixel-art presentation falls back to fractional scale when output is smaller")
 {
     const auto rect = calculate_presentation_rect(160, 90, 320, 180, true);
 
-    REQUIRE(rect == PresentationRect{0, 0, 160, 90});
+    REQUIRE((rect == PresentationRect{0, 0, 160, 90}));
 }
 
 TEST_CASE("Pixel-art presentation centers the largest integer-scaled image")
 {
     const auto rect = calculate_presentation_rect(1000, 700, 320, 180, true);
 
-    REQUIRE(rect == PresentationRect{20, 80, 960, 540});
+    REQUIRE((rect == PresentationRect{20, 80, 960, 540}));
 }
 
 TEST_CASE("Pixel-art presentation returns an empty rectangle for invalid dimensions")

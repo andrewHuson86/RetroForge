@@ -1,0 +1,198 @@
+#include <retroforge/engine/window_system.hpp>
+
+#include <SDL3/SDL.h>
+
+#include <string>
+
+namespace retroforge::engine {
+namespace {
+
+core::Error make_sdl_error(std::string code, std::string operation)
+{
+    const char* detail = SDL_GetError();
+    if (detail != nullptr && detail[0] != '\0') {
+        operation += ": ";
+        operation += detail;
+    }
+
+    return {
+        core::ErrorCategory::internal,
+        std::move(code),
+        std::move(operation)
+    };
+}
+
+core::Result<void> validate_config(const WindowConfig& config)
+{
+    if (config.title.empty()) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::invalid_argument,
+            "window.title.empty",
+            "Window title must not be empty."
+        });
+    }
+    if (config.width <= 0 || config.height <= 0) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::invalid_argument,
+            "window.size.invalid",
+            "Window width and height must both be greater than zero."
+        });
+    }
+    return core::Result<void>::success();
+}
+
+} // namespace
+
+WindowSystem::~WindowSystem()
+{
+    shutdown();
+}
+
+core::Result<void> WindowSystem::initialize(const WindowConfig& config)
+{
+    if (initialized_) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::already_exists,
+            "window.already_initialized",
+            "WindowSystem is already initialized."
+        });
+    }
+
+    const auto config_result = validate_config(config);
+    if (!config_result) {
+        return config_result;
+    }
+
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        return core::Result<void>::failure(
+            make_sdl_error("window.sdl_init_failed", "SDL video initialization failed"));
+    }
+
+    SDL_WindowFlags flags = 0;
+    if (config.resizable) {
+        flags |= SDL_WINDOW_RESIZABLE;
+    }
+    if (config.high_dpi) {
+        flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    }
+
+    window_ = SDL_CreateWindow(config.title.c_str(), config.width, config.height, flags);
+    if (window_ == nullptr) {
+        const auto error = make_sdl_error("window.create_failed", "Window creation failed");
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return core::Result<void>::failure(error);
+    }
+
+    renderer_ = SDL_CreateRenderer(window_, nullptr);
+    if (renderer_ == nullptr) {
+        const auto error = make_sdl_error("window.renderer_create_failed", "Renderer creation failed");
+        SDL_DestroyWindow(window_);
+        window_ = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return core::Result<void>::failure(error);
+    }
+
+    window_id_ = SDL_GetWindowID(window_);
+    width_ = config.width;
+    height_ = config.height;
+    initialized_ = true;
+    open_ = true;
+    return core::Result<void>::success();
+}
+
+void WindowSystem::shutdown() noexcept
+{
+    if (renderer_ != nullptr) {
+        SDL_DestroyRenderer(renderer_);
+        renderer_ = nullptr;
+    }
+    if (window_ != nullptr) {
+        SDL_DestroyWindow(window_);
+        window_ = nullptr;
+    }
+    if (initialized_) {
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    }
+
+    window_id_ = 0;
+    width_ = 0;
+    height_ = 0;
+    initialized_ = false;
+    open_ = false;
+}
+
+bool WindowSystem::is_initialized() const noexcept
+{
+    return initialized_;
+}
+
+bool WindowSystem::is_open() const noexcept
+{
+    return initialized_ && open_;
+}
+
+std::vector<WindowEvent> WindowSystem::poll_events()
+{
+    std::vector<WindowEvent> events;
+    if (!initialized_) {
+        return events;
+    }
+
+    SDL_Event event{};
+    while (SDL_PollEvent(&event)) {
+        if (event.type == SDL_EVENT_QUIT) {
+            open_ = false;
+            events.push_back({WindowEventType::quit_requested, width_, height_});
+        } else if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
+                   event.window.windowID == window_id_) {
+            open_ = false;
+            events.push_back({WindowEventType::quit_requested, width_, height_});
+        } else if ((event.type == SDL_EVENT_WINDOW_RESIZED ||
+                    event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) &&
+                   event.window.windowID == window_id_) {
+            width_ = event.window.data1;
+            height_ = event.window.data2;
+            events.push_back({WindowEventType::resized, width_, height_});
+        }
+    }
+
+    return events;
+}
+
+core::Result<void> WindowSystem::render_frame(core::Color clear_color)
+{
+    if (!initialized_ || renderer_ == nullptr) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::internal,
+            "window.not_initialized",
+            "Cannot render because WindowSystem is not initialized."
+        });
+    }
+
+    if (!SDL_SetRenderDrawColor(renderer_, clear_color.r, clear_color.g,
+                                clear_color.b, clear_color.a) ||
+        !SDL_RenderClear(renderer_)) {
+        return core::Result<void>::failure(
+            make_sdl_error("window.render_failed", "Renderer clear failed"));
+    }
+
+    SDL_RenderPresent(renderer_);
+    return core::Result<void>::success();
+}
+
+void WindowSystem::request_close() noexcept
+{
+    open_ = false;
+}
+
+int WindowSystem::width() const noexcept
+{
+    return width_;
+}
+
+int WindowSystem::height() const noexcept
+{
+    return height_;
+}
+
+} // namespace retroforge::engine

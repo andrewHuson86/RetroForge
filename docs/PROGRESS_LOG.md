@@ -97,3 +97,22 @@ User verified successful Debug and Release builds; all 30 tests passed in each c
 - The codec deserializes to a metadata-only `AssetDefinition`; concrete typed asset factories and payload serialization are deferred until concrete asset types are defined.
 - Asset schema versions are preserved but not migrated. Only the JSON envelope format version is checked for compatibility.
 - Unknown JSON object members are ignored; required members and known member types are validated.
+
+## 2026-12-23 — Phase 2.3 asset dependency and reference resolution
+**Branch:** phase-2-3-asset-dependency-resolution
+
+**Implemented**
+- Added a complete-registry dependency resolver with deterministic depth-first traversal and dependency-first ordering.
+- Added structured diagnostics for missing references, including source asset, target asset, and dependency role.
+- Added closed-path diagnostics for directed dependency cycles.
+- Ensured invalid graphs return no load order rather than a partial sequence; registry contents are not modified.
+- Added seven Catch2 test cases for empty graphs, ordering, deterministic tie-breaking, missing references, cycles, shared dependencies, and combined diagnostics.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation status**
+Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+
+**Known limitations**
+- Resolution covers the entire registry; selecting a subset of roots is not supported in this milestone.
+- Cycle diagnostics report deterministic DFS back-edge cycles; a graph with overlapping cycles may yield multiple cycle paths.
+- Registry mutation during resolution is unsupported; callers must provide thread confinement or external synchronization.

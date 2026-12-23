@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <retroforge/core/asset_registry.hpp>
@@ -70,7 +71,7 @@ public:
     [[nodiscard]] Result<void> configure_rule(
         std::string diagnostic_code, ValidationRuleSettings settings);
     [[nodiscard]] const ValidationRuleSettings* rule_settings(
-        std::string_view diagnostic_code) const noexcept;
+        std::string_view diagnostic_code) const;
     [[nodiscard]] ValidationResult apply(const ValidationResult& result) const;
     [[nodiscard]] const std::string& name() const noexcept { return name_; }
 

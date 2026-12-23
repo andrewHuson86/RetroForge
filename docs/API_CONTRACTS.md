@@ -84,3 +84,23 @@
 - `ValidationRunner` retains its original overloads, which use the strict build profile, and adds overloads accepting an explicit profile.
 - The editor profile reports missing dependency targets and dependency cycles as warnings so incomplete work remains visible without blocking an editor workflow. Runtime and build profiles retain validator-assigned severities; dependency graph errors therefore remain compilation-blocking.
 - Profiles are applied after validators execute. They do not change validator behavior, mutate assets, or alter registry contents.
+
+
+## Window and rendering system (Phase 4.1)
+
+- \`WindowSystem\` owns SDL video-subsystem initialization, one SDL window, and
+  its SDL renderer. It is non-copyable and shuts down automatically on
+  destruction; callers may also call \`shutdown()\` explicitly.
+- \`WindowConfig\` supplies a non-empty title, positive initial dimensions,
+  resizability, and high-DPI window preference. Invalid configuration is
+  rejected before SDL is initialized.
+- Initialization and frame-rendering failures are returned through the shared
+  \`Result<void>\` contract with SDL error details.
+- \`poll_events()\` returns quit-requested and window-resized events for the
+  owned window. A quit event also changes \`is_open()\` to false.
+- \`render_frame(Color)\` clears and presents the window using the supplied
+  RGBA clear color. It is a minimal renderer smoke path, not yet a sprite or
+  logical-resolution renderer.
+- SDL's video subsystem is process-global. The initial implementation assumes
+  one owning \`WindowSystem\` instance at a time; multiple simultaneous window
+  owners and subsystem coordination are not supported.

@@ -89,7 +89,16 @@ public:
     [[nodiscard]] core::Result<void> present();
 
 private:
-    struct DrawCommand;
+    struct DrawCommand {
+        enum class Type { rectangle, sprite };
+
+        Type type{Type::rectangle};
+        core::RectI destination{};
+        core::Color color{};
+        SpriteDrawCommand sprite{};
+        int layer{};
+        std::uint64_t sequence{};
+    };
 
     SDL_Renderer* renderer_{};
     SDL_Texture* logical_target_{};

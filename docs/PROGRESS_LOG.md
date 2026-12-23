@@ -76,3 +76,24 @@ User verified successful Debug and Release builds; all 21 tests passed in each c
 - Dependency target existence and graph/cycle validation are deferred to Phase 2.3.
 - JSON serialization implementation and schema policies are deferred to Phase 2.2.
 - No concrete game asset types or runtime instances are introduced in this milestone.
+
+## 2026-12-23 — Phase 2.2 JSON asset serialization
+**Branch:** phase-2-2-json-serialization
+
+**Implemented**
+- Added a versioned `retroforge.asset` JSON envelope and `JsonAssetDefinitionCodec` for common asset metadata.
+- Added strict required-field and type validation for identifiers, asset kinds, schema versions, display names, and dependency references.
+- Added explicit errors for malformed JSON, invalid metadata, asset-kind mismatches, and unsupported envelope versions.
+- Defined additive unknown-field handling and documented the distinction between envelope format version and asset schema version.
+- Added nlohmann/json 3.12.0 as a pinned CMake dependency, with an option to use an installed package instead.
+- Added nine Catch2 test cases covering metadata round trips, output structure, malformed documents, version handling, kind checks, and invalid metadata.
+- Updated API, architecture, data-format, and testing documentation.
+
+**Validation status**
+Implementation committed for local Windows/MSVC validation. Build and test results are pending; no successful result is claimed from this environment.
+
+**Known limitations**
+- The current shared asset model has no typed payload contract; this codec serializes common metadata and dependency references only.
+- The codec deserializes to a metadata-only `AssetDefinition`; concrete typed asset factories and payload serialization are deferred until concrete asset types are defined.
+- Asset schema versions are preserved but not migrated. Only the JSON envelope format version is checked for compatibility.
+- Unknown JSON object members are ignored; required members and known member types are validated.

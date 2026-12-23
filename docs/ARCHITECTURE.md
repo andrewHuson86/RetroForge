@@ -161,3 +161,9 @@ key positions (scancodes) to `Key` values and reports focus loss. `InputState`
 maps keys to actions and has no SDL dependency. `FixedStepClock` turns elapsed
 time into fixed 60 Hz steps. Rendering still happens once per loop iteration,
 without interpolation. Controllers, rebinding and players belong to Phase 15.
+
+## Phase 5.1 — Resource manager
+
+`ResourceManager` in the engine decodes PNG files with SDL and hands RGBA8 pixels
+to the renderer, which still owns the textures and does all drawing. `ResourceId`
+is independent of resource kind, so audio, font and animation loaders can share it.

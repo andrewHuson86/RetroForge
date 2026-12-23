@@ -1,4 +1,5 @@
 #include <retroforge/engine/pixel_art_renderer.hpp>
+#include <retroforge/engine/resource_manager.hpp>
 #include <retroforge/engine/window_system.hpp>
 
 #include <SDL3/SDL.h>
@@ -152,6 +153,10 @@ void PixelArtRenderer::shutdown() noexcept
 {
     frame_open_ = false;
     commands_.clear();
+    if (resources_ != nullptr) {
+        resources_->detach_renderer();
+        resources_ = nullptr;
+    }
 
     if (renderer_ != nullptr && logical_target_ != nullptr) {
         SDL_SetRenderTarget(renderer_, nullptr);
@@ -287,6 +292,21 @@ core::Result<void> PixelArtRenderer::destroy_texture(TextureHandle texture)
     SDL_DestroyTexture(found->second);
     textures_.erase(found);
     return core::Result<void>::success();
+}
+
+void PixelArtRenderer::discard_texture(TextureHandle texture) noexcept
+{
+    std::erase_if(commands_, [texture](const DrawCommand& command) {
+        return command.type == DrawCommand::Type::sprite &&
+               command.sprite.texture == texture;
+    });
+    std::erase_if(textures_, [texture](const auto& entry) {
+        if (entry.first != texture) {
+            return false;
+        }
+        SDL_DestroyTexture(entry.second);
+        return true;
+    });
 }
 
 core::Result<void> PixelArtRenderer::begin_frame(core::Color clear_color)

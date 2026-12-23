@@ -13,6 +13,7 @@ struct SDL_Texture;
 
 namespace retroforge::engine {
 
+class ResourceManager;
 class WindowSystem;
 
 struct PixelArtRendererConfig {
@@ -89,6 +90,11 @@ public:
     [[nodiscard]] core::Result<void> present();
 
 private:
+    friend class ResourceManager;
+
+    // Destroys a texture along with any sprites queued for it.
+    void discard_texture(TextureHandle texture) noexcept;
+
     struct DrawCommand {
         enum class Type { rectangle, sprite };
 
@@ -103,6 +109,7 @@ private:
     SDL_Renderer* renderer_{};
     SDL_Texture* logical_target_{};
     WindowSystem* window_{};
+    ResourceManager* resources_{}; // Told when textures are destroyed.
     PixelArtRendererConfig config_{};
     std::vector<DrawCommand> commands_;
     std::vector<std::pair<TextureHandle, SDL_Texture*>> textures_;

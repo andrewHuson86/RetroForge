@@ -265,3 +265,17 @@ Diagonal movement is not normalised.
 
 **Validation:** Linux, GCC 13.3, Debug, headless (SDL dummy driver): 85/85 tests passed.
 Windows build, tests and F11 check have not been run. No leak checker was run.
+
+
+## 2026-12-23 — Phase 5.1 resource manager
+
+**Branch:** phase-5-1-resource-manager
+
+**Implemented:** `ResourceManager` (cached, reference-counted PNG textures),
+`executable_directory`, demo PNG, SDL minimum 3.4, five test cases.
+
+**Validation:** Linux, GCC 13.3, headless: Debug and Release built, 90/90 tests
+passed in each. Release runtime started from another directory with dummy drivers.
+
+**Not run:** Windows build and tests, visual check of the demo, leak checker,
+system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

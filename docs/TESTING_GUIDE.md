@@ -52,7 +52,7 @@ cmake --preset windows-msvc -DRETROFORGE_FETCH_NLOHMANN_JSON=OFF
 ## SDL3 window-system checks (Phase 4.1)
 
 The default configuration fetches the pinned SDL3 v3.4.22 source and builds
-the static SDL library. To use an installed SDL3 CMake package (version 3.2
+the static SDL library. To use an installed SDL3 CMake package (version 3.4
 or newer), configure with:
 
 ```powershell
@@ -92,3 +92,8 @@ Launch the runtime and confirm:
 - Escape closes the window.
 - F11 enters fullscreen and F11 again leaves it. The scene stays proportionate
   in both, and movement still works.
+
+## Resource checks (Phase 5.1)
+
+Launch the runtime from a directory other than the build output. The sprite,
+loaded from `assets/demo_sprite.png` beside the executable, must appear.

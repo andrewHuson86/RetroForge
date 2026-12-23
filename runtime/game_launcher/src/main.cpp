@@ -3,46 +3,13 @@
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
+#include <retroforge/engine/resource_manager.hpp>
 #include <retroforge/engine/window_system.hpp>
 
 #include <algorithm>
-#include <array>
 #include <chrono>
-#include <cstdint>
 #include <iostream>
 #include <thread>
-#include <vector>
-
-namespace {
-
-std::vector<std::uint8_t> make_test_sprite()
-{
-    constexpr int size = 16;
-    std::vector<std::uint8_t> pixels(size * size * 4, 0);
-
-    for (int y = 1; y < size - 1; ++y) {
-        for (int x = 1; x < size - 1; ++x) {
-            const bool border = x == 1 || y == 1 || x == size - 2 || y == size - 2;
-            const bool highlight = ((x / 3) + (y / 3)) % 2 == 0;
-            const std::size_t offset = static_cast<std::size_t>((y * size + x) * 4);
-            pixels[offset] = border ? 24 : (highlight ? 246 : 232);
-            pixels[offset + 1] = border ? 32 : (highlight ? 196 : 112);
-            pixels[offset + 2] = border ? 48 : (highlight ? 72 : 48);
-            pixels[offset + 3] = 255;
-        }
-    }
-
-    // Transparent two-pixel notches make the test image visibly sprite-like.
-    for (int y = 0; y < 3; ++y) {
-        for (const int x : std::array{4, 11}) {
-            const std::size_t offset = static_cast<std::size_t>((y * size + x) * 4);
-            pixels[offset + 3] = 0;
-        }
-    }
-    return pixels;
-}
-
-} // namespace
 
 int main()
 {
@@ -68,16 +35,25 @@ int main()
         return 1;
     }
 
-    const auto sprite_pixels = make_test_sprite();
-    const auto sprite_result = renderer.create_texture(16, 16, sprite_pixels);
-    if (!sprite_result) {
-        std::cerr << "Failed to create demonstration sprite: "
-                  << sprite_result.error().message << '\n';
-        renderer.shutdown();
-        window.shutdown();
+    retroforge::engine::ResourceManager resources;
+    const auto resources_ready = resources.initialize(renderer);
+    const auto base = retroforge::engine::executable_directory();
+    if (!resources_ready || !base) {
+        std::cerr << (!resources_ready ? resources_ready.error() : base.error()).message << '\n';
         return 1;
     }
-    const auto sprite = sprite_result.value();
+    const auto loaded = resources.load_texture(
+        "demo_sprite", base.value() / "assets" / "demo_sprite.png");
+    if (!loaded) {
+        std::cerr << loaded.error().message << '\n';
+        return 1;
+    }
+    const auto resource = resources.texture(loaded.value());
+    if (!resource) {
+        std::cerr << resource.error().message << '\n';
+        return 1;
+    }
+    const auto sprite = resource.value().texture;
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
@@ -172,6 +148,7 @@ int main()
         std::this_thread::sleep_for(std::chrono::milliseconds(4));
     }
 
+    resources.shutdown();
     renderer.shutdown();
     window.shutdown();
     return runtime_failed ? 1 : 0;

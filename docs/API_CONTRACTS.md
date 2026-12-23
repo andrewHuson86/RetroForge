@@ -152,3 +152,18 @@
   simulation step, not once per rendered frame.
 - `FixedStepClock::advance` returns 0 to `max_steps_per_frame` steps and drops
   whole steps beyond the cap.
+
+## Resource manager (Phase 5.1)
+
+- `ResourceManager` attaches to one initialized `PixelArtRenderer`, and a renderer
+  accepts one manager. Either may be shut down or destroyed first.
+- `load_texture(name, path)` loads a PNG and adds a reference. A loaded resource is
+  not read again. One name maps to one file while loaded; otherwise the request
+  fails with `resource.conflict`. Errors name the resource and path.
+- A `ResourceId` stays bound to its name for the manager's lifetime. It is not an
+  asset ID and must not be saved. The `TextureHandle` changes after a reload.
+- `release` unloads at zero references. It fails while the texture is queued in the
+  open frame. Manager shutdown drops queued sprites and unloads everything;
+  renderer shutdown also unloads everything.
+- Relative paths resolve against the working directory. Use
+  `executable_directory()` for files shipped beside the program.

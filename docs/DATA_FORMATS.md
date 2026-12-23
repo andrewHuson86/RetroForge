@@ -23,10 +23,61 @@ Asset definitions describe reusable project data. Runtime instances and
 mutable gameplay state are separate concepts and are not stored in
 `AssetDefinition` or `AssetRegistry`.
 
-## Serialization
+## JSON asset definition format (Phase 2.2)
 
-Phase 2.1 defines a format-independent `IAssetDefinitionCodec` boundary.
-The JSON representation, required-field policy, unknown-field policy,
-schema compatibility behavior, and concrete round-trip format are specified
-in Phase 2.2. No JSON dependency or serialized file format is introduced by
-the asset model milestone.
+The JSON codec stores the common metadata envelope. Typed asset payloads are
+not yet part of the shared asset model and are intentionally not serialized by
+this milestone. A future asset-type milestone can add typed payload contracts
+without changing the common envelope.
+
+Example:
+
+```json
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "kind": "sprite",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Hero",
+    "description": "Player character sprite",
+    "dependencies": [
+      {
+        "asset_id": "00000000-0000-4000-8000-000000000002",
+        "role": "texture"
+      }
+    ]
+  }
+}
+```
+
+### Format rules
+
+- `format` is the required marker `retroforge.asset`.
+- `format_version` is the required unsigned 32-bit envelope version. This
+  implementation supports version 1 and rejects other versions explicitly.
+- `asset.id` is a canonical UUID string accepted by `AssetId::parse`.
+- `asset.kind` is one of `texture`, `sprite`, `animation`, `map`,
+  `entity_definition`, `item_definition`, or `audio`.
+- `schema_version` contains non-negative 32-bit `major`, `minor`, and
+  `patch` integers. The metadata validator additionally requires major >= 1.
+- `display_name` is required and must pass common metadata validation.
+- `description` is optional when reading and defaults to an empty string;
+  writers always emit it.
+- `dependencies` is a required array. Each entry requires canonical
+  `asset_id` and non-empty `role` strings.
+- Unknown object members are ignored to permit additive forward-compatible
+  fields. Required members and their types are still validated.
+- The codec rejects malformed JSON, invalid metadata, mismatched asset kinds,
+  and unsupported envelope versions through structured serialization errors.
+- The codec preserves the asset schema version but does not migrate between
+  schema versions. Migration policy belongs to a later compatibility milestone.
+
+The implementation uses nlohmann/json 3.12.0. CMake fetches this pinned version
+by default; set `RETROFORGE_FETCH_NLOHMANN_JSON=OFF` to use an installed
+nlohmann_json package (version 3.11 or newer).

@@ -44,5 +44,17 @@ supports ID lookup and deterministic enumeration, and rejects duplicate IDs.
 
 Definitions are deliberately distinct from runtime instances: this milestone
 does not create entity instances or hold mutable gameplay state. A
-format-independent codec interface establishes the serialization boundary;
-the concrete JSON implementation is deferred to Phase 2.2.
+format-independent codec interface establishes the serialization boundary.
+
+## Phase 2.2 — JSON serialization
+
+The shared core implements `JsonAssetDefinitionCodec` for a versioned JSON
+metadata envelope. The codec validates required fields, types, identifiers,
+schema numbers, dependency references, and codec/asset kind compatibility.
+Unknown members are ignored for additive forward compatibility, while
+unsupported envelope versions fail explicitly.
+
+The current asset definition contract contains common metadata only, so this
+milestone does not invent a typed payload representation. The codec round-trips
+all common metadata and returns structured errors for malformed or invalid
+documents. Schema migration and concrete typed payloads remain future work.

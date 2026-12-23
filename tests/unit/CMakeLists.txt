@@ -7,6 +7,7 @@ add_executable(retroforge_tests
     test_core_types.cpp
     test_filesystem.cpp
     test_asset_model.cpp
+    test_json_asset_definition_codec.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

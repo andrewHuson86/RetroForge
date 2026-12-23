@@ -45,6 +45,8 @@
 - `AssetMetadata` contains the stable `AssetId`, concrete `AssetKind`, schema `VersionId`, non-empty display name, optional description, and dependency references.
 - Metadata validation rejects null IDs, unknown kinds, schema major version zero, blank display names or dependency roles, null/self dependencies, and duplicate dependency IDs.
 - `AssetDefinition` is an immutable-facing polymorphic definition contract. It stores reusable metadata only; mutable per-game or per-playthrough state belongs to runtime instances and is not represented here.
-- `IAssetDefinitionCodec` is a format-independent serialization boundary. Concrete format implementations must declare their supported asset kind and return failures through `Result`. The JSON codec and concrete data-format rules are Phase 2.2.
+- `IAssetDefinitionCodec` is the format-independent serialization boundary. Concrete codecs declare their supported asset kind and return failures through `Result`.
+- `JsonAssetDefinitionCodec` reads and writes the common metadata envelope using the version-1 `retroforge.asset` JSON format. It rejects unsupported envelope versions and kind mismatches. It preserves the asset schema version without performing migrations.
+- The current JSON codec serializes common metadata only; typed asset payloads are deferred until concrete asset-definition types exist.
 - `AssetRegistry` owns shared immutable definitions keyed by `AssetId`. Registration rejects null, invalid, or duplicate definitions. Lookup reports invalid IDs and missing assets as structured errors.
 - Registry enumeration is deterministic by ascending `AssetId`. The registry is not internally synchronized; its owning subsystem is responsible for thread confinement or external synchronization.

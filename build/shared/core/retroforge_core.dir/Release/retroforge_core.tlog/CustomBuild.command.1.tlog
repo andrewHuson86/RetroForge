@@ -1,0 +1,10 @@
+^S:\GAMEDEV\RETROFORGE\RETROFORGE\SHARED\CORE\CMAKELISTS.TXT
+setlocal
+S:\VS2026\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe -SS:/gameDev/RetroForge/RetroForge -BS:/gameDev/RetroForge/RetroForge/build --check-stamp-file S:/gameDev/RetroForge/RetroForge/build/shared/core/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

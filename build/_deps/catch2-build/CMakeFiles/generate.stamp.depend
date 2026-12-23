@@ -1,0 +1,7 @@
+# CMake generation dependency list for this directory.
+S:/VS2026/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakeDependentOption.cmake
+S:/VS2026/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/CMakePackageConfigHelpers.cmake
+S:/VS2026/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/GNUInstallDirs.cmake
+S:/VS2026/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-4.3/Modules/WriteBasicConfigVersionFile.cmake
+S:/gameDev/RetroForge/RetroForge/build/_deps/catch2-src/CMake/CatchConfigOptions.cmake
+S:/gameDev/RetroForge/RetroForge/build/_deps/catch2-src/CMakeLists.txt

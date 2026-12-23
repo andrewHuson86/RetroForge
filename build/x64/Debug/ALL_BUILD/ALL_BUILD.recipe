@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ProjectOutputs>
+    <ProjectOutput>
+      <FullPath>S:\gameDev\RetroForge\RetroForge\build\x64\Debug\ZERO_CHECK</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>S:\gameDev\RetroForge\RetroForge\build\runtime\game_launcher\Debug\retroforge_runtime.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>S:\gameDev\RetroForge\RetroForge\build\tests\unit\Debug\retroforge_tests.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>S:\gameDev\RetroForge\RetroForge\build\x64\Debug\ALL_BUILD</FullPath>
+    </ProjectOutput>
+  </ProjectOutputs>
+  <ContentFiles />
+  <SatelliteDlls />
+  <NonRecipeFileRefs />
+</Project>

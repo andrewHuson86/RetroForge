@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\e79b28cf86dde5c84b2815a276b1a12e\catch2-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\b16b4ca32ef1bda5f972e6c4f6cc17f2\catch2-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\aa9cbec7212e45819905e282daf437f9\catch2-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="S:\gameDev\RetroForge\RetroForge\build\_deps\catch2-subbuild\CMakeFiles\catch2-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{BA49288E-CAE7-31ED-9B62-C9AA4FC8ACCC}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

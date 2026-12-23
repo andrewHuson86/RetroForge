@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"S:/gameDev/RetroForge/RetroForge/build/_deps/catch2-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

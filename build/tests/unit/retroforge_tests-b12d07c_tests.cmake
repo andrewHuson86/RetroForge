@@ -1,0 +1,7 @@
+add_test( [==[The project exposes a semantic version]==] S:/gameDev/RetroForge/RetroForge/build/tests/unit/Debug/retroforge_tests.exe [==[The project exposes a semantic version]==]  )
+set_tests_properties( [==[The project exposes a semantic version]==] PROPERTIES WORKING_DIRECTORY S:/gameDev/RetroForge/RetroForge/build/tests/unit SKIP_RETURN_CODE 4)
+add_test( [==[The engine links against the shared core]==] S:/gameDev/RetroForge/RetroForge/build/tests/unit/Debug/retroforge_tests.exe [==[The engine links against the shared core]==]  )
+set_tests_properties( [==[The engine links against the shared core]==] PROPERTIES WORKING_DIRECTORY S:/gameDev/RetroForge/RetroForge/build/tests/unit SKIP_RETURN_CODE 4)
+add_test( [==[The editor framework is a separate library]==] S:/gameDev/RetroForge/RetroForge/build/tests/unit/Debug/retroforge_tests.exe [==[The editor framework is a separate library]==]  )
+set_tests_properties( [==[The editor framework is a separate library]==] PROPERTIES WORKING_DIRECTORY S:/gameDev/RetroForge/RetroForge/build/tests/unit SKIP_RETURN_CODE 4)
+set( retroforge_tests_TESTS [==[The project exposes a semantic version]==] [==[The engine links against the shared core]==] [==[The editor framework is a separate library]==])

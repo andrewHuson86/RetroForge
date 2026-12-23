@@ -1,6 +1,7 @@
 #include <retroforge/core/identifiers.hpp>
 
 #include <array>
+#include <exception>
 #include <iomanip>
 #include <random>
 #include <sstream>

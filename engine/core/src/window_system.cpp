@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 
 #include <string>
+#include <utility>
 
 namespace retroforge::engine {
 namespace {
@@ -147,8 +148,7 @@ std::vector<WindowEvent> WindowSystem::poll_events()
                    event.window.windowID == window_id_) {
             open_ = false;
             events.push_back({WindowEventType::quit_requested, width_, height_});
-        } else if ((event.type == SDL_EVENT_WINDOW_RESIZED ||
-                    event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) &&
+        } else if ((event.type == SDL_EVENT_WINDOW_RESIZED) &&
                    event.window.windowID == window_id_) {
             width_ = event.window.data1;
             height_ = event.window.data2;
@@ -169,8 +169,8 @@ core::Result<void> WindowSystem::render_frame(core::Color clear_color)
         });
     }
 
-    if (!SDL_SetRenderDrawColor(renderer_, clear_color.r, clear_color.g,
-                                clear_color.b, clear_color.a) ||
+    if (!SDL_SetRenderDrawColor(renderer_, clear_color.red, clear_color.green,
+                                clear_color.blue, clear_color.alpha) ||
         !SDL_RenderClear(renderer_)) {
         return core::Result<void>::failure(
             make_sdl_error("window.render_failed", "Renderer clear failed"));

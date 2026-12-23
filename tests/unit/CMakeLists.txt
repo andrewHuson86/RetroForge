@@ -1,0 +1,8 @@
+if(NOT RETROFORGE_FETCH_CATCH2)
+ message(FATAL_ERROR "Tests require Catch2; enable RETROFORGE_FETCH_CATCH2 or disable RETROFORGE_BUILD_TESTS.")
+endif()
+add_executable(retroforge_tests test_project_foundation.cpp)
+target_compile_features(retroforge_tests PRIVATE cxx_std_20)
+target_link_libraries(retroforge_tests PRIVATE RetroForge::Core RetroForge::Engine RetroForge::EditorFramework Catch2::Catch2WithMain)
+include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
+catch_discover_tests(retroforge_tests)

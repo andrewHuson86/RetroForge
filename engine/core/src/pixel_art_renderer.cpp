@@ -42,8 +42,6 @@ bool valid_rect(const core::RectI& rect) noexcept
 
 } // namespace
 
-struct PixelArtRenderer::DrawCommand {
-    enum class Type { rectangle, sprite };
 
     Type type{Type::rectangle};
     core::RectI destination{};
@@ -389,8 +387,8 @@ core::Result<void> PixelArtRenderer::draw_sprite(const SpriteDrawCommand& comman
                 make_sdl_error("renderer.texture_query_failed",
                                "Could not query sprite texture dimensions"));
         }
-        if (static_cast<float>(command.source.x) + command.source.width > texture_width ||
-            static_cast<float>(command.source.y) + command.source.height > texture_height) {
+        if (static_cast<float>(command.source.x) + static_cast<float>(command.source.width) > texture_width ||
+            static_cast<float>(command.source.y) + static_cast<float>(command.source.height) > texture_height) {
             return core::Result<void>::failure(make_invalid_argument(
                 "renderer.sprite_source_out_of_bounds",
                 "Sprite source rectangle extends beyond the texture dimensions."));

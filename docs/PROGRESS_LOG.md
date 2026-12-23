@@ -185,7 +185,7 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 **Branch:** phase-4-1-window-system
 
 **Implemented**
-- Added SDL3 v3.2.10 as a pinned, static CMake dependency with an option to use an installed SDL3 package.
+- Added SDL3 v3.4.22 as a pinned, static CMake dependency with an option to use an installed SDL3 package.
 - Added the engine-owned \`WindowSystem\` API for SDL video initialization, window and renderer creation, resize/quit events, frame clearing/presentation, and deterministic shutdown.
 - Added validation for empty window titles and non-positive dimensions before SDL initialization.
 - Updated the runtime launcher to open a window, render a clear color, process close events, and shut down cleanly.

@@ -7,6 +7,7 @@ add_library(retroforge_core STATIC
     src/asset_dependency_resolver.cpp
     src/json_asset_definition_codec.cpp
     src/validation.cpp
+    src/built_in_validators.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

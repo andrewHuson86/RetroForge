@@ -186,7 +186,7 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 
 **Implemented**
 - Added SDL3 v3.4.22 as a pinned, static CMake dependency with an option to use an installed SDL3 package.
-- Added the engine-owned \`WindowSystem\` API for SDL video initialization, window and renderer creation, resize/quit events, frame clearing/presentation, and deterministic shutdown.
+- Added the engine-owned `WindowSystem` API for SDL video initialization, window and renderer creation, resize/quit events, frame clearing/presentation, and deterministic shutdown.
 - Added validation for empty window titles and non-positive dimensions before SDL initialization.
 - Updated the runtime launcher to open a window, render a clear color, process close events, and shut down cleanly.
 - Added four unit test cases for initial/shutdown state, invalid configuration, pre-initialization rendering errors, and event value semantics.
@@ -196,7 +196,7 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 Pending user verification in Windows / Visual Studio 2026 Debug and Release. The interactive runtime window smoke test also remains to be performed. No local build or test result is claimed.
 
 **Known limitations**
-- The initial implementation supports one active \`WindowSystem\` owner because SDL video initialization is process-global.
+- The initial implementation supports one active `WindowSystem` owner because SDL video initialization is process-global.
 - Rendering currently clears and presents a single color only; textures, sprites, logical-resolution scaling, pixel-perfect/integer scaling, and rendering layers are deferred.
 - The runtime loop uses a simple 16 ms sleep rather than a dedicated frame clock or fixed-step simulation.
 - SDL-dependent window creation and event dispatch are not exercised by unit tests, to avoid requiring a desktop/display in the unit-test environment.

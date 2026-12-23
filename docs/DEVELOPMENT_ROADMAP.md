@@ -10,7 +10,7 @@ Detailed design and original prompts are in `README.md`.
 | 3 | Validation framework | Done |
 | 4.1 | Window system | Done |
 | 4.2 | Pixel-art renderer | Done |
-| 4.3 | Keyboard input and frame timing (added; pulled forward for Phase 8) | Current |
+| 4.3 | Keyboard input and frame timing (added; pulled forward for Phase 8) | Done |
 | 5 | Resources and sprites | |
 | 6 | Animation | |
 | 7 | Entities and components | |

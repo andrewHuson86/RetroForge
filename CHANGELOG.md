@@ -25,3 +25,9 @@
 ## 0.1.0 — Phase 4.3 input and frame timing
 - Added keyboard actions, focus handling and a fixed 60 Hz step clock.
 - The demo sprite can be moved with WASD or arrows; Escape exits.
+
+
+## 0.1.0 — Phase 4 review
+- Window shutdown now shuts down its renderer first; one renderer per window.
+- Texture handles are no longer reused after renderer reinitialization.
+- Added fullscreen toggling (F11 in the demo).

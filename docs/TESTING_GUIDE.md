@@ -90,3 +90,5 @@ Launch the runtime and confirm:
 - The sprite stops at the edges of the 320 x 180 canvas.
 - Holding a key, Alt+Tabbing away, releasing it and returning leaves no movement.
 - Escape closes the window.
+- F11 enters fullscreen and F11 again leaves it. The scene stays proportionate
+  in both, and movement still works.

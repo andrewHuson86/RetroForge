@@ -111,9 +111,12 @@
 - `PixelArtRenderer::initialize` requires an initialized `WindowSystem` and a
   positive logical resolution. The renderer creates and owns a fixed-size RGBA
   render-target texture; SDL types remain hidden from the public API.
-- The `WindowSystem` must outlive the `PixelArtRenderer`. Shut down the renderer
-  before shutting down its window so its SDL textures are destroyed while the
-  SDL renderer is still valid.
+- A window has at most one `PixelArtRenderer`; a second `initialize` fails with
+  `renderer.window_in_use`.
+- Shutting down or destroying the `WindowSystem` first also shuts down its
+  renderer, so either order is safe.
+- Texture handles are not reused after `shutdown` and reinitialization of the
+  same renderer.
 - `begin_frame` selects and clears the logical target and starts a new command
   queue. Draw commands are accepted only between `begin_frame` and `present`.
 - Rectangles and sprites are ordered by ascending integer layer. Commands
@@ -141,6 +144,8 @@
 
 ## Input and frame timing
 
+- `set_fullscreen` requests borderless desktop fullscreen and fails before
+  initialization. `is_fullscreen` follows requests and SDL fullscreen events.
 - `poll_events` reports `key_pressed`, `key_released` (bound keys only, no
   repeats) and `focus_lost`. Call `InputState::release_all` on focus loss.
 - `pressed` and `released` persist until `end_step`. Call it once after each

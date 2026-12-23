@@ -246,3 +246,22 @@ passed. Windows build and interactive checks are pending.
 
 **Known limitations:** fixed bindings, keyboard only, no render interpolation.
 Diagonal movement is not normalised.
+
+
+## 2026-12-23 — Phase 4 review
+
+**Phase 4.3:** the owner reports that it passed on Windows and is merged.
+
+**Fixed**
+- Renderer stayed initialized after its window shut down.
+- Texture ids restarted after reinitialization, so an old handle could name a new texture.
+- Fullscreen handling (roadmap 4.1) was missing.
+- No automated test covered repeated startup and shutdown.
+
+**Left as is**
+- A failed `present` keeps its queued commands until the next `begin_frame`.
+- `WindowSystem` never calls `SDL_Quit`, only `SDL_QuitSubSystem`.
+- No vsync or interpolation; diagonal movement is not normalised.
+
+**Validation:** Linux, GCC 13.3, Debug, headless (SDL dummy driver): 85/85 tests passed.
+Windows build, tests and F11 check have not been run. No leak checker was run.

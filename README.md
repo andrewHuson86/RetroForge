@@ -1,4 +1,6 @@
 # RetroForge
+AI sessions: start with `AGENTS.md`, which also holds the generic chat prompt.
+
 PROJECT MASTER SPECIFICATION
 Modular 16-Bit 2D Game Development System
 Working project name: RetroForge

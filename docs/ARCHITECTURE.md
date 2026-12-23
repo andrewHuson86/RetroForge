@@ -128,3 +128,27 @@ independent of SDL. This milestone establishes the platform and presentation
 loop only: logical-resolution scaling, pixel-perfect presentation, textures,
 sprites, input abstraction, frame timing, and rendering layers remain future
 work.
+
+
+## Phase 4.2 — Pixel-art rendering
+
+The engine's `PixelArtRenderer` renders into a fixed-size RGBA render target,
+independent of the physical window dimensions. At presentation time it queries
+the renderer's current output size, computes a centered aspect-preserving
+destination rectangle, clears the unused output area to black, and presents
+the logical image with nearest-neighbor sampling. Integer scale factors are
+preferred when they fit; if the output is smaller than the logical image,
+fractional scaling is used to keep the image visible without cropping.
+
+Draw commands are queued per frame and sorted by ascending layer, preserving
+submission order within a layer. The initial command set contains solid
+rectangles and texture-backed sprites with source rectangles, destination
+rectangles, RGBA tint/opacity, and alpha blending. The renderer has no camera
+or entity-system dependency. Textures are currently created from caller-owned
+RGBA8 pixel data and owned by the renderer; persistent image loading, caching,
+and sprite asset definitions remain in Phase 5.
+
+The runtime launcher demonstrates a fixed 320 × 180 logical canvas, layered
+colored rectangles, and a generated transparent test sprite. Resizing the
+window changes only the presentation rectangle; it does not change logical
+coordinates or stretch pixels non-uniformly.

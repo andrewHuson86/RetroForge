@@ -192,8 +192,12 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Added four unit test cases for initial/shutdown state, invalid configuration, pre-initialization rendering errors, and event value semantics.
 - Updated API contracts, architecture, testing instructions, changelog, and third-party license inventory.
 
-**Validation status**
-Pending user verification in Windows / Visual Studio 2026 Debug and Release. The interactive runtime window smoke test also remains to be performed. No local build or test result is claimed.
+**Validation results**
+- Windows / Visual Studio 2026 Debug: build successful; 66/66 tests passed in 1.48 seconds.
+- Windows / Visual Studio 2026 Release: build successful; 66/66 tests passed in 1.13 seconds.
+- Interactive runtime smoke test: window opened with the expected solid dark-blue background and closed normally using the window close button.
+
+**Status:** Phase 4.1 implementation and user-reported Debug/Release validation, including the interactive window smoke test, complete.
 
 **Known limitations**
 - The initial implementation supports one active `WindowSystem` owner because SDL video initialization is process-global.

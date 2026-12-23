@@ -220,8 +220,12 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Added eight Catch2 test cases for presentation geometry and pre-initialization API contracts.
 - Updated architecture, API contracts, testing instructions, and changelog.
 
-**Validation status**
-Pending user verification in Windows / Visual Studio 2026 Debug and Release. The interactive runtime smoke test must verify sharp pixel edges, stable logical composition, letterboxing, and normal window shutdown at multiple window sizes. No local build or test result is claimed.
+**Validation results**
+- Windows / Visual Studio 2026 Debug: build successful; 74/74 tests passed in 1.65 seconds.
+- Windows / Visual Studio 2026 Release: build successful; 74/74 tests passed in 1.32 seconds.
+- Interactive runtime smoke test: layered demonstration scene and transparent checkered sprite rendered as expected; resizing preserved proportions and scaling; window closed normally using the close button.
+
+**Status:** Phase 4.2 implementation and user-reported Debug/Release validation, including the interactive resize/render smoke test, complete.
 
 **Known limitations**
 - Textures are created from in-memory RGBA8 data; image-file loading, resource caching, and persistent sprite asset definitions are deferred to Phase 5.

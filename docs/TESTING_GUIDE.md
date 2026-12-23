@@ -33,8 +33,10 @@ cmake -S . -B build-runtime -G "Visual Studio 17 2022" -A x64 -DRETROFORGE_BUILD
 cmake --build build-runtime --config Debug
 ```
 
-The initial tests check the version API and verify separate engine and editor
-framework library identities. They validate project wiring, not game functionality.
+The unit suite covers shared core utilities, asset data and serialization,
+dependency resolution, validation, window-system contracts, and SDL-independent
+pixel-art presentation behavior. Interactive SDL window and rendering behavior
+is verified separately by launching the runtime smoke-test application.
 
 ## Using a system nlohmann/json package
 

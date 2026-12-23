@@ -63,3 +63,19 @@ The runtime executable is the interactive smoke test: launch it on a desktop,
 confirm that the window appears and clears, then close it to verify orderly
 shutdown. Headless CI environments may not be able to run this interactive
 smoke test.
+
+
+## Pixel-art renderer checks (Phase 4.2)
+
+The unit suite covers the pure presentation-rectangle calculation, including
+integer scaling, letterboxing, optional fractional scaling, smaller-than-logical
+outputs, and invalid dimensions. It also verifies renderer pre-initialization
+contracts without requiring a desktop display.
+
+Run the runtime launcher for the interactive rendering smoke test. It should
+show a 320 × 180 logical scene containing layered colored rectangles and a
+transparent test sprite. Resize the window to several aspect ratios and sizes:
+the scene should remain proportionate, pixel edges should stay sharp, and
+unused space should appear as black letterboxing. Confirm the window still
+closes normally. The runtime uses a generated in-memory test texture; loading
+image files and persistent sprite assets are deferred to Phase 5.

@@ -204,3 +204,27 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Rendering currently clears and presents a single color only; textures, sprites, logical-resolution scaling, pixel-perfect/integer scaling, and rendering layers are deferred.
 - The runtime loop uses a simple 16 ms sleep rather than a dedicated frame clock or fixed-step simulation.
 - SDL-dependent window creation and event dispatch are not exercised by unit tests, to avoid requiring a desktop/display in the unit-test environment.
+
+
+## 2026-12-23 — Phase 4.2 pixel-art renderer
+
+**Branch:** phase-4-2-pixel-art-renderer
+
+**Implemented**
+- Added `PixelArtRenderer` with a configurable fixed logical resolution and an SDL RGBA render-target texture.
+- Added nearest-neighbor scaling, centered aspect-preserving letterboxing, integer scaling when it fits, and fractional fallback when the output is smaller than the logical canvas.
+- Added renderer-owned RGBA8 texture creation/destruction and a sprite draw interface with source/destination rectangles, tint, and alpha transparency.
+- Added queued rectangle and sprite commands sorted by ascending layer while preserving submission order within each layer.
+- Kept rendering independent of camera and entity systems; window output dimensions are queried during presentation so resizing does not change logical coordinates.
+- Updated the runtime launcher with a 320 × 180 layered demonstration scene and a generated transparent test sprite.
+- Added eight Catch2 test cases for presentation geometry and pre-initialization API contracts.
+- Updated architecture, API contracts, testing instructions, and changelog.
+
+**Validation status**
+Pending user verification in Windows / Visual Studio 2026 Debug and Release. The interactive runtime smoke test must verify sharp pixel edges, stable logical composition, letterboxing, and normal window shutdown at multiple window sizes. No local build or test result is claimed.
+
+**Known limitations**
+- Textures are created from in-memory RGBA8 data; image-file loading, resource caching, and persistent sprite asset definitions are deferred to Phase 5.
+- The renderer supports rectangles and texture-backed sprites only; rotation, scaling filters other than nearest-neighbor, render layers beyond integer ordering, and camera transforms are deferred.
+- The initial API is single-window and single-renderer; the `WindowSystem` must outlive the `PixelArtRenderer`.
+- The runtime demonstration uses a simple sleep-based loop; frame pacing and fixed-step simulation remain future work.

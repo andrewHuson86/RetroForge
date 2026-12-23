@@ -23,7 +23,7 @@ Run the minimal runtime (the precise output directory can vary by generator):
 .\build\runtime\game_launcher\Debug\retroforge_runtime.exe
 ```
 
-The runtime should print its product identity and version, then exit successfully.
+The runtime should print its product identity and version, open its pixel-art demonstration window, and exit successfully after the window is closed.
 
 ## Runtime-only / offline configuration
 To avoid downloading Catch2, disable tests:

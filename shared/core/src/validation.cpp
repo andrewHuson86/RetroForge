@@ -61,9 +61,68 @@ bool ValidationResult::has_warnings() const noexcept {
     return count(ValidationSeverity::warning) != 0;
 }
 
+ValidationProfile ValidationProfile::editor() {
+    ValidationProfile profile("editor");
+    (void)profile.configure_rule(
+        "project.dependency.missing", {true, ValidationSeverity::warning});
+    (void)profile.configure_rule(
+        "project.dependency.cycle", {true, ValidationSeverity::warning});
+    return profile;
+}
+
+ValidationProfile ValidationProfile::runtime() {
+    return ValidationProfile("runtime");
+}
+
+ValidationProfile ValidationProfile::build() {
+    return ValidationProfile("build");
+}
+
+Result<void> ValidationProfile::configure_rule(
+    std::string diagnostic_code, ValidationRuleSettings settings) {
+    if (diagnostic_code.empty()) {
+        return Result<void>::failure({
+            ErrorCategory::invalid_argument,
+            "validation.profile.empty_rule_code",
+            "A validation profile rule must have a non-empty diagnostic code."
+        });
+    }
+    rules_.insert_or_assign(std::move(diagnostic_code), settings);
+    return Result<void>::success();
+}
+
+const ValidationRuleSettings* ValidationProfile::rule_settings(
+    std::string_view diagnostic_code) const noexcept {
+    const auto found = rules_.find(std::string(diagnostic_code));
+    return found == rules_.end() ? nullptr : &found->second;
+}
+
+ValidationResult ValidationProfile::apply(const ValidationResult& result) const {
+    ValidationResult configured;
+    for (const auto& original : result.messages()) {
+        const auto* settings = rule_settings(original.code);
+        if (settings && !settings->enabled) {
+            continue;
+        }
+        auto message = original;
+        if (settings && settings->severity_override) {
+            message.severity = *settings->severity_override;
+        }
+        configured.add(std::move(message));
+    }
+    return configured;
+}
+
 ValidationResult ValidationRunner::validate_asset(
     const std::shared_ptr<const AssetDefinition>& asset,
     const std::vector<std::shared_ptr<const IObjectValidator>>& validators) {
+    return validate_asset(asset, validators, ValidationProfile::build());
+}
+
+ValidationResult ValidationRunner::validate_asset(
+    const std::shared_ptr<const AssetDefinition>& asset,
+    const std::vector<std::shared_ptr<const IObjectValidator>>& validators,
+    const ValidationProfile& profile) {
     ValidationResult result;
     if (!asset) {
         result.add(runner_error("validation.null_asset",
@@ -80,13 +139,22 @@ ValidationResult ValidationRunner::validate_asset(
         }
         result.append(validator->validate(*asset), asset->id());
     }
-    return result;
+    return profile.apply(result);
 }
 
 ValidationResult ValidationRunner::validate_project(
     const AssetRegistry& registry,
     const std::vector<std::shared_ptr<const IObjectValidator>>& object_validators,
     const std::vector<std::shared_ptr<const IProjectValidator>>& project_validators) {
+    return validate_project(registry, object_validators, project_validators,
+                            ValidationProfile::build());
+}
+
+ValidationResult ValidationRunner::validate_project(
+    const AssetRegistry& registry,
+    const std::vector<std::shared_ptr<const IObjectValidator>>& object_validators,
+    const std::vector<std::shared_ptr<const IProjectValidator>>& project_validators,
+    const ValidationProfile& profile) {
     ValidationResult result;
 
     for (const auto& asset : registry.enumerate()) {
@@ -102,7 +170,7 @@ ValidationResult ValidationRunner::validate_project(
         result.append(validator->validate(registry));
     }
 
-    return result;
+    return profile.apply(result);
 }
 
 std::string format_diagnostics(const ValidationResult& result) {

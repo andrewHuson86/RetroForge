@@ -1,8 +1,11 @@
 #include <retroforge/core/version.hpp>
+#include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
+#include <retroforge/engine/input.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/window_system.hpp>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstdint>
@@ -78,13 +81,50 @@ int main()
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
-              << " - pixel-art renderer ready. Resize the window or close it to exit.\n";
+              << " - pixel-art renderer ready. Move with WASD or arrows; Escape or close to exit.\n";
 
     bool runtime_failed = false;
+    using retroforge::engine::Action;
+    using retroforge::engine::WindowEventType;
+
+    retroforge::engine::InputState input;
+    retroforge::engine::FixedStepClock clock;
+    auto previous = std::chrono::steady_clock::now();
+    int sprite_x = 144;
+    int sprite_y = 56;
+    constexpr int sprite_size = 64;
+    constexpr int pixels_per_step = 2; // 120 logical pixels per second at 60 Hz.
+
     while (window.is_open()) {
-        (void)window.poll_events();
+        for (const auto& event : window.poll_events()) {
+            if (event.type == WindowEventType::key_pressed) {
+                input.key_down(event.key);
+            } else if (event.type == WindowEventType::key_released) {
+                input.key_up(event.key);
+            } else if (event.type == WindowEventType::focus_lost) {
+                input.release_all();
+            }
+        }
         if (!window.is_open()) {
             break;
+        }
+
+        const auto now = std::chrono::steady_clock::now();
+        const int steps = clock.advance(now - previous);
+        previous = now;
+        for (int step = 0; step < steps; ++step) {
+            if (input.pressed(Action::cancel)) {
+                window.request_close();
+            }
+            const int dx = static_cast<int>(input.held(Action::move_right)) -
+                           static_cast<int>(input.held(Action::move_left));
+            const int dy = static_cast<int>(input.held(Action::move_down)) -
+                           static_cast<int>(input.held(Action::move_up));
+            sprite_x = std::clamp(sprite_x + dx * pixels_per_step,
+                                  0, renderer_config.logical_width - sprite_size);
+            sprite_y = std::clamp(sprite_y + dy * pixels_per_step,
+                                  0, renderer_config.logical_height - sprite_size);
+            input.end_step();
         }
 
         const auto begin = renderer.begin_frame({18, 24, 38, 255});
@@ -103,9 +143,9 @@ int main()
         const auto sprite_draw = renderer.draw_sprite({
             sprite,
             {0, 0, 16, 16},
-            {144, 56, 64, 64},
+            {sprite_x, sprite_y, sprite_size, sprite_size},
             {255, 255, 255, 255},
-            3
+            5
         });
         const auto foreground = renderer.draw_rectangle(
             {176, 92, 112, 24}, {210, 104, 64, 192}, 4);
@@ -123,7 +163,7 @@ int main()
             break;
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        std::this_thread::sleep_for(std::chrono::milliseconds(4));
     }
 
     renderer.shutdown();

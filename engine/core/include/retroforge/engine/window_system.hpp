@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/math.hpp>
+#include <retroforge/engine/input.hpp>
 #include <retroforge/core/result.hpp>
 
 #include <string>
@@ -21,13 +22,17 @@ struct WindowConfig {
 
 enum class WindowEventType {
     quit_requested,
-    resized
+    resized,
+    key_pressed,
+    key_released,
+    focus_lost
 };
 
 struct WindowEvent {
     WindowEventType type{WindowEventType::quit_requested};
     int width{};
     int height{};
+    Key key{Key::unknown};
 };
 
 class WindowSystem {

@@ -137,3 +137,13 @@
   aspect-preserving output rectangle. Rendering is camera-independent; camera
   transforms, entity integration, resource caching, and persistent sprite
   definitions are intentionally outside this milestone.
+
+
+## Input and frame timing
+
+- `poll_events` reports `key_pressed`, `key_released` (bound keys only, no
+  repeats) and `focus_lost`. Call `InputState::release_all` on focus loss.
+- `pressed` and `released` persist until `end_step`. Call it once after each
+  simulation step, not once per rendered frame.
+- `FixedStepClock::advance` returns 0 to `max_steps_per_frame` steps and drops
+  whole steps beyond the cap.

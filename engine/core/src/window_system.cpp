@@ -42,6 +42,24 @@ core::Result<void> validate_config(const WindowConfig& config)
     return core::Result<void>::success();
 }
 
+Key translate_scancode(SDL_Scancode scancode) noexcept
+{
+    switch (scancode) {
+    case SDL_SCANCODE_W: return Key::w;
+    case SDL_SCANCODE_A: return Key::a;
+    case SDL_SCANCODE_S: return Key::s;
+    case SDL_SCANCODE_D: return Key::d;
+    case SDL_SCANCODE_UP: return Key::up;
+    case SDL_SCANCODE_DOWN: return Key::down;
+    case SDL_SCANCODE_LEFT: return Key::left;
+    case SDL_SCANCODE_RIGHT: return Key::right;
+    case SDL_SCANCODE_SPACE: return Key::space;
+    case SDL_SCANCODE_RETURN: return Key::enter;
+    case SDL_SCANCODE_ESCAPE: return Key::escape;
+    default: return Key::unknown;
+    }
+}
+
 } // namespace
 
 WindowSystem::~WindowSystem()
@@ -143,16 +161,28 @@ std::vector<WindowEvent> WindowSystem::poll_events()
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_EVENT_QUIT) {
             open_ = false;
-            events.push_back({WindowEventType::quit_requested, width_, height_});
+            events.push_back({WindowEventType::quit_requested, width_, height_, Key::unknown});
         } else if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
                    event.window.windowID == window_id_) {
             open_ = false;
-            events.push_back({WindowEventType::quit_requested, width_, height_});
+            events.push_back({WindowEventType::quit_requested, width_, height_, Key::unknown});
         } else if ((event.type == SDL_EVENT_WINDOW_RESIZED) &&
                    event.window.windowID == window_id_) {
             width_ = event.window.data1;
             height_ = event.window.data2;
-            events.push_back({WindowEventType::resized, width_, height_});
+            events.push_back({WindowEventType::resized, width_, height_, Key::unknown});
+        } else if ((event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) &&
+                   event.key.windowID == window_id_ && !event.key.repeat) {
+            const Key key = translate_scancode(event.key.scancode);
+            if (key != Key::unknown) {
+                const auto type = event.type == SDL_EVENT_KEY_DOWN
+                    ? WindowEventType::key_pressed
+                    : WindowEventType::key_released;
+                events.push_back({type, width_, height_, key});
+            }
+        } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST &&
+                   event.window.windowID == window_id_) {
+            events.push_back({WindowEventType::focus_lost, width_, height_, Key::unknown});
         }
     }
 

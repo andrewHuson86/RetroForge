@@ -81,3 +81,12 @@ the scene should remain proportionate, pixel edges should stay sharp, and
 unused space should appear as black letterboxing. Confirm the window still
 closes normally. The runtime uses a generated in-memory test texture; loading
 image files and persistent sprite assets are deferred to Phase 5.
+
+
+## Input and timing checks (Phase 4.3)
+
+Launch the runtime and confirm:
+- WASD and the arrow keys move the sprite, including diagonally.
+- The sprite stops at the edges of the 320 x 180 canvas.
+- Holding a key, Alt+Tabbing away, releasing it and returning leaves no movement.
+- Escape closes the window.

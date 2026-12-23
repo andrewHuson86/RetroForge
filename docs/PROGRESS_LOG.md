@@ -232,3 +232,17 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - The renderer supports rectangles and texture-backed sprites only; rotation, scaling filters other than nearest-neighbor, render layers beyond integer ordering, and camera transforms are deferred.
 - The initial API is single-window and single-renderer; the `WindowSystem` must outlive the `PixelArtRenderer`.
 - The runtime demonstration uses a simple sleep-based loop; frame pacing and fixed-step simulation remain future work.
+
+
+## 2026-12-23 — Phase 4.3 input and frame timing
+
+**Branch:** phase-4-3-input-frame-timing
+
+**Implemented:** `FixedStepClock`, `InputState`, key and focus events, movable
+demo sprite, six test cases.
+
+**Validation:** Linux, GCC 13, Debug, headless: build succeeded, 80/80 tests
+passed. Windows build and interactive checks are pending.
+
+**Known limitations:** fixed bindings, keyboard only, no render interpolation.
+Diagonal movement is not normalised.

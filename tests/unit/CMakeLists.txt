@@ -13,6 +13,7 @@ add_executable(retroforge_tests
     test_validation_profiles.cpp
     test_built_in_validators.cpp
     test_window_system.cpp
+    test_pixel_art_renderer.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

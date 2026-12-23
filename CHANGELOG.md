@@ -10,3 +10,13 @@
 - Added RAII-managed window/renderer lifecycle, resize and quit events, and a
   minimal clear/present operation.
 - Updated the runtime launcher to exercise the SDL window loop.
+
+
+## 0.1.0 — Phase 4.2 pixel-art renderer
+- Added a fixed logical-resolution render target and nearest-neighbor presentation.
+- Added centered letterboxing and integer scaling with fractional fallback for
+  outputs smaller than the logical canvas.
+- Added queued rectangle and texture-backed sprite commands with layer ordering,
+  source/destination rectangles, RGBA tint, and transparency.
+- Replaced the solid-color runtime smoke test with a layered pixel-art scene
+  containing a generated transparent test sprite.

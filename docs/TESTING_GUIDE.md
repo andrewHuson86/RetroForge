@@ -23,7 +23,7 @@ Run the minimal runtime (the precise output directory can vary by generator):
 .\build\runtime\game_launcher\Debug\retroforge_runtime.exe
 ```
 
-The runtime should print its product identity and version, then exit successfully.
+The runtime should print its product identity and version, open its pixel-art demonstration window, and exit successfully after the window is closed.
 
 ## Runtime-only / offline configuration
 To avoid downloading Catch2, disable tests:
@@ -33,8 +33,10 @@ cmake -S . -B build-runtime -G "Visual Studio 17 2022" -A x64 -DRETROFORGE_BUILD
 cmake --build build-runtime --config Debug
 ```
 
-The initial tests check the version API and verify separate engine and editor
-framework library identities. They validate project wiring, not game functionality.
+The unit suite covers shared core utilities, asset data and serialization,
+dependency resolution, validation, window-system contracts, and SDL-independent
+pixel-art presentation behavior. Interactive SDL window and rendering behavior
+is verified separately by launching the runtime smoke-test application.
 
 ## Using a system nlohmann/json package
 
@@ -60,6 +62,22 @@ cmake --preset windows-msvc -DRETROFORGE_FETCH_SDL3=OFF
 The unit tests cover pre-initialization behavior, invalid window
 configuration, and render-call error handling without requiring a display.
 The runtime executable is the interactive smoke test: launch it on a desktop,
-confirm that the window appears and clears, then close it to verify orderly
+confirm that the window appears and renders the demonstration scene, then close it to verify orderly
 shutdown. Headless CI environments may not be able to run this interactive
 smoke test.
+
+
+## Pixel-art renderer checks (Phase 4.2)
+
+The unit suite covers the pure presentation-rectangle calculation, including
+integer scaling, letterboxing, optional fractional scaling, smaller-than-logical
+outputs, and invalid dimensions. It also verifies renderer pre-initialization
+contracts without requiring a desktop display.
+
+Run the runtime launcher for the interactive rendering smoke test. It should
+show a 320 × 180 logical scene containing layered colored rectangles and a
+transparent test sprite. Resize the window to several aspect ratios and sizes:
+the scene should remain proportionate, pixel edges should stay sharp, and
+unused space should appear as black letterboxing. Confirm the window still
+closes normally. The runtime uses a generated in-memory test texture; loading
+image files and persistent sprite assets are deferred to Phase 5.

@@ -121,5 +121,5 @@ int main()
 
     renderer.shutdown();
     window.shutdown();
-    return 0;
+    return runtime_failed ? 1 : 0;
 }

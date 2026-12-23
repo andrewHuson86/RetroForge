@@ -152,3 +152,12 @@ The runtime launcher demonstrates a fixed 320 × 180 logical canvas, layered
 colored rectangles, and a generated transparent test sprite. Resizing the
 window changes only the presentation rectangle; it does not change logical
 coordinates or stretch pixels non-uniformly.
+
+
+## Phase 4.3 — Input and frame timing
+
+`WindowSystem::poll_events` is the only SDL event loop. It translates physical
+key positions (scancodes) to `Key` values and reports focus loss. `InputState`
+maps keys to actions and has no SDL dependency. `FixedStepClock` turns elapsed
+time into fixed 60 Hz steps. Rendering still happens once per loop iteration,
+without interpolation. Controllers, rebinding and players belong to Phase 15.

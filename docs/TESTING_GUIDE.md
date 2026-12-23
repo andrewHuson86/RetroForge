@@ -3,7 +3,7 @@
 ## Prerequisites
 - Windows 10/11, 64-bit.
 - Visual Studio 2026 with the Desktop development with C++ workload.
-- CMake 3.25 or newer.
+- CMake 4.2 or newer for the `windows-msvc` preset (Visual Studio 2026 generator).
 - Network access for the initial Catch2 and nlohmann/json FetchContent downloads (unless nlohmann/json is supplied by the system).
 
 ## Configure, build, and test
@@ -29,7 +29,7 @@ The runtime should print its product identity and version, open its pixel-art de
 To avoid downloading Catch2, disable tests:
 
 ```powershell
-cmake -S . -B build-runtime -G "Visual Studio 17 2022" -A x64 -DRETROFORGE_BUILD_TESTS=OFF
+cmake -S . -B build-runtime -G "Visual Studio 18 2026" -A x64 -DRETROFORGE_BUILD_TESTS=OFF
 cmake --build build-runtime --config Debug
 ```
 
@@ -55,9 +55,9 @@ The default configuration fetches the pinned SDL3 v3.4.22 source and builds
 the static SDL library. To use an installed SDL3 CMake package (version 3.2
 or newer), configure with:
 
-\`\`\`powershell
+```powershell
 cmake --preset windows-msvc -DRETROFORGE_FETCH_SDL3=OFF
-\`\`\`
+```
 
 The unit tests cover pre-initialization behavior, invalid window
 configuration, and render-call error handling without requiring a display.
@@ -81,3 +81,12 @@ the scene should remain proportionate, pixel edges should stay sharp, and
 unused space should appear as black letterboxing. Confirm the window still
 closes normally. The runtime uses a generated in-memory test texture; loading
 image files and persistent sprite assets are deferred to Phase 5.
+
+
+## Input and timing checks (Phase 4.3)
+
+Launch the runtime and confirm:
+- WASD and the arrow keys move the sprite, including diagonally.
+- The sprite stops at the edges of the 320 x 180 canvas.
+- Holding a key, Alt+Tabbing away, releasing it and returning leaves no movement.
+- Escape closes the window.

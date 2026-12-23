@@ -20,3 +20,8 @@
   source/destination rectangles, RGBA tint, and transparency.
 - Replaced the solid-color runtime smoke test with a layered pixel-art scene
   containing a generated transparent test sprite.
+
+
+## 0.1.0 — Phase 4.3 input and frame timing
+- Added keyboard actions, focus handling and a fixed 60 Hz step clock.
+- The demo sprite can be moved with WASD or arrows; Escape exits.

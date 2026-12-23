@@ -81,7 +81,7 @@ int main()
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
-              << " - pixel-art renderer ready. Move with WASD or arrows; Escape or close to exit.\n";
+              << " - pixel-art renderer ready. Move with WASD or arrows; F11 toggles fullscreen; Escape or close to exit.\n";
 
     bool runtime_failed = false;
     using retroforge::engine::Action;
@@ -97,7 +97,13 @@ int main()
 
     while (window.is_open()) {
         for (const auto& event : window.poll_events()) {
-            if (event.type == WindowEventType::key_pressed) {
+            if (event.type == WindowEventType::key_pressed &&
+                event.key == retroforge::engine::Key::f11) {
+                const auto toggled = window.set_fullscreen(!window.is_fullscreen());
+                if (!toggled) {
+                    std::cerr << toggled.error().message << '\n';
+                }
+            } else if (event.type == WindowEventType::key_pressed) {
                 input.key_down(event.key);
             } else if (event.type == WindowEventType::key_released) {
                 input.key_up(event.key);

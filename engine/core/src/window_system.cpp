@@ -1,3 +1,4 @@
+#include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/window_system.hpp>
 
 #include <SDL3/SDL.h>
@@ -56,6 +57,7 @@ Key translate_scancode(SDL_Scancode scancode) noexcept
     case SDL_SCANCODE_SPACE: return Key::space;
     case SDL_SCANCODE_RETURN: return Key::enter;
     case SDL_SCANCODE_ESCAPE: return Key::escape;
+    case SDL_SCANCODE_F11: return Key::f11;
     default: return Key::unknown;
     }
 }
@@ -121,6 +123,10 @@ core::Result<void> WindowSystem::initialize(const WindowConfig& config)
 
 void WindowSystem::shutdown() noexcept
 {
+    // The renderer's textures must go while the SDL renderer is still alive.
+    if (pixel_renderer_ != nullptr) {
+        pixel_renderer_->shutdown();
+    }
     if (renderer_ != nullptr) {
         SDL_DestroyRenderer(renderer_);
         renderer_ = nullptr;
@@ -138,6 +144,7 @@ void WindowSystem::shutdown() noexcept
     height_ = 0;
     initialized_ = false;
     open_ = false;
+    fullscreen_ = false;
 }
 
 bool WindowSystem::is_initialized() const noexcept
@@ -180,6 +187,10 @@ std::vector<WindowEvent> WindowSystem::poll_events()
                     : WindowEventType::key_released;
                 events.push_back({type, width_, height_, key});
             }
+        } else if ((event.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN ||
+                    event.type == SDL_EVENT_WINDOW_LEAVE_FULLSCREEN) &&
+                   event.window.windowID == window_id_) {
+            fullscreen_ = event.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN;
         } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST &&
                    event.window.windowID == window_id_) {
             events.push_back({WindowEventType::focus_lost, width_, height_, Key::unknown});
@@ -217,6 +228,28 @@ core::Result<void> WindowSystem::render_frame(core::Color clear_color)
 void WindowSystem::request_close() noexcept
 {
     open_ = false;
+}
+
+core::Result<void> WindowSystem::set_fullscreen(bool fullscreen)
+{
+    if (!initialized_) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::internal,
+            "window.not_initialized",
+            "Cannot change fullscreen because WindowSystem is not initialized."
+        });
+    }
+    if (!SDL_SetWindowFullscreen(window_, fullscreen)) {
+        return core::Result<void>::failure(
+            make_sdl_error("window.fullscreen_failed", "Fullscreen change failed"));
+    }
+    fullscreen_ = fullscreen;
+    return core::Result<void>::success();
+}
+
+bool WindowSystem::is_fullscreen() const noexcept
+{
+    return fullscreen_;
 }
 
 int WindowSystem::width() const noexcept

@@ -100,6 +100,13 @@ core::Result<void> PixelArtRenderer::initialize(
             "PixelArtRenderer requires an initialized WindowSystem."
         });
     }
+    if (window.pixel_renderer_ != nullptr) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::already_exists,
+            "renderer.window_in_use",
+            "The WindowSystem already has a PixelArtRenderer."
+        });
+    }
     if (config.logical_width <= 0 || config.logical_height <= 0) {
         return core::Result<void>::failure(make_invalid_argument(
             "renderer.logical_size_invalid",
@@ -131,12 +138,12 @@ core::Result<void> PixelArtRenderer::initialize(
     }
 
     window_ = &window;
+    window.pixel_renderer_ = this;
     config_ = config;
     initialized_ = true;
     frame_open_ = false;
     commands_.clear();
     textures_.clear();
-    next_texture_id_ = 1;
     next_sequence_ = 0;
     return core::Result<void>::success();
 }
@@ -162,10 +169,12 @@ void PixelArtRenderer::shutdown() noexcept
         logical_target_ = nullptr;
     }
 
+    if (window_ != nullptr) {
+        window_->pixel_renderer_ = nullptr;
+    }
     renderer_ = nullptr;
     window_ = nullptr;
     config_ = {};
-    next_texture_id_ = 1;
     next_sequence_ = 0;
     initialized_ = false;
 }

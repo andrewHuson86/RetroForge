@@ -9,7 +9,7 @@ enum class Key {
     unknown,
     w, a, s, d,
     up, down, left, right,
-    space, enter, escape,
+    space, enter, escape, f11,
     count
 };
 

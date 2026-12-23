@@ -12,6 +12,8 @@ struct SDL_Window;
 
 namespace retroforge::engine {
 
+class PixelArtRenderer;
+
 struct WindowConfig {
     std::string title{"RetroForge"};
     int width{960};
@@ -55,6 +57,10 @@ public:
     [[nodiscard]] core::Result<void> render_frame(core::Color clear_color = {});
     void request_close() noexcept;
 
+    // Borderless desktop fullscreen. The window system applies it asynchronously.
+    [[nodiscard]] core::Result<void> set_fullscreen(bool fullscreen);
+    [[nodiscard]] bool is_fullscreen() const noexcept;
+
     [[nodiscard]] int width() const noexcept;
     [[nodiscard]] int height() const noexcept;
 
@@ -63,11 +69,13 @@ private:
 
     SDL_Window* window_{};
     SDL_Renderer* renderer_{};
+    PixelArtRenderer* pixel_renderer_{}; // Shut down before renderer_ is destroyed.
     unsigned int window_id_{};
     int width_{};
     int height_{};
     bool initialized_{};
     bool open_{};
+    bool fullscreen_{};
 };
 
 } // namespace retroforge::engine

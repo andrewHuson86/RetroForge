@@ -15,6 +15,7 @@ add_executable(retroforge_tests
     test_window_system.cpp
     test_pixel_art_renderer.cpp
     test_input_and_timing.cpp
+    test_window_lifecycle.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE
@@ -22,6 +23,7 @@ target_link_libraries(retroforge_tests PRIVATE
     RetroForge::Engine
     RetroForge::EditorFramework
     Catch2::Catch2WithMain
+    SDL3::SDL3 # Only to select the headless drivers.
 )
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 catch_discover_tests(retroforge_tests)

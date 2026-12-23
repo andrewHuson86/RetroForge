@@ -90,7 +90,7 @@ User verified successful Debug and Release builds; all 21 tests passed in each c
 - Updated API, architecture, data-format, and testing documentation.
 
 **Validation status**
-Implementation committed for local Windows/MSVC validation. Build and test results are pending; no successful result is claimed from this environment.
+User verified successful Debug and Release builds; all 30 tests passed in each configuration (0.52 seconds Debug, 0.40 seconds Release).
 
 **Known limitations**
 - The current shared asset model has no typed payload contract; this codec serializes common metadata and dependency references only.

@@ -92,7 +92,7 @@ Result<void> ValidationProfile::configure_rule(
 }
 
 const ValidationRuleSettings* ValidationProfile::rule_settings(
-    std::string_view diagnostic_code) const noexcept {
+    std::string_view diagnostic_code) const {
     const auto found = rules_.find(std::string(diagnostic_code));
     return found == rules_.end() ? nullptr : &found->second;
 }
@@ -127,7 +127,7 @@ ValidationResult ValidationRunner::validate_asset(
     if (!asset) {
         result.add(runner_error("validation.null_asset",
                                 "Cannot validate a null asset definition."));
-        return result;
+        return profile.apply(result);
     }
 
     for (const auto& validator : validators) {

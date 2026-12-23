@@ -1,0 +1,66 @@
+#pragma once
+
+#include <retroforge/core/math.hpp>
+#include <retroforge/core/result.hpp>
+
+#include <string>
+#include <vector>
+
+struct SDL_Renderer;
+struct SDL_Window;
+
+namespace retroforge::engine {
+
+struct WindowConfig {
+    std::string title{"RetroForge"};
+    int width{960};
+    int height{540};
+    bool resizable{true};
+    bool high_dpi{true};
+};
+
+enum class WindowEventType {
+    quit_requested,
+    resized
+};
+
+struct WindowEvent {
+    WindowEventType type{WindowEventType::quit_requested};
+    int width{};
+    int height{};
+};
+
+class WindowSystem {
+public:
+    WindowSystem() = default;
+    ~WindowSystem();
+
+    WindowSystem(const WindowSystem&) = delete;
+    WindowSystem& operator=(const WindowSystem&) = delete;
+    WindowSystem(WindowSystem&&) = delete;
+    WindowSystem& operator=(WindowSystem&&) = delete;
+
+    [[nodiscard]] core::Result<void> initialize(const WindowConfig& config = {});
+    void shutdown() noexcept;
+
+    [[nodiscard]] bool is_initialized() const noexcept;
+    [[nodiscard]] bool is_open() const noexcept;
+    [[nodiscard]] std::vector<WindowEvent> poll_events();
+
+    [[nodiscard]] core::Result<void> render_frame(core::Color clear_color = {});
+    void request_close() noexcept;
+
+    [[nodiscard]] int width() const noexcept;
+    [[nodiscard]] int height() const noexcept;
+
+private:
+    SDL_Window* window_{};
+    SDL_Renderer* renderer_{};
+    unsigned int window_id_{};
+    int width_{};
+    int height_{};
+    bool initialized_{};
+    bool open_{};
+};
+
+} // namespace retroforge::engine

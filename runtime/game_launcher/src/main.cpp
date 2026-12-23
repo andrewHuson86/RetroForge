@@ -2,9 +2,9 @@
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/window_system.hpp>
 
-#include <SDL3/SDL.h>
-
+#include <chrono>
 #include <iostream>
+#include <thread>
 
 int main()
 {
@@ -33,7 +33,7 @@ int main()
             std::cerr << "Rendering failed: " << rendered.error().message << '\n';
             return 1;
         }
-        SDL_Delay(1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
 
     window.shutdown();

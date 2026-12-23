@@ -497,6 +497,14 @@ core::Result<void> PixelArtRenderer::present()
                            "Could not restore the window target or query output size"));
     }
 
+    // A minimized window can temporarily report an empty render output.
+    // Skip presentation for that frame rather than treating minimization as fatal.
+    if (output_width <= 0 || output_height <= 0) {
+        frame_open_ = false;
+        commands_.clear();
+        return core::Result<void>::success();
+    }
+
     if (!SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_NONE) ||
         !SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255) ||
         !SDL_RenderClear(renderer_)) {

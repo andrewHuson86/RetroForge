@@ -43,14 +43,6 @@ bool valid_rect(const core::RectI& rect) noexcept
 } // namespace
 
 
-    Type type{Type::rectangle};
-    core::RectI destination{};
-    core::Color color{};
-    SpriteDrawCommand sprite{};
-    int layer{};
-    std::uint64_t sequence{};
-};
-
 PresentationRect calculate_presentation_rect(
     int output_width,
     int output_height,

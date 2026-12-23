@@ -10,6 +10,7 @@ add_executable(retroforge_tests
     test_json_asset_definition_codec.cpp
     test_asset_dependency_resolver.cpp
     test_validation.cpp
+    test_validation_profiles.cpp
     test_built_in_validators.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)

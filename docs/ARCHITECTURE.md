@@ -113,3 +113,18 @@ as warnings while users are editing. Runtime and build profiles retain the
 validators' original severities, so dependency-integrity failures remain
 blocking. Existing runner calls use the strict build profile for backward-
 compatible behavior; callers can pass an explicit profile when needed.
+
+
+## Phase 4.1 — Window and rendering foundation
+
+The engine now owns the SDL3 boundary through \`WindowSystem\`. It initializes
+the SDL video subsystem, creates a configurable window and renderer, exposes
+quit/resize events, and clears/presents frames. The runtime launcher exercises
+this lifecycle with a small visible window and a clean close path.
+
+SDL3 is linked privately by the engine; SDL headers do not appear in the
+public window-system API. The shared core and editor framework remain
+independent of SDL. This milestone establishes the platform and presentation
+loop only: logical-resolution scaling, pixel-perfect presentation, textures,
+sprites, input abstraction, frame timing, and rendering layers remain future
+work.

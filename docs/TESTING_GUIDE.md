@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Windows 10/11, 64-bit.
-- Visual Studio 2022 with the Desktop development with C++ workload.
+- Visual Studio 2026 with the Desktop development with C++ workload.
 - CMake 3.25 or newer.
 - Network access for the initial Catch2 and nlohmann/json FetchContent downloads (unless nlohmann/json is supplied by the system).
 

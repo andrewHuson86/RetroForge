@@ -54,6 +54,8 @@ public:
     [[nodiscard]] int height() const noexcept;
 
 private:
+    friend class PixelArtRenderer;
+
     SDL_Window* window_{};
     SDL_Renderer* renderer_{};
     unsigned int window_id_{};

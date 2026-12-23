@@ -131,7 +131,7 @@ User verified successful Debug and Release builds; all 37 tests passed in each c
 - Updated API contracts, architecture, and data-format documentation.
 
 **Validation status**
-Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+User verified successful Debug and Release builds; all 47 tests passed in each configuration (0.81 seconds Debug, 0.61 seconds Release).
 
 **Known limitations**
 - This milestone defines validator extension points; concrete domain rules for sprite, animation, map, item, and other asset types will be implemented with those asset types.

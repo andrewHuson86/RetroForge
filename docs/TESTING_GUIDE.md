@@ -60,7 +60,7 @@ cmake --preset windows-msvc -DRETROFORGE_FETCH_SDL3=OFF
 The unit tests cover pre-initialization behavior, invalid window
 configuration, and render-call error handling without requiring a display.
 The runtime executable is the interactive smoke test: launch it on a desktop,
-confirm that the window appears and clears, then close it to verify orderly
+confirm that the window appears and renders the demonstration scene, then close it to verify orderly
 shutdown. Headless CI environments may not be able to run this interactive
 smoke test.
 

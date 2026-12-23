@@ -178,3 +178,29 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Profile matching uses exact diagnostic codes; wildcard, category, and inheritance rules are not supported.
 - Profiles are configured in code and are not persisted as project settings.
 - Profiles are applied after validators execute, so disabling a diagnostic does not avoid the underlying validation work.
+
+
+## 2026-12-23 — Phase 4.1 window and rendering foundation
+
+**Branch:** phase-4-1-window-system
+
+**Implemented**
+- Added SDL3 v3.4.22 as a pinned, static CMake dependency with an option to use an installed SDL3 package.
+- Added the engine-owned `WindowSystem` API for SDL video initialization, window and renderer creation, resize/quit events, frame clearing/presentation, and deterministic shutdown.
+- Added validation for empty window titles and non-positive dimensions before SDL initialization.
+- Updated the runtime launcher to open a window, render a clear color, process close events, and shut down cleanly.
+- Added four unit test cases for initial/shutdown state, invalid configuration, pre-initialization rendering errors, and event value semantics.
+- Updated API contracts, architecture, testing instructions, changelog, and third-party license inventory.
+
+**Validation results**
+- Windows / Visual Studio 2026 Debug: build successful; 66/66 tests passed in 1.48 seconds.
+- Windows / Visual Studio 2026 Release: build successful; 66/66 tests passed in 1.13 seconds.
+- Interactive runtime smoke test: window opened with the expected solid dark-blue background and closed normally using the window close button.
+
+**Status:** Phase 4.1 implementation and user-reported Debug/Release validation, including the interactive window smoke test, complete.
+
+**Known limitations**
+- The initial implementation supports one active `WindowSystem` owner because SDL video initialization is process-global.
+- Rendering currently clears and presents a single color only; textures, sprites, logical-resolution scaling, pixel-perfect/integer scaling, and rendering layers are deferred.
+- The runtime loop uses a simple 16 ms sleep rather than a dedicated frame clock or fixed-step simulation.
+- SDL-dependent window creation and event dispatch are not exercised by unit tests, to avoid requiring a desktop/display in the unit-test environment.

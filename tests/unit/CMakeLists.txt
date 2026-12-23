@@ -21,5 +21,5 @@ target_link_libraries(retroforge_tests PRIVATE
     RetroForge::EditorFramework
     Catch2::Catch2WithMain
 )
-include(\${catch2_SOURCE_DIR}/extras/Catch.cmake)
+include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 catch_discover_tests(retroforge_tests)

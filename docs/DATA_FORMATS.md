@@ -107,3 +107,15 @@ A validation result is an ordered collection of messages. Multiple validators
 can contribute diagnostics to the same result. Informational messages and
 warnings do not block compilation; one or more errors do. Formatted output
 presents one diagnostic per line while retaining the result's insertion order.
+
+
+## Built-in validation rules (Phase 3.2)
+
+The built-in validators do not change the serialized asset format. They inspect
+the common metadata and dependency references already defined above:
+
+- Object-level metadata validation checks required values and each dependency
+  entry, reporting separate diagnostics for independent failures.
+- Project-level dependency validation checks that every referenced target is
+  registered and that the directed dependency graph contains no cycles.
+- Diagnostics are validation output only; they are not written into asset JSON.

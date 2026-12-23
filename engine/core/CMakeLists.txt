@@ -1,0 +1,5 @@
+add_library(retroforge_engine STATIC src/engine_identity.cpp)
+add_library(RetroForge::Engine ALIAS retroforge_engine)
+target_include_directories(retroforge_engine PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(retroforge_engine PUBLIC cxx_std_20)
+target_link_libraries(retroforge_engine PUBLIC RetroForge::Core)

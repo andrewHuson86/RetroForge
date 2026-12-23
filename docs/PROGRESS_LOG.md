@@ -110,7 +110,7 @@ User verified successful Debug and Release builds; all 30 tests passed in each c
 - Updated API contracts, architecture, and data-format documentation.
 
 **Validation status**
-Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+User verified successful Debug and Release builds; all 37 tests passed in each configuration (0.63 seconds Debug, 0.49 seconds Release).
 
 **Known limitations**
 - Resolution covers the entire registry; selecting a subset of roots is not supported in this milestone.

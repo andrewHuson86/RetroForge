@@ -137,3 +137,21 @@ User verified successful Debug and Release builds; all 47 tests passed in each c
 - This milestone defines validator extension points; concrete domain rules for sprite, animation, map, item, and other asset types will be implemented with those asset types.
 - Validators execute synchronously and are expected not to mutate the registry or assets during validation.
 - Diagnostic codes are caller-defined strings; centralized code catalogs and localization are deferred.
+
+
+## 2026-12-23 — Phase 3.2 built-in validation rules
+**Branch:** phase-3-2-built-in-validation-rules
+
+**Implemented**
+- Added `AssetMetadataValidator` for independent validation of common asset metadata fields and dependency entries.
+- Added `AssetDependencyGraphValidator` for missing dependency references and directed dependency cycles using the shared resolver.
+- Added seven Catch2 test cases covering valid metadata, multiple independent metadata errors, dependency metadata issues, missing targets, cycles, valid graphs, and runner integration.
+- Updated CMake, API contracts, architecture, data-format, and progress documentation.
+
+**Validation status**
+Pending user Debug and Release build/test verification. No local Windows/MSVC validation is claimed.
+
+**Known limitations**
+- Built-in rules cover only the common metadata and dependency graph; asset-type-specific payload rules will be added alongside concrete asset types.
+- Duplicate display names are not treated as errors because project naming/namespace policy has not yet been defined.
+- Dependency graph validation is synchronous and expects the registry not to be mutated during validation.

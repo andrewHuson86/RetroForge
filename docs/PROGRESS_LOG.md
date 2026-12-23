@@ -155,3 +155,23 @@ User verified successful Debug and Release builds; all 54 tests passed in each c
 - Built-in rules cover only the common metadata and dependency graph; asset-type-specific payload rules will be added alongside concrete asset types.
 - Duplicate display names are not treated as errors because project naming/namespace policy has not yet been defined.
 - Dependency graph validation is synchronous and expects the registry not to be mutated during validation.
+
+
+## 2026-12-23 — Phase 3.3 validation profiles
+
+**Branch:** phase-3-3-validation-profiles
+
+**Implemented**
+- Added `ValidationProfile` with exact diagnostic-code configuration, rule enable/disable settings, and optional severity overrides.
+- Added editor, runtime, and build profile factories. The editor profile surfaces missing dependency targets and cycles as warnings; runtime and build retain strict validator severities.
+- Added profile-aware overloads to `ValidationRunner` while preserving existing call signatures and strict default behavior.
+- Added eight Catch2 test cases for configuration validation, filtering, severity overrides, defaults, built-in profiles, and runner integration.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation status**
+Implementation committed; local Windows/MSVC Debug and Release builds and tests are pending user verification.
+
+**Known limitations**
+- Profile matching uses exact diagnostic codes; wildcard, category, and inheritance rules are not supported.
+- Profiles are configured in code and are not persisted as project settings.
+- Profiles are applied after validators execute, so disabling a diagnostic does not avoid the underlying validation work.

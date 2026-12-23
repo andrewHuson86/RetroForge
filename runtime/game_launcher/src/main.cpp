@@ -80,12 +80,17 @@ int main()
               << retroforge::core::version()
               << " - pixel-art renderer ready. Resize the window or close it to exit.\n";
 
+    bool runtime_failed = false;
     while (window.is_open()) {
         (void)window.poll_events();
+        if (!window.is_open()) {
+            break;
+        }
 
         const auto begin = renderer.begin_frame({18, 24, 38, 255});
         if (!begin) {
             std::cerr << "Could not begin frame: " << begin.error().message << '\n';
+            runtime_failed = true;
             break;
         }
 
@@ -107,12 +112,14 @@ int main()
 
         if (!background || !ground || !panel || !sprite_draw || !foreground) {
             std::cerr << "Could not queue demonstration drawing commands.\n";
+            runtime_failed = true;
             break;
         }
 
         const auto presented = renderer.present();
         if (!presented) {
             std::cerr << "Rendering failed: " << presented.error().message << '\n';
+            runtime_failed = true;
             break;
         }
 

@@ -207,10 +207,11 @@ core::Result<TextureHandle> PixelArtRenderer::create_texture(
             "Cannot create a texture before PixelArtRenderer initialization."
         });
     }
-    if (width <= 0 || height <= 0) {
+    if (width <= 0 || height <= 0 ||
+        width > std::numeric_limits<int>::max() / 4) {
         return core::Result<TextureHandle>::failure(make_invalid_argument(
             "renderer.texture_size_invalid",
-            "Texture width and height must both be greater than zero."));
+            "Texture dimensions must be positive and the RGBA row pitch must fit in an int."));
     }
 
     const auto pixel_count = static_cast<std::uint64_t>(width) *
@@ -259,6 +260,20 @@ core::Result<void> PixelArtRenderer::destroy_texture(TextureHandle texture)
             "Cannot destroy a texture before PixelArtRenderer initialization."
         });
     }
+    const bool queued_for_frame = std::any_of(
+        commands_.begin(), commands_.end(),
+        [texture](const DrawCommand& command) {
+            return command.type == DrawCommand::Type::sprite &&
+                   command.sprite.texture == texture;
+        });
+    if (queued_for_frame) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::invalid_argument,
+            "renderer.texture_in_use",
+            "A texture cannot be destroyed while a queued sprite command references it."
+        });
+    }
+
     const auto found = std::find_if(
         textures_.begin(), textures_.end(),
         [texture](const auto& entry) { return entry.first == texture; });
@@ -356,10 +371,30 @@ core::Result<void> PixelArtRenderer::draw_sprite(const SpriteDrawCommand& comman
     }
 
     if ((command.source.width == 0) != (command.source.height == 0) ||
-        command.source.width < 0 || command.source.height < 0) {
+        command.source.width < 0 || command.source.height < 0 ||
+        (command.source.width == 0 &&
+         (command.source.x != 0 || command.source.y != 0)) ||
+        (command.source.width > 0 &&
+         (command.source.x < 0 || command.source.y < 0))) {
         return core::Result<void>::failure(make_invalid_argument(
             "renderer.sprite_source_invalid",
-            "Sprite source dimensions must both be zero (full texture) or both be positive."));
+            "Sprite source must be the full texture or a positive, non-negative sub-rectangle."));
+    }
+
+    if (command.source.width > 0) {
+        float texture_width = 0.0F;
+        float texture_height = 0.0F;
+        if (!SDL_GetTextureSize(found->second, &texture_width, &texture_height)) {
+            return core::Result<void>::failure(
+                make_sdl_error("renderer.texture_query_failed",
+                               "Could not query sprite texture dimensions"));
+        }
+        if (static_cast<float>(command.source.x) + command.source.width > texture_width ||
+            static_cast<float>(command.source.y) + command.source.height > texture_height) {
+            return core::Result<void>::failure(make_invalid_argument(
+                "renderer.sprite_source_out_of_bounds",
+                "Sprite source rectangle extends beyond the texture dimensions."));
+        }
     }
 
     DrawCommand queued;

@@ -5,6 +5,13 @@ endif()
 add_executable(retroforge_tests
     test_project_foundation.cpp
     test_core_types.cpp
+    test_filesystem.cpp
+    test_asset_model.cpp
+    test_json_asset_definition_codec.cpp
+    test_asset_dependency_resolver.cpp
+    test_validation.cpp
+    test_validation_profiles.cpp
+    test_built_in_validators.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

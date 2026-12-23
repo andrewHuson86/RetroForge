@@ -32,10 +32,149 @@ test result is claimed.
 - Added Catch2 tests for identifiers, results, vector arithmetic, and geometry.
 
 **Validation status**
-Not executed in this environment. The code has not been compiled with MSVC or run under CTest. The user should configure/build Debug and Release and run CTest locally before treating this milestone as complete.
+User verified successful Debug and Release builds; all 8 tests passed in each configuration.
 
 **Known limitations**
 - AssetId generation relies on the implementation's std::random_device quality; it is not a cryptographic security primitive.
 - EntityId allocation/lifetime policy is intentionally deferred.
-- Serialization support is deferred to Phase 2.
 - Logging sinks are interfaces only; concrete sinks are deferred.
+
+## 2026-12-23 — Phase 1.2 file and resource utilities
+**Branch:** phase-1-2-file-resource-utilities
+
+**Implemented**
+- Added shared `FileSystem` APIs for text-file I/O, atomic replacement, directory creation/enumeration, extension detection, relative resolution, and project resource-path validation.
+- Added temporary-directory unit tests for read/write, missing files, atomic replacement, enumeration, path traversal rejection, and extension handling.
+- Updated API contracts and architecture documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 14 tests passed in each configuration.
+
+**Known limitations**
+- Text-file APIs preserve bytes in `std::string`; they do not decode or validate UTF-8.
+- Atomic replacement relies on same-directory temporary files and platform rename/replace semantics; durability guarantees vary by filesystem.
+- Directory enumeration returns paths but does not impose file-only filtering.
+- Project path validation canonicalizes existing path components to detect symlink escapes, but callers must still account for filesystem changes between validation and later file access (TOCTOU).
+
+## 2026-12-23 — Phase 2.1 shared asset model
+**Branch:** phase-2-1-shared-asset-model
+
+**Implemented**
+- Added common asset metadata: stable ID, concrete kind, schema version, display name, description, and dependency references.
+- Added metadata validation for required fields and invalid/duplicate dependency references.
+- Added immutable-facing polymorphic asset definitions, distinct from runtime instances.
+- Added a format-independent asset definition codec interface for later JSON integration.
+- Added an asset registry with registration, ID lookup, duplicate detection, and deterministic enumeration.
+- Added unit tests for metadata validation, registration, lookup, duplicate rejection, deterministic ordering, and definition/runtime separation.
+- Updated API, architecture, and data-format documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 21 tests passed in each configuration (0.36 seconds Debug, 0.29 seconds Release).
+
+**Known limitations**
+- Registry is intentionally single-threaded and requires external synchronization if shared across threads.
+- Dependency target existence and graph/cycle validation are deferred to Phase 2.3.
+- JSON serialization implementation and schema policies are deferred to Phase 2.2.
+- No concrete game asset types or runtime instances are introduced in this milestone.
+
+## 2026-12-23 — Phase 2.2 JSON asset serialization
+**Branch:** phase-2-2-json-serialization
+
+**Implemented**
+- Added a versioned `retroforge.asset` JSON envelope and `JsonAssetDefinitionCodec` for common asset metadata.
+- Added strict required-field and type validation for identifiers, asset kinds, schema versions, display names, and dependency references.
+- Added explicit errors for malformed JSON, invalid metadata, asset-kind mismatches, and unsupported envelope versions.
+- Defined additive unknown-field handling and documented the distinction between envelope format version and asset schema version.
+- Added nlohmann/json 3.12.0 as a pinned CMake dependency, with an option to use an installed package instead.
+- Added nine Catch2 test cases covering metadata round trips, output structure, malformed documents, version handling, kind checks, and invalid metadata.
+- Updated API, architecture, data-format, and testing documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 30 tests passed in each configuration (0.52 seconds Debug, 0.40 seconds Release).
+
+**Known limitations**
+- The current shared asset model has no typed payload contract; this codec serializes common metadata and dependency references only.
+- The codec deserializes to a metadata-only `AssetDefinition`; concrete typed asset factories and payload serialization are deferred until concrete asset types are defined.
+- Asset schema versions are preserved but not migrated. Only the JSON envelope format version is checked for compatibility.
+- Unknown JSON object members are ignored; required members and known member types are validated.
+
+## 2026-12-23 — Phase 2.3 asset dependency and reference resolution
+**Branch:** phase-2-3-asset-dependency-resolution
+
+**Implemented**
+- Added a complete-registry dependency resolver with deterministic depth-first traversal and dependency-first ordering.
+- Added structured diagnostics for missing references, including source asset, target asset, and dependency role.
+- Added closed-path diagnostics for directed dependency cycles.
+- Ensured invalid graphs return no load order rather than a partial sequence; registry contents are not modified.
+- Added seven Catch2 test cases for empty graphs, ordering, deterministic tie-breaking, missing references, cycles, shared dependencies, and combined diagnostics.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 37 tests passed in each configuration (0.63 seconds Debug, 0.49 seconds Release).
+
+**Known limitations**
+- Resolution covers the entire registry; selecting a subset of roots is not supported in this milestone.
+- Cycle diagnostics report deterministic DFS back-edge cycles; a graph with overlapping cycles may yield multiple cycle paths.
+- Registry mutation during resolution is unsupported; callers must provide thread confinement or external synchronization.
+
+## 2026-12-23 — Phase 3.1 common validation system
+**Branch:** phase-3-1-common-validation
+
+**Implemented**
+- Added structured validation messages with info, warning, and error severities, stable caller-defined codes, and optional asset/file/field context.
+- Added ValidationResult aggregation, severity counts, and compilation eligibility checks; warnings remain non-blocking while errors prevent compilation.
+- Added extensible object-level and project-level validator interfaces.
+- Added ValidationRunner to execute validators across individual assets or an entire asset registry and aggregate all diagnostics.
+- Added explicit diagnostics for null assets and null validator entries.
+- Added readable, deterministic diagnostic formatting.
+- Added ten Catch2 test cases covering result states, severity behavior, aggregation, object and project validation, null inputs, and formatted output.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 47 tests passed in each configuration (0.81 seconds Debug, 0.61 seconds Release).
+
+**Known limitations**
+- This milestone defines validator extension points; concrete domain rules for sprite, animation, map, item, and other asset types will be implemented with those asset types.
+- Validators execute synchronously and are expected not to mutate the registry or assets during validation.
+- Diagnostic codes are caller-defined strings; centralized code catalogs and localization are deferred.
+
+
+## 2026-12-23 — Phase 3.2 built-in validation rules
+**Branch:** phase-3-2-built-in-validation-rules
+
+**Implemented**
+- Added `AssetMetadataValidator` for independent validation of common asset metadata fields and dependency entries.
+- Added `AssetDependencyGraphValidator` for missing dependency references and directed dependency cycles using the shared resolver.
+- Added seven Catch2 test cases covering valid metadata, multiple independent metadata errors, dependency metadata issues, missing targets, cycles, valid graphs, and runner integration.
+- Updated CMake, API contracts, architecture, data-format, and progress documentation.
+
+**Validation status**
+User verified successful Debug and Release builds; all 54 tests passed in each configuration (0.92 seconds Debug, 0.71 seconds Release).
+
+**Known limitations**
+- Built-in rules cover only the common metadata and dependency graph; asset-type-specific payload rules will be added alongside concrete asset types.
+- Duplicate display names are not treated as errors because project naming/namespace policy has not yet been defined.
+- Dependency graph validation is synchronous and expects the registry not to be mutated during validation.
+
+
+## 2026-12-23 — Phase 3.3 validation profiles
+
+**Branch:** phase-3-3-validation-profiles
+
+**Implemented**
+- Added `ValidationProfile` with exact diagnostic-code configuration, rule enable/disable settings, and optional severity overrides.
+- Added editor, runtime, and build profile factories. The editor profile surfaces missing dependency targets and cycles as warnings; runtime and build retain strict validator severities.
+- Added profile-aware overloads to `ValidationRunner` while preserving existing call signatures and strict default behavior.
+- Added eight Catch2 test cases for configuration validation, filtering, severity overrides, defaults, built-in profiles, and runner integration.
+- Updated API contracts, architecture, and data-format documentation.
+
+**Validation results**
+- Windows / Visual Studio 2026 Debug: build successful; 62/62 tests passed in 1.07 seconds.
+- Windows / Visual Studio 2026 Release: build successful; 62/62 tests passed in 0.79 seconds.
+
+**Status:** Phase 3.3 implementation and user-reported Debug/Release validation complete.
+
+**Known limitations**
+- Profile matching uses exact diagnostic codes; wildcard, category, and inheritance rules are not supported.
+- Profiles are configured in code and are not persisted as project settings.
+- Profiles are applied after validators execute, so disabling a diagnostic does not avoid the underlying validation work.

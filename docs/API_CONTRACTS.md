@@ -30,4 +30,57 @@
 - `Color` stores 8-bit RGBA channels; alpha defaults to 255.
 - `Axis`, `Direction2D`, and `AssetKind` are shared, non-owning classification enums.
 
-These contracts intentionally avoid serialization formats and runtime allocation policy; those belong to later milestones.
+## File and resource utilities
+
+- `FileSystem::read_text_file` reads a file as bytes into a string; it does not perform text-encoding conversion.
+- `write_text_file` truncates or creates the destination and reports failures through `Result`.
+- `atomic_write_text_file` writes a sibling temporary file and replaces the destination atomically where the platform supports it (Windows uses replace-existing/write-through; POSIX uses rename).
+- Directory creation is idempotent when the target is already a directory. Enumeration returns sorted paths and can be recursive.
+- File extensions are returned in lowercase, including the leading dot.
+- Relative-path resolution requires a non-empty relative path. Project resource resolution additionally canonicalizes the candidate and rejects paths outside the canonical project root, including escapes through existing symlinks.
+- Resource paths are resolved, not required to exist; callers that need existence must check separately.
+
+## Shared asset model
+
+- `AssetMetadata` contains the stable `AssetId`, concrete `AssetKind`, schema `VersionId`, non-empty display name, optional description, and dependency references.
+- Metadata validation rejects null IDs, unknown kinds, schema major version zero, blank display names or dependency roles, null/self dependencies, and duplicate dependency IDs.
+- `AssetDefinition` is an immutable-facing polymorphic definition contract. It stores reusable metadata only; mutable per-game or per-playthrough state belongs to runtime instances and is not represented here.
+- `IAssetDefinitionCodec` is the format-independent serialization boundary. Concrete codecs declare their supported asset kind and return failures through `Result`.
+- `JsonAssetDefinitionCodec` reads and writes the common metadata envelope using the version-1 `retroforge.asset` JSON format. It rejects unsupported envelope versions and kind mismatches. It preserves the asset schema version without performing migrations.
+- The current JSON codec serializes common metadata only; typed asset payloads are deferred until concrete asset-definition types exist.
+- `AssetRegistry` owns shared immutable definitions keyed by `AssetId`. Registration rejects null, invalid, or duplicate definitions. Lookup reports invalid IDs and missing assets as structured errors.
+- Registry enumeration is deterministic by ascending `AssetId`. The registry is not internally synchronized; its owning subsystem is responsible for thread confinement or external synchronization.
+
+
+- `AssetDependencyResolver::resolve` analyzes every registered definition without modifying the registry. It returns a dependency-first load order when the graph is valid; ties are resolved by ascending `AssetId`.
+- Missing references are returned with the source ID, missing target ID, and semantic role. Circular references are returned as deterministic closed paths (the first ID is repeated at the end). If either diagnostic collection is non-empty, the load-order vector is empty rather than exposing a misleading partial order.
+- Resolution diagnostics are sorted deterministically. The resolver is single-threaded and expects the registry not to be mutated during the call.
+
+## Validation framework (Phase 3.1)
+
+- `ValidationSeverity` distinguishes informational messages, warnings, and errors.
+- A `ValidationMessage` carries a stable caller-defined code, human-readable message, optional asset ID, object type, field path, and file path.
+- `ValidationResult` preserves diagnostic insertion order, supports aggregation, and exposes severity counts. Warnings and informational messages do not prevent compilation; any error makes `can_compile()` false.
+- `IObjectValidator` supplies rules for one `AssetDefinition`; future concrete asset validators can specialize these rules without changing the runner.
+- `IProjectValidator` supplies project-wide rules and receives the read-only `AssetRegistry`.
+- `ValidationRunner::validate_asset` runs all supplied object validators for one definition. `validate_project` runs object validators for every registered asset, then all project validators, and aggregates every diagnostic.
+- The runner reports null assets and null validator entries as errors rather than silently skipping them. Validator implementations are responsible for assigning stable diagnostic codes and useful messages.
+- `format_diagnostics` emits one line per message, including severity, code, available asset/file/field context, object type, and message. Output preserves aggregation order.
+
+
+## Built-in validation rules (Phase 3.2)
+
+- `AssetMetadataValidator` checks every common metadata invariant independently and emits a separate error for each issue, including invalid IDs/kinds/schema versions/names and malformed dependency entries.
+- `AssetDependencyGraphValidator` reports missing dependency targets and directed dependency cycles using the shared resolver. Diagnostics include the referring asset where applicable and identify the `dependencies` field.
+- Both validators implement the Phase 3.1 interfaces and can be passed directly to `ValidationRunner`. They are read-only and deterministic for a stable registry.
+- The graph validator checks cross-asset reference integrity; it does not replace object-level metadata validation. Registering definitions still enforces the registry's existing metadata checks.
+
+
+## Validation profiles (Phase 3.3)
+
+- `ValidationProfile` configures diagnostics by exact, stable diagnostic code. Unconfigured codes remain enabled and retain the severity assigned by the validator.
+- Each configured rule can be disabled or assigned a severity override (`info`, `warning`, or `error`). Overrides change the resulting diagnostic severity and therefore affect `ValidationResult::can_compile()`.
+- Empty diagnostic codes are rejected with a structured `invalid_argument` result. Reconfiguring a code replaces its prior settings.
+- `ValidationRunner` retains its original overloads, which use the strict build profile, and adds overloads accepting an explicit profile.
+- The editor profile reports missing dependency targets and dependency cycles as warnings so incomplete work remains visible without blocking an editor workflow. Runtime and build profiles retain validator-assigned severities; dependency graph errors therefore remain compilation-blocking.
+- Profiles are applied after validators execute. They do not change validator behavior, mutate assets, or alter registry contents.

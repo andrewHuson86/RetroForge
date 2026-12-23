@@ -4,7 +4,7 @@
 - Windows 10/11, 64-bit.
 - Visual Studio 2022 with the Desktop development with C++ workload.
 - CMake 3.25 or newer.
-- Network access for the initial Catch2 FetchContent download.
+- Network access for the initial Catch2 and nlohmann/json FetchContent downloads (unless nlohmann/json is supplied by the system).
 
 ## Configure, build, and test
 From the repository root, run:
@@ -35,3 +35,13 @@ cmake --build build-runtime --config Debug
 
 The initial tests check the version API and verify separate engine and editor
 framework library identities. They validate project wiring, not game functionality.
+
+## Using a system nlohmann/json package
+
+By default, CMake fetches the pinned nlohmann/json 3.12.0 dependency. If a
+compatible package (3.11 or newer) is already installed and available through
+CMake package discovery, configure with:
+
+```powershell
+cmake --preset windows-msvc -DRETROFORGE_FETCH_NLOHMANN_JSON=OFF
+```

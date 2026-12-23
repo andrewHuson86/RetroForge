@@ -30,15 +30,86 @@ The core module remains independent of SDL3, editor code, and platform-specific
 APIs. Asset ID generation uses the standard library random source; identifiers
 can be parsed, formatted, compared, and hashed.
 
-## Dependency policy
+## Phase 1.2 — File and resource utilities
 
-CMake FetchContent retrieves Catch2 v3.8.1 for tests. Catch2 is test-only and is
-not linked into runtime libraries. SDL3 will be evaluated at the first milestone
-that needs platform, window, input, audio, or rendering functionality. Dear ImGui
-will be introduced with the editor UI milestone. Record each dependency's purpose
-and license in THIRD_PARTY_LICENSES.md.
+The shared core provides portable filesystem operations through `FileSystem`: text-file reads and writes, atomic replacement, directory creation and sorted enumeration, lowercase extension detection, relative resolution, and project-root-constrained resource resolution. The API reports operational failures using the existing `Result` and `Error` contracts. It uses the C++ standard library and platform-specific replacement behavior only where needed for atomic writes.
 
-CMake 3.25 or newer is required. CMakePresets.json provides Visual Studio 2026
-x64 configure settings and Debug/Release build and test presets. Tests and
-Catch2 fetching are controlled by RETROFORGE_BUILD_TESTS and
-RETROFORGE_FETCH_CATCH2; initial test configuration requires network access.
+## Phase 2.1 — Shared asset model
+
+The shared core now defines a common asset metadata and definition contract.
+Definitions carry stable IDs, an asset kind, schema version, display name,
+description, and explicit dependency references. Metadata is validated before
+registration. The asset registry owns immutable-facing definition objects,
+supports ID lookup and deterministic enumeration, and rejects duplicate IDs.
+
+Definitions are deliberately distinct from runtime instances: this milestone
+does not create entity instances or hold mutable gameplay state. A
+format-independent codec interface establishes the serialization boundary.
+
+## Phase 2.2 — JSON serialization
+
+The shared core implements `JsonAssetDefinitionCodec` for a versioned JSON
+metadata envelope. The codec validates required fields, types, identifiers,
+schema numbers, dependency references, and codec/asset kind compatibility.
+Unknown members are ignored for additive forward compatibility, while
+unsupported envelope versions fail explicitly.
+
+The current asset definition contract contains common metadata only, so this
+milestone does not invent a typed payload representation. The codec round-trips
+all common metadata and returns structured errors for malformed or invalid
+documents. Schema migration and concrete typed payloads remain future work.
+
+
+## Phase 2.3 — Asset dependency and reference resolution
+
+The shared core resolves the complete registered asset graph. A deterministic
+depth-first traversal validates that every referenced asset exists, detects
+directed dependency cycles, and produces a dependency-first load order. Asset
+IDs provide stable tie-breaking for independent assets and dependency edges.
+
+Resolution does not mutate the registry. Missing references include the
+referring asset, missing target, and semantic role; cycle diagnostics provide
+a closed ID path. When the graph is invalid, no load order is returned, so
+callers cannot accidentally treat a partial traversal as a safe load sequence.
+`AssetRegistry` remains externally synchronized and must not be mutated during
+resolution.
+
+## Phase 3.1 — Common validation system
+
+The shared core provides a reusable validation layer for asset-level and
+project-wide rules. Validators return structured messages rather than stopping
+at the first failure. Results aggregate informational messages, warnings, and
+errors; warnings remain non-blocking, while any error prevents compilation.
+
+Object validators inspect one asset definition. Project validators inspect the
+asset registry as a whole. A common runner executes both categories and
+aggregates their output. Diagnostics can include stable codes, asset IDs, file
+paths, field paths, and object types, and can be rendered as readable text.
+The framework defines the extension points; concrete validation rules for
+future asset types are added alongside those types.
+
+
+## Phase 3.2 — Built-in validation rules
+
+The shared core now includes reusable built-in validators for common asset metadata
+and project dependency integrity. The metadata validator reports independent
+field-level errors rather than stopping at the first invalid field. The
+project-level dependency validator uses the shared dependency resolver to report
+missing targets and cycles with source-asset context. Both integrate directly
+with the Phase 3.1 validation runner and do not mutate asset definitions or the
+registry.
+
+
+## Phase 3.3 — Validation profiles
+
+Validation execution can be tailored to a workflow with `ValidationProfile`.
+Profiles configure individual diagnostics by their exact stable code, allowing
+a rule to be disabled or its severity to be overridden without coupling rule
+implementations to editor, runtime, or build policy. Unconfigured diagnostics
+retain their original severity and remain enabled.
+
+The editor profile presents missing dependency targets and dependency cycles
+as warnings while users are editing. Runtime and build profiles retain the
+validators' original severities, so dependency-integrity failures remain
+blocking. Existing runner calls use the strict build profile for backward-
+compatible behavior; callers can pass an explicit profile when needed.

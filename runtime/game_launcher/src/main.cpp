@@ -3,6 +3,7 @@
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/window_system.hpp>
 
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <iostream>
@@ -30,7 +31,7 @@ std::vector<std::uint8_t> make_test_sprite()
 
     // Transparent two-pixel notches make the test image visibly sprite-like.
     for (int y = 0; y < 3; ++y) {
-        for (const int x : {4, 11}) {
+        for (const int x : std::array{4, 11}) {
             const std::size_t offset = static_cast<std::size_t>((y * size + x) * 4);
             pixels[offset + 3] = 0;
         }

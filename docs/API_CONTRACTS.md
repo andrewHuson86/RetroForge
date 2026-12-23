@@ -1,1 +1,33 @@
+# Core API Contracts
 
+## Result and errors
+
+- `Error` carries an `ErrorCategory`, a stable machine-readable `code`, and a human-readable `message`.
+- `Result<T>` represents either a value or an `Error`; callers should check it before accessing `value()` or `error()`.
+- `Result<void>` represents success without a payload or a failure with an `Error`.
+- Accessing the inactive result alternative throws `std::logic_error`. Normal control flow should use the boolean conversion or `has_value()`.
+
+## Logging
+
+- Engine and shared modules may accept an `ILogger&` from their owner.
+- `ILogger::write` is the sink contract; concrete console, file, and editor sinks are outside this milestone.
+- The message view is valid only for the duration of the call unless the sink copies it.
+
+## Identifiers
+
+- `AssetId` is a 128-bit UUID-shaped identifier, formatted as lowercase hexadecimal in the canonical 8-4-4-4-12 form.
+- `AssetId::generate` produces a random version-4 UUID and reports entropy-source failures through `Result`.
+- `AssetId::parse` validates the canonical layout and accepts upper- or lowercase hexadecimal digits.
+- `EntityId` is a distinct 64-bit runtime identifier; zero is reserved as an invalid/default value.
+- `VersionId` is a strongly named semantic version triple (major, minor, patch).
+- Asset, entity, and version identifiers support equality, ordering, and standard-library hashing.
+
+## Math and common enums
+
+- `Vec2i` and `Vec2f` provide basic two-dimensional arithmetic.
+- `RectI`, `RectF`, and `BoundingBox` use positive-area intersection semantics: touching edges do not intersect.
+- Rectangles with negative width or height and bounding boxes whose minimum exceeds their maximum are invalid.
+- `Color` stores 8-bit RGBA channels; alpha defaults to 255.
+- `Axis`, `Direction2D`, and `AssetKind` are shared, non-owning classification enums.
+
+These contracts intentionally avoid serialization formats and runtime allocation policy; those belong to later milestones.

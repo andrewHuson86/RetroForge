@@ -17,6 +17,19 @@ The editor framework is intentionally not linked into the runtime. SDL3 renderin
 input, audio, window creation, and Dear ImGui integration are deferred until their
 implementation milestones. The foundation introduces no rendering behavior.
 
+## Phase 1.1 — Shared core types and identifiers
+
+The shared core library now provides:
+- Result and structured error types.
+- A logging sink interface without a concrete global logger.
+- UUID-shaped asset identifiers, distinct entity identifiers, and semantic version identifiers.
+- 2D integer/floating vectors, rectangles, axis-aligned bounding boxes, and RGBA colors.
+- Small shared classification enums.
+
+The core module remains independent of SDL3, editor code, and platform-specific
+APIs. Asset ID generation uses the standard library random source; identifiers
+can be parsed, formatted, compared, and hashed.
+
 ## Dependency policy
 
 CMake FetchContent retrieves Catch2 v3.8.1 for tests. Catch2 is test-only and is
@@ -25,7 +38,7 @@ that needs platform, window, input, audio, or rendering functionality. Dear ImGu
 will be introduced with the editor UI milestone. Record each dependency's purpose
 and license in THIRD_PARTY_LICENSES.md.
 
-CMake 3.25 or newer is required. CMakePresets.json provides Visual Studio 2022
+CMake 3.25 or newer is required. CMakePresets.json provides Visual Studio 2026
 x64 configure settings and Debug/Release build and test presets. Tests and
 Catch2 fetching are controlled by RETROFORGE_BUILD_TESTS and
 RETROFORGE_FETCH_CATCH2; initial test configuration requires network access.

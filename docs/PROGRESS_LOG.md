@@ -20,5 +20,22 @@ test result is claimed.
 - Engine and editor framework contain only identity-level foundation APIs.
 - Catch2's initial FetchContent download requires network access when tests are enabled.
 
-**Next step:** Run the documented clean-checkout Debug and Release checkpoints,
-then resolve any compiler or generator issues before Phase 1.1.
+## 2026-12-23 — Phase 1.1 core types and identifiers
+**Branch:** phase-1-core-types
+
+**Implemented**
+- Added structured Error and Result types, including a void specialization.
+- Added an injectable logging sink interface; no global logger or concrete sink.
+- Added UUID-shaped AssetId generation, parsing, formatting, comparison, and hashing.
+- Added distinct EntityId and semantic VersionId value types with comparison and hashing.
+- Added 2D vectors, integer/floating rectangles, axis-aligned bounding boxes, RGBA Color, and common enums.
+- Added Catch2 tests for identifiers, results, vector arithmetic, and geometry.
+
+**Validation status**
+Not executed in this environment. The code has not been compiled with MSVC or run under CTest. The user should configure/build Debug and Release and run CTest locally before treating this milestone as complete.
+
+**Known limitations**
+- AssetId generation relies on the implementation's std::random_device quality; it is not a cryptographic security primitive.
+- EntityId allocation/lifetime policy is intentionally deferred.
+- Serialization support is deferred to Phase 2.
+- Logging sinks are interfaces only; concrete sinks are deferred.

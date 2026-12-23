@@ -78,7 +78,9 @@ TEST_CASE("Unconfigured validation codes retain their original behavior", "[vali
 
 TEST_CASE("Editor profile keeps dependency issues visible as non-blocking warnings", "[validation][profiles]") {
     AssetRegistry registry;
-    add_asset(registry, profile_asset(1, "Hero", {{profile_id(9), "texture"}}));
+    add_asset(registry, profile_asset(1, "Hero", {
+        {profile_id(9), "missing_texture"}, {profile_id(2), "related_sprite"}}));
+    add_asset(registry, profile_asset(2, "Other", {{profile_id(1), "related_sprite"}}));
     const std::vector<std::shared_ptr<const IObjectValidator>> object_rules{
         std::make_shared<AssetMetadataValidator>()};
     const std::vector<std::shared_ptr<const IProjectValidator>> project_rules{
@@ -89,9 +91,10 @@ TEST_CASE("Editor profile keeps dependency issues visible as non-blocking warnin
         registry, object_rules, project_rules, profile);
 
     REQUIRE(profile.name() == "editor");
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
+    REQUIRE(result.count(ValidationSeverity::warning) == 2);
     REQUIRE(result.messages()[0].code == "project.dependency.missing");
-    REQUIRE(result.messages()[0].severity == ValidationSeverity::warning);
+    REQUIRE(result.messages()[1].code == "project.dependency.cycle");
     REQUIRE(result.can_compile());
 }
 

@@ -185,3 +185,14 @@ simulation step. Playback belongs to the engine (6.2).
 `AnimationController` is in the engine and has no SDL dependency. It holds a
 shared, immutable definition and yields sprite IDs; the game resolves and draws
 the sprite. It reads no clock: the caller passes simulation time.
+
+## Entity management (Phase 7.1)
+
+- `EntityManager` (engine) owns one world's runtime entities. It has no SDL,
+  component or rendering dependency.
+- IDs increase in creation order and are never reused. `find` returns null for a
+  stale ID; changing or destroying one fails with `entity.not_found`.
+- `update` visits active entities in creation order. Entities created during an
+  update are first visited by the next. Activation changes apply at once.
+- Destruction requested during an update removes the entity when the update ends.
+- The single destroy handler is where 7.2 releases components.

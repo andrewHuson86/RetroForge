@@ -35,6 +35,8 @@ struct SpriteDrawCommand {
     core::RectI destination;
     core::Color tint{255, 255, 255, 255};
     int layer{};
+    bool flip_horizontal{};
+    bool flip_vertical{};
 };
 
 struct PresentationRect {

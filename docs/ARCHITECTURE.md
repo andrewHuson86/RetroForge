@@ -146,7 +146,7 @@ rectangles and texture-backed sprites with source rectangles, destination
 rectangles, RGBA tint/opacity, and alpha blending. The renderer has no camera
 or entity-system dependency. Textures are currently created from caller-owned
 RGBA8 pixel data and owned by the renderer; persistent image loading, caching,
-and sprite asset definitions remain in Phase 5.
+and sprite asset definitions were added in Phase 5.
 
 The runtime launcher demonstrates a fixed 320 × 180 logical canvas, layered
 colored rectangles, and a generated transparent test sprite. Resizing the
@@ -167,3 +167,9 @@ without interpolation. Controllers, rebinding and players belong to Phase 15.
 `ResourceManager` in the engine decodes PNG files with SDL and hands RGBA8 pixels
 to the renderer, which still owns the textures and does all drawing. `ResourceId`
 is independent of resource kind, so audio, font and animation loaders can share it.
+
+## Phase 5.2 — Sprites
+
+`SpriteDefinition` and its JSON codec live in shared core so editors can use them
+without SDL. The engine's `make_sprite_command` combines a definition with a
+loaded texture. The renderer only draws commands.

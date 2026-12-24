@@ -279,3 +279,16 @@ passed in each. Release runtime started from another directory with dummy driver
 
 **Not run:** Windows build and tests, visual check of the demo, leak checker,
 system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-23 — Phase 5.2 sprite definitions
+
+**Branch:** phase-5-2-sprite-definitions
+
+**Implemented:** `SpriteDefinition`, `JsonSpriteDefinitionCodec`,
+`make_sprite_command`, renderer flipping, demo sprite sheet, five test cases.
+
+**Validation:** Linux, GCC 13.3, headless: Debug and Release built, 95/95 tests
+passed in each. Release runtime ran for 3 seconds with dummy drivers.
+
+**Not run:** Windows build and tests, visual check of the demo, leak checker,
+system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

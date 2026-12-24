@@ -97,3 +97,11 @@ Launch the runtime and confirm:
 
 Launch the runtime from a directory other than the build output. The sprite,
 loaded from `assets/demo_sprite.png` beside the executable, must appear.
+
+## Sprite checks (Phase 5.2)
+
+`test_sprite.cpp` reads back rendered pixels with the software renderer. In the
+runtime, along the ground from left to right, confirm: an arrow pointing right,
+an arrow pointing left, an upright red flag, the same flag upside down (hanging
+below the ground line), and a large flag. The panel behind must show through
+transparent areas, and the large checkered sprite still moves and stays on screen.

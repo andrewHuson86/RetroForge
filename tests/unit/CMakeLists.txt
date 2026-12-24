@@ -17,6 +17,7 @@ add_executable(retroforge_tests
     test_input_and_timing.cpp
     test_window_lifecycle.cpp
     test_resource_manager.cpp
+    test_sprite.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

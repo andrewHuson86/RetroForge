@@ -509,7 +509,15 @@ core::Result<void> PixelArtRenderer::present()
             source_pointer = &source;
         }
 
-        if (!SDL_RenderTexture(renderer_, texture, source_pointer, &destination)) {
+        int flip = SDL_FLIP_NONE;
+        if (command.sprite.flip_horizontal) {
+            flip |= SDL_FLIP_HORIZONTAL;
+        }
+        if (command.sprite.flip_vertical) {
+            flip |= SDL_FLIP_VERTICAL;
+        }
+        if (!SDL_RenderTextureRotated(renderer_, texture, source_pointer, &destination,
+                                      0.0, nullptr, static_cast<SDL_FlipMode>(flip))) {
             frame_open_ = false;
             return core::Result<void>::failure(
                 make_sdl_error("renderer.sprite_draw_failed", "Sprite drawing failed"));

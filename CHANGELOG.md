@@ -36,3 +36,7 @@
 ## 0.1.0 — Phase 5.1 resource manager
 - Added cached, reference-counted PNG texture loading.
 - The demo sprite is now loaded from a PNG. SDL 3.4 or later is required.
+
+## 0.1.0 — Phase 5.2 sprites
+- Added sprite definitions with JSON save and load, and sprite-sheet drawing with
+  origin, offset, scaling and flipping.

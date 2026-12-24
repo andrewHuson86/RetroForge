@@ -226,7 +226,13 @@ Result<std::string> JsonAssetDefinitionCodec::serialize(
     document["format"] = kFormatName;
     document["format_version"] = kFormatVersion;
     document["asset"] = std::move(asset);
-    return Result<std::string>::success(document.dump(2));
+    try {
+        return Result<std::string>::success(document.dump(2));
+    } catch (const nlohmann::json::exception& exception) {
+        // dump() throws for strings that are not valid UTF-8.
+        return Result<std::string>::failure(serialization_error(
+            "invalid_text", std::string("Unable to write asset JSON: ") + exception.what()));
+    }
 }
 
 Result<std::shared_ptr<const AssetDefinition>> JsonAssetDefinitionCodec::deserialize(

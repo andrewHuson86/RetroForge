@@ -178,3 +178,6 @@
 - The caller resolves the asset ID to a loaded `TextureResource`. A source that
   does not fit it fails with `sprite.source_out_of_bounds`.
 - Draw the command with `PixelArtRenderer::draw_sprite`. Tint is left white.
+- `SpriteDefinitionValidator` reports sprite problems as `asset.sprite.<error code>`.
+  It ignores other assets and leaves metadata problems to `AssetMetadataValidator`.
+- Serializing an asset with text that is not valid UTF-8 fails with `invalid_text`.

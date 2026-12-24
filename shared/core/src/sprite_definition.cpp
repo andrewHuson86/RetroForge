@@ -103,6 +103,23 @@ Result<void> SpriteDefinition::validate() const {
     return Result<void>::success();
 }
 
+ValidationResult SpriteDefinitionValidator::validate(const AssetDefinition& asset) const {
+    ValidationResult result;
+    const auto* sprite = dynamic_cast<const SpriteDefinition*>(&asset);
+    if (sprite == nullptr || !sprite->metadata().validate()) {
+        return result;
+    }
+    if (const auto valid = sprite->validate(); !valid) {
+        ValidationMessage message;
+        message.code = "asset.sprite." + valid.error().code;
+        message.message = valid.error().message;
+        message.asset_id = sprite->id();
+        message.object_type = "SpriteDefinition";
+        result.add(std::move(message));
+    }
+    return result;
+}
+
 AssetKind JsonSpriteDefinitionCodec::supported_kind() const noexcept {
     return AssetKind::sprite;
 }

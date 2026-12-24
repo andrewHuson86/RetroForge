@@ -292,3 +292,23 @@ passed in each. Release runtime ran for 3 seconds with dummy drivers.
 
 **Not run:** Windows build and tests, visual check of the demo, leak checker,
 system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-24 — Phase 5 review
+
+**Fixed**
+- Asset serialization threw on text that was not valid UTF-8.
+- Sprite definitions had no validator for the validation framework (roadmap 3.1).
+
+**Left as is**
+- Nothing checks that a sprite's `texture` dependency names a texture asset.
+- Destroying a managed texture directly leaves the manager with a dead handle
+  until that resource is fully released.
+- Flipping is part of the definition; there is no per-draw override.
+- Tint is not part of the definition.
+- The demo builds its definitions in code, not from project files.
+
+**Validation:** Linux, GCC 13.3, headless: Debug and Release built, 97/97 tests
+passed in each.
+
+**Not run:** Windows build and tests, visual check of the demo, leak checker,
+system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

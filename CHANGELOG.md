@@ -40,3 +40,7 @@
 ## 0.1.0 — Phase 5.2 sprites
 - Added sprite definitions with JSON save and load, and sprite-sheet drawing with
   origin, offset, scaling and flipping.
+
+## 0.1.0 — Phase 5 review
+- Added sprite validation to the validation framework.
+- Serializing text that is not valid UTF-8 now returns an error instead of throwing.

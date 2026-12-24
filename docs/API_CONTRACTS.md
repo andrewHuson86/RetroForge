@@ -193,4 +193,18 @@
 - A sprite that does not exist is reported by `AssetDependencyGraphValidator`
   (`project.dependency.missing`). `AnimationReferenceValidator` reports one that
   is not a sprite (`project.animation.not_a_sprite`). Run both.
-- Playback is not implemented yet (Phase 6.2).
+
+## Animation playback (Phase 6.2)
+
+- `AnimationController` (engine) is advanced with the fixed simulation step.
+  Time is kept in nanoseconds, so no remainder is lost between frames.
+- `start`, `change`, `restart` and `update` return entered-frame events instead of
+  calling callbacks. Completion is `AnimationUpdate::finished`, true once.
+- `change` does nothing if the same definition object is selected and not stopped.
+- Ping-pong does not repeat end frames. A one-shot returns to its starting frame.
+- A one-shot finishes after its last frame's full duration.
+  `return_to_first_frame` changes the frame shown without raising events.
+- `sprite_id` is empty when stopped, or finished with `hide`.
+- An update replays at most about `max_frames_per_update` frames of loops (always
+  at least one loop). Surplus whole loops raise no events and are counted in
+  `skipped_cycles`; the final position is still exact.

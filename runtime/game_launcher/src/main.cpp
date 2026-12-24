@@ -1,5 +1,6 @@
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/version.hpp>
+#include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input.hpp>
@@ -11,6 +12,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -28,6 +30,17 @@ core::SpriteDefinition demo_definition(
     metadata.display_name = name;
     metadata.dependencies = {{texture, std::string{core::sprite_texture_role}}};
     return {std::move(metadata), data};
+}
+
+core::AnimationDefinition demo_animation(core::AssetId first, core::AssetId second)
+{
+    core::AssetMetadata metadata;
+    metadata.id = core::AssetId::generate().value();
+    metadata.kind = core::AssetKind::animation;
+    metadata.display_name = "Blink";
+    const std::string role{core::animation_sprite_role};
+    metadata.dependencies = {{first, role}, {second, role}};
+    return {std::move(metadata), {{{first, 400, {}}, {second, 400, {}}}}};
 }
 
 } // namespace
@@ -94,6 +107,17 @@ int main()
         {demo_definition("Flag large", sheet_id, {flag, {48, 48}, {24, 48}}), {284, 132}},
     };
 
+    // One animated sprite, alternating between the two sheet images.
+    const auto blink_arrow = demo_definition("Blink arrow", sheet_id, {arrow, {32, 32}, {16, 32}});
+    const auto blink_flag = demo_definition("Blink flag", sheet_id, {flag, {32, 32}, {16, 32}});
+    retroforge::engine::AnimationController blink;
+    const auto blinking = blink.start(std::make_shared<core::AnimationDefinition>(
+        demo_animation(blink_arrow.id(), blink_flag.id())));
+    if (!blinking) {
+        std::cerr << blinking.error().message << '\n';
+        return 1;
+    }
+
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
               << " - pixel-art renderer ready. Move with WASD or arrows; F11 toggles fullscreen; Escape or close to exit.\n";
@@ -145,6 +169,8 @@ int main()
                                   sprite_half, renderer_config.logical_width - sprite_half);
             sprite_y = std::clamp(sprite_y + dy * pixels_per_step,
                                   sprite_half, renderer_config.logical_height - sprite_half);
+            // The demo frames raise no events.
+            static_cast<void>(blink.update(clock.step()));
             input.end_step();
         }
 
@@ -177,6 +203,8 @@ int main()
         for (const auto& placed : scenery) {
             draw(placed.definition, placed.position, 3);
         }
+        const bool first = blink.sprite_id() == blink_arrow.id();
+        draw(first ? blink_arrow : blink_flag, {144, 132}, 3);
         draw(player, {sprite_x, sprite_y}, 5);
 
         if (!background || !ground || !panel || !sprites_drawn || !foreground) {

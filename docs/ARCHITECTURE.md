@@ -179,3 +179,9 @@ loaded texture. The renderer only draws commands.
 `AnimationDefinition`, its validators and JSON codec live in shared core and have
 no SDL dependency. Timing is stored in whole milliseconds, independent of the
 simulation step. Playback belongs to the engine (6.2).
+
+## Phase 6.2 — Animation playback
+
+`AnimationController` is in the engine and has no SDL dependency. It holds a
+shared, immutable definition and yields sprite IDs; the game resolves and draws
+the sprite. It reads no clock: the caller passes simulation time.

@@ -49,3 +49,7 @@
 ## 0.1.0 — Phase 6.1 animation definitions
 - Added animation definitions with per-frame timing and events, a JSON codec and
   validators.
+
+## 0.1.0 — Phase 6.2 animation playback
+- Added the animation controller with exact timing, looping, completion and frame
+  events. The demo shows one animated sprite.

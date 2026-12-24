@@ -56,3 +56,8 @@
 
 ## 0.1.0 — Phase 6 review
 - Fixed a crash when using a moved-from animation controller.
+
+
+## 0.1.0 — Phase 7.1 entity management
+- Added runtime entities with stable IDs, active state, metadata, deterministic
+  updates and safe destruction.

@@ -20,6 +20,7 @@ add_executable(retroforge_tests
     test_sprite.cpp
     test_animation.cpp
     test_animation_controller.cpp
+    test_entity_manager.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

@@ -249,6 +249,77 @@ The engine must provide:
 •	Configuration loading.
 •	Save-game support.
 The engine should support loading a project definition and creating a playable game without requiring editor applications to run.
+
+8.1 Audio subsystem
+The audio subsystem must be a first-class engine module. It must remain independent of editor applications and expose engine-owned interfaces rather than SDL types. SDL3 is the initial platform audio backend, behind an abstraction that permits additional backends later.
+
+The audio system must separate:
+•	Audio device/backend management.
+•	Real-time playback and voice management.
+•	Audio mixing and routing.
+•	Procedural synthesis and instruments.
+•	Music sequencing and transport.
+•	Audio asset loading and lifetime management.
+•	Gameplay-facing playback control and event integration.
+
+Real-time audio safety:
+•	Audio processing must run independently of the rendering and simulation frame rates.
+•	The real-time callback must not perform file I/O, blocking waits, general-purpose logging, or unbounded work.
+•	Avoid dynamic allocation and blocking locks in the real-time processing path.
+•	Submit playback and control requests from game/editor threads through a bounded, thread-safe command mechanism.
+•	Define clear ownership and shutdown rules so audio resources are not destroyed while in use.
+
+Mixer and playback requirements:
+•	Support multiple simultaneous sound-effect voices and sequenced music playback.
+•	Provide independent buses for music, sound effects, ambience, and user interface audio.
+•	Support per-voice and per-bus volume, stereo panning, mute, and master volume.
+•	Support voice limits, priority, and a predictable policy for handling voice exhaustion.
+•	Support play, stop, pause, resume, restart, looping, and playback-position queries where applicable.
+•	Support fades and crossfades without requiring gameplay code to implement sample-level mixing.
+
+Music composition and sequencing:
+•	Provide keyboard-based note entry using the computer keyboard; an external MIDI keyboard is optional future support and is not required for the initial workflow.
+•	Support live note preview, recording, overdubbing where practical, octave changes, adjustable input latency, and configurable recording quantization.
+•	Represent music as tracks, patterns, notes, instruments, and reusable song arrangements.
+•	Support multiple tracks and simultaneous instruments, tempo in beats per minute, time signatures, note duration, velocity, rests, pattern reuse, and song loop regions.
+•	Provide data structures that support piano-roll and step-sequencer editing in the editor.
+•	Allow tempo changes during playback while preserving the pitch of sequenced notes.
+•	Keep tempo changes distinct from playback-rate or pitch changes.
+
+Instrument and sound generation:
+•	Provide basic oscillator waveforms including square/pulse, triangle, sawtooth, and sine, plus noise generation.
+•	Support sample-based instruments as well as procedural instruments.
+•	Support configurable attack, decay, sustain, and release envelopes, base pitch, tuning, volume, pulse duty cycle, and basic modulation such as vibrato.
+•	Provide reusable instrument presets.
+•	Support procedural creation of short game sound effects such as jumps, hits, pickups, menu actions, and explosions.
+•	Provide basic processing such as filters, delay/echo, reverb, distortion, pitch modulation, and bit-depth/sample-rate reduction. Advanced mastering is outside the initial scope.
+
+Sample import and conversion:
+•	Import common source formats through explicitly selected and licensed decoder dependencies; WAV is the baseline format, with OGG and MP3 supported when the selected decoder configuration permits.
+•	Convert source audio into self-contained RetroForge sample assets rather than requiring original source files at runtime.
+•	Support trimming, silence removal, sample slicing, loop-point editing, resampling, bit-depth reduction, mono/stereo conversion, normalization, reverse playback, and pitch/root-note assignment.
+•	Allow converted samples to be used as one-shot effects, looped effects, or instrument sample zones.
+•	Preserve source files only as editor-side inputs where the user chooses to keep them.
+•	Do not require automatic full-song-to-MIDI transcription. Converting an audio recording into a simplified sample is a separate and more reliable workflow; automatic note or instrument extraction is a future enhancement.
+
+Dynamic music and gameplay control:
+•	Expose stable commands for playing, stopping, pausing, resuming, fading, and crossfading music.
+•	Support switching tracks immediately or at the next bar or loop boundary.
+•	Support changing sequenced music tempo, playback rate, pitch, volume, and active loop region during gameplay.
+•	Support audio effects and parameter changes while a sound or track is playing where the effect permits.
+•	Allow audio commands to be called by game systems, animation events, data-driven event actions, and future visual or code-based scripting.
+•	Provide event actions for playing sound effects, starting or changing music, stopping music, setting tempo, setting bus/voice volume, fading, and applying supported effects.
+•	Make repeated trigger behavior explicit so an event does not unintentionally restart the same music on every update.
+•	Handle missing or invalid audio references through structured errors and validation rather than crashing.
+
+Asset and runtime separation:
+•	Audio sample data must be stored in an appropriate binary asset payload; JSON should store metadata, settings, and references rather than large arrays of sample values.
+•	Audio asset definitions must use stable asset IDs, schema versions, and explicit dependency references.
+•	Keep editable source/composition data separate from runtime playback state and any compiled representation.
+•	Initial asset categories should include audio samples, instruments, sound effects, music tracks, reusable audio presets, and transition definitions where useful.
+•	Validate sample properties, instrument references, track patterns, loop ranges, and dependency integrity before building a game.
+•	The runtime must be able to load packaged audio assets without loading or linking editor applications.
+
 9. Sprite and animation system
 Sprites must support:
 •	Individual images.
@@ -467,7 +538,12 @@ Initial action types:
 •	Change map.
 •	Change character statistics.
 •	Change movement capability.
-•	Play sound.
+•	Play sound effect.
+•	Start, stop, pause, resume, or switch background music.
+•	Change music tempo, playback rate, pitch, or loop region.
+•	Set audio bus or voice volume and panning.
+•	Fade or crossfade audio tracks.
+•	Apply or change supported audio effects.
 •	Play animation.
 •	Start another event.
 •	Set quest state.
@@ -638,6 +714,8 @@ Editor	Primary purpose
 Asset Manager	Import, organize, and preview assets
 Sprite Editor	Create and edit sprites
 Animation Editor	Build animations and timing
+Audio and Music Editor	Compose keyboard-recorded music, edit tracks and patterns, create instruments and procedural sound effects, and preview audio
+Sample Editor	Import, trim, slice, simplify, loop, and convert source audio into reusable game samples
 Object Editor	Configure game entities
 Item Editor	Create items and consumables
 Equipment Editor	Create weapons and armor
@@ -650,6 +728,16 @@ Screen Editor	Create title screens and cutscenes
 Menu Editor	Configure player-facing menus
 Project Manager	Configure games and manage assets
 An editor should never be allowed to save invalid data without clearly warning the user.
+
+Audio and music authoring requirements:
+•	The Audio and Music Editor must provide computer-keyboard note entry, live preview, recording, quantization, octave selection, and sequence editing. Keyboard entry is the required initial workflow; external MIDI keyboard support is optional future work.
+•	Provide track, pattern, instrument, tempo, time-signature, and loop editing, with both piano-roll and step-sequencer views.
+•	Provide instrument preset editing and procedural sound-effect creation using the runtime synthesizer's supported parameters.
+•	The Sample Editor must import supported source formats and provide waveform preview, trimming, slicing, loop points, resampling, bit-depth reduction, mono/stereo conversion, normalization, reverse playback, and root-pitch assignment.
+•	Preview and export the exact processed sample asset that the runtime will load.
+•	Keep original source files separate from processed game assets and clearly report unsupported formats or conversion failures.
+•	Use the shared asset registry, IDs, serialization, dependency resolution, and validation framework. Do not create an editor-only audio asset identity system.
+•	Provide undo/redo for destructive sample edits and composition changes where practical; preserve editable project data when producing runtime-ready audio assets.
 ________________________________________
 PART VII — GAME PROJECT AND COMPILATION
 25. Game project configuration
@@ -757,7 +845,7 @@ Phase	Deliverable	Completion milestone
 15	Input and multiplayer	Character switching and split-screen
 16	UI and menu systems	Playable menu and inventory UI
 17	Dialogue and cutscenes	Sequences play correctly
-18	Audio and save systems	Complete game state persistence
+18	Audio runtime, sequencing, gameplay integration, and save systems	Audio plays and responds to game events; complete game state persists
 19	Editor framework	Common editor infrastructure
 20	Individual editors	Content creation tools
 21	Game project manager	Complete game definitions
@@ -1760,28 +1848,63 @@ Checkpoint:
 •	Cutscene completion.
 •	Skip behavior where configured.
 ________________________________________
-Phase 18 — Audio and saving
-Step 18.1 — Audio system
+Phase 18 — Audio runtime and saving
+
+Step 18.1 — Audio backend and real-time foundation
 AI prompt:
-Implement the SDL3 audio subsystem.
-Support:
-•	Sound effects.
-•	Music.
-•	Volume control.
-•	Multiple channels.
-•	Playback and stopping.
-•	Looping.
-•	Audio resource management.
-•	Event-triggered audio.
-•	Music transitions.
-Keep audio asset definitions independent of playback state.
+Implement the engine-owned audio interfaces and the initial SDL3 audio backend. Keep SDL types private to the backend. Define device lifecycle, audio format negotiation, real-time processing ownership, bounded command submission, and safe shutdown. The real-time callback must avoid file I/O, blocking operations, unbounded work, and general-purpose logging.
 Checkpoint:
-•	Load and play sounds.
-•	Play music.
-•	Adjust volume.
-•	Stop playback.
-•	Release resources correctly.
-Step 18.2 — Save-game system
+•	Initialize and shut down the audio device safely.
+•	Play a generated test signal without depending on the rendering frame rate.
+•	Verify commands can be submitted from the game thread.
+•	Test invalid device/configuration and shutdown behavior.
+
+Step 18.2 — Mixer, voices, and sample playback
+AI prompt:
+Implement audio mixing, voice management, and playback of processed sample assets. Support multiple simultaneous voices, music/effects/ambience/UI buses, per-voice and per-bus volume, panning, looping, play/stop/pause/resume, voice priority, and predictable voice limits. Keep sample storage and resource lifetime safe across the audio thread.
+Checkpoint:
+•	Play multiple samples simultaneously.
+•	Control buses and individual voices.
+•	Verify looping and playback lifecycle.
+•	Verify voice exhaustion and resource release behavior.
+
+Step 18.3 — Procedural synthesizer and instruments
+AI prompt:
+Implement basic procedural audio generation and reusable instrument presets. Support square/pulse, triangle, sawtooth, sine, and noise sources; ADSR envelopes; tuning; pulse duty cycle; and basic modulation such as vibrato. Provide a way to generate short game sound effects and preview instruments.
+Checkpoint:
+•	Create and play each basic waveform.
+•	Play notes with configurable envelopes.
+•	Save and reload instrument and sound-effect definitions.
+•	Verify synthesis is deterministic where configured and does not allocate in the real-time callback.
+
+Step 18.4 — Music sequencer and transport
+AI prompt:
+Implement the runtime music data model and sequencer. Support tracks, patterns, notes, instruments, tempo, time signatures, velocity, rests, reusable patterns, song arrangement, and loop regions. Sequenced tempo changes must preserve note pitch and remain independent from playback-rate changes.
+Checkpoint:
+•	Play a multi-track song.
+•	Loop a defined section without unintended gaps.
+•	Change tempo during playback while preserving pitch.
+•	Stop, pause, and resume transport predictably.
+
+Step 18.5 — Dynamic music, transitions, and processing
+AI prompt:
+Implement runtime music transitions and supported audio processing. Support immediate track switching, fades, crossfades, bar/loop-boundary synchronized switching, playback-rate and pitch changes, loop-region changes, and basic filters, delay/echo, reverb, distortion, and retro bit/sample-rate reduction. Keep processing parameters controllable at runtime.
+Checkpoint:
+•	Crossfade between two tracks.
+•	Switch at a defined musical boundary.
+•	Change tempo, volume, and supported effects during playback.
+•	Verify transition cancellation and replacement behavior.
+
+Step 18.6 — Gameplay and event integration
+AI prompt:
+Expose stable engine-owned audio commands to gameplay systems and the data-driven event interpreter. Support playing sound effects; starting, stopping, pausing, resuming, and switching music; changing tempo and loop regions; controlling audio buses; fading and crossfading; and changing supported effects. Define explicit behavior for repeated triggers and missing asset references. Keep editor dependencies out of the runtime.
+Checkpoint:
+•	Trigger sound effects from gameplay events.
+•	Switch and fade music from map, scene, and gameplay events.
+•	Change tempo based on a gameplay condition.
+•	Validate missing and incompatible audio references.
+
+Step 18.7 — Save-game system
 AI prompt:
 Implement the runtime save-game system.
 Support saving and restoring:

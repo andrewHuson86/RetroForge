@@ -152,3 +152,27 @@ asset has `kind` `sprite` and exactly one dependency with role `texture`.
 All fields are required 32-bit integers or booleans. `source` is all zero (whole
 image) or has a non-negative position and positive size. `display_size` is zero
 (source size) or positive. Bounds against the image are checked when drawing.
+
+## Animation definitions (Phase 6.1)
+
+`JsonAnimationDefinitionCodec` adds a required `animation` object inside `asset`.
+The asset has `kind` `animation` and lists each sprite it uses once as a
+dependency with role `sprite`.
+
+```json
+"animation": {
+  "loop": true,
+  "direction": "forward",
+  "completion": "hold_last_frame",
+  "frames": [
+    {"sprite_id": "00000000-0000-4000-8000-000000000002",
+     "duration_ms": 100, "events": ["step"]}
+  ]
+}
+```
+
+`direction` is `forward`, `reverse` or `ping_pong`. `completion` is
+`hold_last_frame`, `return_to_first_frame` or `hide`; it applies only when
+`loop` is false, and "first" and "last" are in playback order. At least one frame
+is required. `duration_ms` is an unsigned 32-bit integer above zero. `events` is
+optional when reading; names are non-blank and unique within a frame.

@@ -44,3 +44,8 @@
 ## 0.1.0 — Phase 5 review
 - Added sprite validation to the validation framework.
 - Serializing text that is not valid UTF-8 now returns an error instead of throwing.
+
+
+## 0.1.0 — Phase 6.1 animation definitions
+- Added animation definitions with per-frame timing and events, a JSON codec and
+  validators.

@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 5 review (`docs/prompts/phase-5-review.md`)
+- **Current task:** Phase 6.1 animation definitions (`docs/prompts/phase-6-1.md`)
 - **State:** not started
-- **Last completed:** Phase 5.2 sprite definitions (on `main` means it also passed
+- **Last completed:** Phase 5 review (on `main` means it also passed
   on Windows)
 
 ## Known issues

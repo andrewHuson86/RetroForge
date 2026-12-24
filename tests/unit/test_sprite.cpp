@@ -89,6 +89,40 @@ TEST_CASE("Invalid sprite definitions are rejected")
     REQUIRE_FALSE(SpriteDefinition{two, {}}.validate());
 }
 
+TEST_CASE("Sprite problems are reported by the validation framework")
+{
+    const std::vector<std::shared_ptr<const core::IObjectValidator>> validators{
+        std::make_shared<core::SpriteDefinitionValidator>()};
+    const auto check = [&](const SpriteDefinition& definition) {
+        return core::ValidationRunner::validate_asset(
+            std::make_shared<SpriteDefinition>(definition), validators);
+    };
+
+    REQUIRE(check(sprite({})).empty());
+
+    const auto bad = sprite({{0, 0, 16, 0}});
+    const auto result = check(bad);
+    REQUIRE(result.size() == 1);
+    REQUIRE_FALSE(result.can_compile());
+    REQUIRE(result.messages()[0].code == "asset.sprite.invalid_sprite_source");
+    REQUIRE(result.messages()[0].asset_id == bad.id());
+
+    // Left to AssetMetadataValidator, so it is not reported twice.
+    auto unnamed = metadata(core::AssetId::generate().value());
+    unnamed.display_name.clear();
+    REQUIRE(check({unnamed, {}}).empty());
+}
+
+TEST_CASE("Serializing text that is not UTF-8 fails without throwing")
+{
+    auto invalid = metadata(core::AssetId::generate().value());
+    invalid.display_name = "Hero \xff";
+    const auto written = core::JsonSpriteDefinitionCodec{}.serialize(
+        SpriteDefinition{invalid, {}});
+    REQUIRE_FALSE(written);
+    REQUIRE(written.error().code == "invalid_text");
+}
+
 TEST_CASE("Sprite definitions round trip through JSON")
 {
     const SpriteData data{{16, 0, 16, 16}, {32, 32}, {16, 31}, {-2, 5}, true, true};

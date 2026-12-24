@@ -7,6 +7,7 @@
 
 #include <retroforge/core/asset_model.hpp>
 #include <retroforge/core/math.hpp>
+#include <retroforge/core/validation.hpp>
 
 namespace retroforge::core {
 
@@ -38,6 +39,13 @@ public:
 
 private:
     SpriteData data_;
+};
+
+// Reports SpriteDefinition::validate() through the validation framework.
+// Common metadata problems are left to AssetMetadataValidator.
+class SpriteDefinitionValidator final : public IObjectValidator {
+public:
+    [[nodiscard]] ValidationResult validate(const AssetDefinition& asset) const override;
 };
 
 // The common asset document with an added "sprite" object.

@@ -31,3 +31,8 @@
 - Window shutdown now shuts down its renderer first; one renderer per window.
 - Texture handles are no longer reused after renderer reinitialization.
 - Added fullscreen toggling (F11 in the demo).
+
+
+## 0.1.0 — Phase 5.1 resource manager
+- Added cached, reference-counted PNG texture loading.
+- The demo sprite is now loaded from a PNG. SDL 3.4 or later is required.

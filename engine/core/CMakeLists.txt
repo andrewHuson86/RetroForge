@@ -4,6 +4,7 @@ add_library(retroforge_engine STATIC
     src/frame_clock.cpp
     src/input.cpp
     src/pixel_art_renderer.cpp
+    src/resource_manager.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

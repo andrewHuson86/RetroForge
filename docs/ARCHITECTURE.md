@@ -173,3 +173,9 @@ is independent of resource kind, so audio, font and animation loaders can share 
 `SpriteDefinition` and its JSON codec live in shared core so editors can use them
 without SDL. The engine's `make_sprite_command` combines a definition with a
 loaded texture. The renderer only draws commands.
+
+## Phase 6.1 — Animation definitions
+
+`AnimationDefinition`, its validators and JSON codec live in shared core and have
+no SDL dependency. Timing is stored in whole milliseconds, independent of the
+simulation step. Playback belongs to the engine (6.2).

@@ -181,3 +181,16 @@
 - `SpriteDefinitionValidator` reports sprite problems as `asset.sprite.<error code>`.
   It ignores other assets and leaves metadata problems to `AssetMetadataValidator`.
 - Serializing an asset with text that is not valid UTF-8 fails with `invalid_text`.
+
+## Animation definitions (Phase 6.1)
+
+- `AnimationDefinition` (shared core) is immutable project data. The animation's
+  name is the metadata `display_name`.
+- Frames refer to sprites by asset ID. Each referenced sprite is listed once with
+  role `sprite`, and every such dependency is used by a frame.
+- `AnimationDefinitionValidator` reports problems within one animation as
+  `asset.animation.<error code>`.
+- A sprite that does not exist is reported by `AssetDependencyGraphValidator`
+  (`project.dependency.missing`). `AnimationReferenceValidator` reports one that
+  is not a sprite (`project.animation.not_a_sprite`). Run both.
+- Playback is not implemented yet (Phase 6.2).

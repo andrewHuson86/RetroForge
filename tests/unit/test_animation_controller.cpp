@@ -186,3 +186,26 @@ TEST_CASE("A very large elapsed time is bounded and keeps its position")
     REQUIRE(once.start(make({1, 1}, false)));
     REQUIRE(once.update(nanoseconds::max()).finished);
 }
+
+TEST_CASE("A moved-from animation controller is stopped")
+{
+    const auto animation = make({10, 10});
+    AnimationController source;
+    REQUIRE(source.start(animation));
+    source.update(10ms);
+
+    AnimationController moved{std::move(source)};
+    REQUIRE(moved.frame_index() == 1);
+    AnimationController assigned;
+    assigned = std::move(moved);
+    REQUIRE(assigned.frame_index() == 1);
+    REQUIRE(names(assigned.update(10ms).events) == "0");
+
+    for (AnimationController* empty : {&source, &moved}) {
+        REQUIRE(empty->state() == AnimationState::stopped);
+        REQUIRE(empty->update(1s).events.empty());
+        REQUIRE_FALSE(empty->sprite_id());
+        REQUIRE(empty->restart().empty());
+        REQUIRE(empty->start(animation));
+    }
+}

@@ -205,6 +205,7 @@
 - A one-shot finishes after its last frame's full duration.
   `return_to_first_frame` changes the frame shown without raising events.
 - `sprite_id` is empty when stopped, or finished with `hide`.
+- A moved-from controller is stopped with nothing selected.
 - An update replays at most about `max_frames_per_update` frames of loops (always
   at least one loop). Surplus whole loops raise no events and are counted in
   `skipped_cycles`; the final position is still exact.

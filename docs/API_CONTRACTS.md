@@ -138,8 +138,7 @@
   resolution never changes in response to window resizing.
 - `calculate_presentation_rect` is a pure helper for testing the centered,
   aspect-preserving output rectangle. Rendering is camera-independent; camera
-  transforms, entity integration, resource caching, and persistent sprite
-  definitions are intentionally outside this milestone.
+  transforms and entity integration are intentionally outside this milestone.
 
 
 ## Input and frame timing
@@ -167,3 +166,15 @@
   renderer shutdown also unloads everything.
 - Relative paths resolve against the working directory. Use
   `executable_directory()` for files shipped beside the program.
+
+## Sprites (Phase 5.2)
+
+- `SpriteDefinition` (shared core) is immutable project data. Exactly one
+  dependency with role `texture` names its image by asset ID.
+- An all-zero `source` is the whole image; zero `display_size` is the source size.
+  `origin` is in display pixels from the top left; `offset` is in logical pixels.
+- `make_sprite_command` places the origin at `position`, then adds the offset.
+  Flipping mirrors image, origin and offset about `position`.
+- The caller resolves the asset ID to a loaded `TextureResource`. A source that
+  does not fit it fails with `sprite.source_out_of_bounds`.
+- Draw the command with `PixelArtRenderer::draw_sprite`. Tint is left white.

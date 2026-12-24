@@ -25,10 +25,8 @@ mutable gameplay state are separate concepts and are not stored in
 
 ## JSON asset definition format (Phase 2.2)
 
-The JSON codec stores the common metadata envelope. Typed asset payloads are
-not yet part of the shared asset model and are intentionally not serialized by
-this milestone. A future asset-type milestone can add typed payload contracts
-without changing the common envelope.
+`JsonAssetDefinitionCodec` stores the common metadata envelope only. Typed
+payloads are added by their own codecs; see Sprite definitions below.
 
 Example:
 
@@ -134,3 +132,23 @@ Codes not present in a profile remain enabled and unchanged. The built-in
 editor profile downgrades missing-dependency and dependency-cycle diagnostics
 to warnings; runtime and build profiles retain their original severities.
 Profiles are configured in code and are not written into asset JSON.
+
+## Sprite definitions (Phase 5.2)
+
+`JsonSpriteDefinitionCodec` adds a required `sprite` object inside `asset`. The
+asset has `kind` `sprite` and exactly one dependency with role `texture`.
+
+```json
+"sprite": {
+  "source": {"x": 16, "y": 0, "width": 16, "height": 16},
+  "display_size": {"x": 32, "y": 32},
+  "origin": {"x": 16, "y": 31},
+  "offset": {"x": 0, "y": 0},
+  "flip_horizontal": false,
+  "flip_vertical": false
+}
+```
+
+All fields are required 32-bit integers or booleans. `source` is all zero (whole
+image) or has a non-negative position and positive size. `display_size` is zero
+(source size) or positive. Bounds against the image are checked when drawing.

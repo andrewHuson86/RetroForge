@@ -1,15 +1,36 @@
+#include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/version.hpp>
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/resource_manager.hpp>
+#include <retroforge/engine/sprite.hpp>
 #include <retroforge/engine/window_system.hpp>
 
 #include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <thread>
+#include <vector>
+
+namespace {
+
+namespace core = retroforge::core;
+
+// Stand-ins for project data until assets are loaded from a project.
+core::SpriteDefinition demo_definition(
+    const char* name, core::AssetId texture, const core::SpriteData& data)
+{
+    core::AssetMetadata metadata;
+    metadata.id = core::AssetId::generate().value();
+    metadata.kind = core::AssetKind::sprite;
+    metadata.display_name = name;
+    metadata.dependencies = {{texture, std::string{core::sprite_texture_role}}};
+    return {std::move(metadata), data};
+}
+
+} // namespace
 
 int main()
 {
@@ -42,18 +63,36 @@ int main()
         std::cerr << (!resources_ready ? resources_ready.error() : base.error()).message << '\n';
         return 1;
     }
-    const auto loaded = resources.load_texture(
-        "demo_sprite", base.value() / "assets" / "demo_sprite.png");
-    if (!loaded) {
-        std::cerr << loaded.error().message << '\n';
+    const auto image_id = core::AssetId::generate().value();
+    const auto sheet_id = core::AssetId::generate().value();
+    const auto load = [&](const char* name, const char* file) {
+        const auto loaded = resources.load_texture(name, base.value() / "assets" / file);
+        return loaded
+            ? resources.texture(loaded.value())
+            : core::Result<retroforge::engine::TextureResource>::failure(loaded.error());
+    };
+    const auto image = load("demo_sprite", "demo_sprite.png");
+    const auto sheet = load("demo_sheet", "demo_sheet.png");
+    if (!image || !sheet) {
+        std::cerr << (!image ? image.error() : sheet.error()).message << '\n';
         return 1;
     }
-    const auto resource = resources.texture(loaded.value());
-    if (!resource) {
-        std::cerr << resource.error().message << '\n';
-        return 1;
-    }
-    const auto sprite = resource.value().texture;
+
+    // The sheet holds two 16x16 frames side by side.
+    constexpr core::RectI arrow{0, 0, 16, 16};
+    constexpr core::RectI flag{16, 0, 16, 16};
+    const auto player = demo_definition("Player", image_id, {{}, {64, 64}, {32, 32}});
+    struct Placed {
+        core::SpriteDefinition definition;
+        core::Vec2i position;
+    };
+    const std::vector<Placed> scenery{
+        {demo_definition("Arrow", sheet_id, {arrow, {32, 32}, {16, 32}}), {48, 132}},
+        {demo_definition("Arrow mirrored", sheet_id, {arrow, {32, 32}, {16, 32}, {}, true}), {88, 132}},
+        {demo_definition("Flag", sheet_id, {flag, {}, {8, 16}}), {232, 132}},
+        {demo_definition("Flag upside down", sheet_id, {flag, {}, {8, 16}, {}, false, true}), {256, 132}},
+        {demo_definition("Flag large", sheet_id, {flag, {48, 48}, {24, 48}}), {284, 132}},
+    };
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
@@ -66,9 +105,9 @@ int main()
     retroforge::engine::InputState input;
     retroforge::engine::FixedStepClock clock;
     auto previous = std::chrono::steady_clock::now();
-    int sprite_x = 144;
-    int sprite_y = 56;
-    constexpr int sprite_size = 64;
+    int sprite_x = 176; // The player sprite's origin, at its center.
+    int sprite_y = 88;
+    constexpr int sprite_half = 32;
     constexpr int pixels_per_step = 2; // 120 logical pixels per second at 60 Hz.
 
     while (window.is_open()) {
@@ -103,9 +142,9 @@ int main()
             const int dy = static_cast<int>(input.held(Action::move_down)) -
                            static_cast<int>(input.held(Action::move_up));
             sprite_x = std::clamp(sprite_x + dx * pixels_per_step,
-                                  0, renderer_config.logical_width - sprite_size);
+                                  sprite_half, renderer_config.logical_width - sprite_half);
             sprite_y = std::clamp(sprite_y + dy * pixels_per_step,
-                                  0, renderer_config.logical_height - sprite_size);
+                                  sprite_half, renderer_config.logical_height - sprite_half);
             input.end_step();
         }
 
@@ -122,17 +161,25 @@ int main()
             {12, 132, 296, 36}, {42, 92, 74, 255}, 1);
         const auto panel = renderer.draw_rectangle(
             {24, 24, 92, 48}, {80, 54, 112, 220}, 2);
-        const auto sprite_draw = renderer.draw_sprite({
-            sprite,
-            {0, 0, 16, 16},
-            {sprite_x, sprite_y, sprite_size, sprite_size},
-            {255, 255, 255, 255},
-            5
-        });
         const auto foreground = renderer.draw_rectangle(
             {176, 92, 112, 24}, {210, 104, 64, 192}, 4);
 
-        if (!background || !ground || !panel || !sprite_draw || !foreground) {
+        bool sprites_drawn = true;
+        const auto draw = [&](const core::SpriteDefinition& definition,
+                              core::Vec2i position, int layer) {
+            // Both textures are loaded, so the asset ID only picks between them.
+            const auto& texture =
+                definition.texture_id().value() == image_id ? image : sheet;
+            const auto command = retroforge::engine::make_sprite_command(
+                definition, texture.value(), position, layer);
+            sprites_drawn = command && renderer.draw_sprite(command.value()) && sprites_drawn;
+        };
+        for (const auto& placed : scenery) {
+            draw(placed.definition, placed.position, 3);
+        }
+        draw(player, {sprite_x, sprite_y}, 5);
+
+        if (!background || !ground || !panel || !sprites_drawn || !foreground) {
             std::cerr << "Could not queue demonstration drawing commands.\n";
             runtime_failed = true;
             break;

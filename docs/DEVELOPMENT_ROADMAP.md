@@ -13,7 +13,7 @@ Detailed design and original prompts are in `README.md`.
 | 4.3 | Keyboard input and frame timing (added; pulled forward for Phase 8) | Done |
 | 5.1 | Resource manager | Done |
 | 5.2 | Sprite definitions and rendering | Done |
-| 6 | Animation | |
+| 6 | Animation | Done |
 | 7 | Entities and components | |
 | 8 | Collision and movement | |
 | 9 | Tiles and maps | |

@@ -21,6 +21,29 @@ nanoseconds frame_time(const core::AnimationFrame& frame) noexcept
 
 } // namespace
 
+AnimationController::AnimationController(AnimationController&& other) noexcept
+    : animation_(std::move(other.animation_)),
+      order_(std::move(other.order_)),
+      cycle_(other.cycle_),
+      spent_(other.spent_),
+      position_(other.position_),
+      state_(std::exchange(other.state_, AnimationState::stopped))
+{
+}
+
+AnimationController& AnimationController::operator=(AnimationController&& other) noexcept
+{
+    if (this != &other) {
+        animation_ = std::move(other.animation_);
+        order_ = std::move(other.order_);
+        cycle_ = other.cycle_;
+        spent_ = other.spent_;
+        position_ = other.position_;
+        state_ = std::exchange(other.state_, AnimationState::stopped);
+    }
+    return *this;
+}
+
 core::Result<Events> AnimationController::start(
     std::shared_ptr<const core::AnimationDefinition> animation)
 {

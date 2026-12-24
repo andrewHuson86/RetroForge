@@ -42,6 +42,14 @@ public:
     // loops than this skips the surplus, keeping the exact final position.
     static constexpr std::size_t max_frames_per_update = 1024;
 
+    AnimationController() = default;
+    AnimationController(const AnimationController&) = default;
+    AnimationController& operator=(const AnimationController&) = default;
+    // A moved-from controller is stopped with nothing selected.
+    AnimationController(AnimationController&& other) noexcept;
+    AnimationController& operator=(AnimationController&& other) noexcept;
+    ~AnimationController() = default;
+
     // Plays the animation from its first frame and returns that frame's events.
     // On failure the controller is unchanged.
     [[nodiscard]] core::Result<std::vector<AnimationEvent>> start(

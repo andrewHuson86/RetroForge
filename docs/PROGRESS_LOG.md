@@ -338,3 +338,27 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, visual check of the demo, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-24 — Phase 6 review
+
+**Branch:** phase-6-review
+
+**Fixed**
+- A moved-from `AnimationController` still reported `playing`; updating it
+  dereferenced a null definition.
+
+**Left as is**
+- An animation too long for nanosecond timing (over about 292 years per cycle)
+  passes validation and is rejected by `start`.
+- Completion is reported by `AnimationUpdate::finished`, not a callback.
+- Transitions, directional sets and animation offsets (README section 9) are not
+  part of steps 6.1 and 6.2.
+- `change` compares definition objects, not asset IDs.
+- The demo builds its animation in code.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 107/107 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, visual check of the demo, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

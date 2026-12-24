@@ -53,3 +53,6 @@
 ## 0.1.0 — Phase 6.2 animation playback
 - Added the animation controller with exact timing, looping, completion and frame
   events. The demo shows one animated sprite.
+
+## 0.1.0 — Phase 6 review
+- Fixed a crash when using a moved-from animation controller.

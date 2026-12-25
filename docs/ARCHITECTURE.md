@@ -210,3 +210,11 @@ the sprite. It reads no clock: the caller passes simulation time.
   Per-update results are cleared by `on_update_start`, even when inactive.
 - Built-in components hold data, except animation playback. The registered name
   is not yet serialized.
+
+## Collision (Phase 8.1)
+
+- `CollisionSystem` (engine) sits beside the managers, with no input, movement or
+  SDL dependency. Its only state is the previous pairs.
+- Detection is discrete in `update`. Movement must use `sweep` to avoid
+  tunnelling; blocking and sliding belong to Phase 8.2.
+- Every pair is compared. Add a spatial index when entity counts require it.

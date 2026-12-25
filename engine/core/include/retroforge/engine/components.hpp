@@ -4,6 +4,7 @@
 #include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/component_manager.hpp>
 
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <string>
@@ -36,9 +37,15 @@ struct AnimationComponent final : Component {
     }
 };
 
+inline constexpr std::uint32_t all_collision_layers = 0xFFFFFFFFU;
+
+// Two colliders interact only if each one's mask shares a bit with the other's
+// layer. A collider with layer 0 or mask 0 interacts with nothing.
 struct ColliderComponent final : Component {
     core::BoundingBox bounds{}; // Relative to the transform position.
     bool solid{true};           // False for a trigger.
+    std::uint32_t layer{1};     // Bits of the layers it is on.
+    std::uint32_t mask{all_collision_layers}; // Layers it collides with.
 };
 
 struct MovementComponent final : Component {

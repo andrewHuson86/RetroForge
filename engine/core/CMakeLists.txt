@@ -10,6 +10,7 @@ add_library(retroforge_engine STATIC
     src/entity_manager.cpp
     src/component_manager.cpp
     src/components.cpp
+    src/collision.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

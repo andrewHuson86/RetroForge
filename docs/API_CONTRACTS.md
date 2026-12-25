@@ -225,3 +225,16 @@
   removes the entity. `ComponentManager` destruction detaches all of them.
 - `on_attach` and `on_detach` must not throw.
 - Use one `ComponentManager` per `EntityManager`, which must outlive it.
+
+## Collision (Phase 8.1)
+
+- `CollisionSystem` considers active, not dying entities with a transform and a
+  collider. It reads them and moves nothing.
+- World box = `bounds` + transform position. Touching is not overlapping. Empty,
+  inverted or non-finite boxes never collide.
+- A pair needs each mask to share a bit with the other's layer. It is `solid`
+  only if both colliders are solid, otherwise `trigger`.
+- `update` returns `began`, `stayed` and `ended` events ordered by ID pair, the
+  lower ID first. A kind change gives `ended` then `began`.
+- `query_box` and `query_point` filter by the collider's layer only.
+- `sweep` returns hits along a straight displacement, by time in [0, 1) then ID.

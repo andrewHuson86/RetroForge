@@ -70,3 +70,7 @@
 - An inactive entity's animation component no longer keeps reporting old events.
 - `attach` during an update now fails if `on_attach` removes the component or
   destroys the entity.
+
+## 0.1.0 — Phase 8.1 collision
+- Added box collision with layers, masks, solid and trigger events, box and point
+  queries, and swept queries.

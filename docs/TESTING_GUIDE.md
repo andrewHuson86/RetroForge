@@ -108,7 +108,8 @@ transparent areas, and the large checkered sprite still moves and stays on scree
 
 ## Movement checks (Phase 8.2)
 
-`test_movement.cpp` runs headlessly. In the runtime, on Windows, check:
+`test_movement.cpp` runs headlessly, including the Phase 8.3 modes, which the
+demo does not use. In the runtime, on Windows, check:
 - The player accelerates and stops smoothly; diagonals are not faster.
 - It stops at all four screen edges and at the grey block, and slides along them
   when moving diagonally.

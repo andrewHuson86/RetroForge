@@ -469,3 +469,18 @@ checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
 and patch or ZIP as fallbacks.
 
 **Not run:** build and tests (documentation only).
+
+## 2026-12-25 — Phase 8 review
+
+**Branch:** phase-8-review
+
+**Implemented:** `sweep` hit times now stay below 1 after float rounding (one new
+test, seen failing first); fixed a stale comment in `components.hpp`; recorded
+accepted limitations in `ARCHITECTURE.md`; added the Phase 9.1 task file.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 155/155 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

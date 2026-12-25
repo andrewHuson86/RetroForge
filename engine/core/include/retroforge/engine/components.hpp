@@ -16,7 +16,7 @@
 namespace retroforge::engine {
 
 // The initial component types. Apart from animation playback they hold data
-// only; the systems that act on it come in later phases.
+// only; systems such as CollisionSystem and MovementSystem act on it.
 
 struct TransformComponent final : Component {
     core::Vec2f position{}; // Logical pixels in the world.

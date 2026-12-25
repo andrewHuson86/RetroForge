@@ -11,6 +11,7 @@ add_library(retroforge_engine STATIC
     src/component_manager.cpp
     src/components.cpp
     src/collision.cpp
+    src/movement.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

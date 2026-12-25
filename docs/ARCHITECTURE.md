@@ -218,3 +218,13 @@ the sprite. It reads no clock: the caller passes simulation time.
 - Detection is discrete in `update`. Movement must use `sweep` to avoid
   tunnelling; blocking and sliding belong to Phase 8.2.
 - Every pair is compared. Add a spatial index when entity counts require it.
+
+## Character movement (Phase 8.2)
+
+- `MovementSystem` (engine) sits beside `CollisionSystem`. `MovementComponent`
+  holds data only; commands keep input and AI out of the system.
+- A system rather than `Component::update`, because movement needs collision
+  queries and a fixed resolution order.
+- Axis-by-axis resolution gives sliding and exact contact without normals. At a
+  convex corner x resolves first.
+- Movement modes (8.3) extend it through capability bits and `MovementModifier`.

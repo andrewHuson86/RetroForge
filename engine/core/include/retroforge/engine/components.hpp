@@ -48,9 +48,35 @@ struct ColliderComponent final : Component {
     std::uint32_t mask{all_collision_layers}; // Layers it collides with.
 };
 
+// What an entity is asked to do, from input, AI or a script. In world space,
+// +y down. Zero means stop.
+struct MovementCommand {
+    core::Vec2f direction{};
+};
+
+enum class MovementDirections { four, eight };
+enum class MovementState { idle, moving, blocked };
+
+// Capability bits. Phase 8.2 acts on walking only.
+namespace movement_capability {
+inline constexpr std::uint32_t walk = 1U << 0;
+inline constexpr std::uint32_t jump = 1U << 1;
+inline constexpr std::uint32_t swim = 1U << 2;
+inline constexpr std::uint32_t climb = 1U << 3;
+} // namespace movement_capability
+
+// Data for MovementSystem.
 struct MovementComponent final : Component {
-    core::Vec2f direction{}; // Requested by whatever controls the entity.
-    float speed{};           // Logical pixels per second.
+    MovementCommand command; // Kept until replaced.
+    MovementDirections directions{MovementDirections::eight};
+    float speed{};        // Logical pixels per second.
+    float acceleration{}; // Logical pixels per second squared; 0 is instant.
+    float deceleration{}; // Used when stopping; 0 is instant.
+    std::uint32_t capabilities{movement_capability::walk};
+
+    // Written by MovementSystem.
+    core::Vec2f velocity{};
+    MovementState state{MovementState::idle};
 };
 
 struct HealthComponent final : Component {

@@ -232,3 +232,11 @@ the sprite. It reads no clock: the caller passes simulation time.
   has to tick them.
 - Perspective belongs to the system, since it describes the game, not a mover.
 - Swim and climb areas are triggers until tiles exist (phase 9).
+
+## Phase 8 review: left as is
+
+- Every collision query compares all colliders, and movement queries several
+  times per mover per step. Add a spatial index when entity counts require it.
+- A jump or run is not resumed after landing; running is requested again.
+- A top-down jump can be cut short by requesting `falling`, then `walking`.
+- `sweep` is one straight line; movement resolves x, then y.

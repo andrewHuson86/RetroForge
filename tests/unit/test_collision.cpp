@@ -166,3 +166,14 @@ TEST_CASE("Sweep handles diagonal movement", "[collision]") {
     CHECK(hits[0].entity == ahead);
     CHECK(hits[0].time == 0.5F);
 }
+
+TEST_CASE("Sweep times stay below one after rounding", "[collision]") {
+    World world;
+    const auto mover = world.add(0, 0, true, {1, 1});
+    const auto wall = world.add(100000000.0F, 0, true, {16, 1});
+    // The exact time, 0.99999999, rounds to 1 as a float.
+    const auto hits = world.collisions.sweep(mover, {100000000.0F, 0});
+    REQUIRE(hits.size() == 1);
+    CHECK(hits[0].entity == wall);
+    CHECK(hits[0].time < 1.0F);
+}

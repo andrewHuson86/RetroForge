@@ -15,7 +15,7 @@ Detailed design and original prompts are in `README.md`.
 | 5.2 | Sprite definitions and rendering | Done |
 | 6 | Animation | Done |
 | 7 | Entities and components | Done |
-| 8 | Collision and movement | 8.3 done, review next |
+| 8 | Collision and movement | Done |
 | 9 | Tiles and maps | |
 | 10 | Map pieces and world transitions | |
 | 11 | Items and inventory | |

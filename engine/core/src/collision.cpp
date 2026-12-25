@@ -139,7 +139,9 @@ std::vector<SweepHit> CollisionSystem::sweep(core::EntityId entity,
         hits.push_back({other.id,
                         moving->collider->solid && other.collider->solid ? CollisionKind::solid
                                                                          : CollisionKind::trigger,
-                        static_cast<float>(std::max(enter, 0.0))});
+                        // A time just below 1 must not round up to it.
+                        std::min(static_cast<float>(std::max(enter, 0.0)),
+                                 std::nextafter(1.0F, 0.0F))});
     }
     // Stable: equal times stay in ID order.
     std::stable_sort(hits.begin(), hits.end(),

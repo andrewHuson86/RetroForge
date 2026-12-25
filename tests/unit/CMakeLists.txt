@@ -24,7 +24,10 @@ add_executable(retroforge_tests
     test_component_manager.cpp
     test_collision.cpp
     test_movement.cpp
+    test_tile_definition.cpp
 )
+target_compile_definitions(retroforge_tests PRIVATE
+    RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE
     RetroForge::Core

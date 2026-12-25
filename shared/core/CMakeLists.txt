@@ -10,6 +10,7 @@ add_library(retroforge_core STATIC
     src/built_in_validators.cpp
     src/sprite_definition.cpp
     src/animation_definition.cpp
+    src/tile_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

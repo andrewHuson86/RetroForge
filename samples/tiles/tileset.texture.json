@@ -1,0 +1,16 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-9000-000000000001",
+    "kind": "texture",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Sample tileset",
+    "description": "",
+    "dependencies": []
+  }
+}

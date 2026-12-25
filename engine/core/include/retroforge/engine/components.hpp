@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/math.hpp>
+#include <retroforge/core/movement_capability.hpp>
 #include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/component_manager.hpp>
 
@@ -64,13 +65,7 @@ enum class MovementState { idle, moving, blocked };
 enum class MovementMode { walking, running, jumping, falling, swimming, climbing };
 
 // Capability bits.
-namespace movement_capability {
-inline constexpr std::uint32_t walk = 1U << 0;
-inline constexpr std::uint32_t jump = 1U << 1;
-inline constexpr std::uint32_t swim = 1U << 2;
-inline constexpr std::uint32_t climb = 1U << 3;
-inline constexpr std::uint32_t run = 1U << 4;
-} // namespace movement_capability
+namespace movement_capability = core::movement_capability;
 
 // A slow, boost or restriction from an event, item or status. Effects combine in
 // any order: speed scales multiply and blocked capabilities add up.

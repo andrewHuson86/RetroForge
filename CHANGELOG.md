@@ -83,3 +83,7 @@
 ## 0.1.0 — Phase 8.3 advanced movement
 - Added walking, running, jumping, falling, swimming and climbing modes, top-down
   and side-view rules, movement areas and timed movement effects.
+
+## 0.1.0 — Phase 9.1 tile definitions
+- Added tile asset definitions (kind `tile`), JSON codec, validators, engine
+  mappings and sample tile assets.

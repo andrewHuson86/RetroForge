@@ -176,3 +176,40 @@ dependency with role `sprite`.
 `loop` is false, and "first" and "last" are in playback order. At least one frame
 is required. `duration_ms` is an unsigned 32-bit integer above zero. `events` is
 optional when reading; names are non-blank and unique within a frame.
+
+## Tile definitions (Phase 9.1)
+
+`JsonTileDefinitionCodec` adds a required `tile` object inside `asset`. The asset
+has `kind` `tile` and its `id` is the tile ID. A visible tile has exactly one
+dependency with role `sprite`; a hidden one has at most one.
+
+```json
+"tile": {
+  "size": {"x": 16, "y": 16},
+  "visual": {"visible": true,
+             "tint": {"red": 255, "green": 255, "blue": 255, "alpha": 255}},
+  "collision": {"shape": "trigger",
+                "bounds": {"x": 4, "y": 0, "width": 8, "height": 16},
+                "layer": 1, "mask": 4294967295},
+  "terrain": "ladder",
+  "movement": {"speed_scale": 1.0, "blocked_capabilities": [], "area": "climbing"},
+  "layer": "decoration",
+  "interaction": {"action": "read", "range": 8.0}
+}
+```
+
+All fields except `interaction` are required.
+
+- `size` is positive.
+- `shape` is `none`, `solid` or `trigger`. `bounds` is all zero (whole tile) or a
+  positive rectangle inside the tile; with `none` it must be all zero. `layer`
+  and `mask` are non-zero unless the shape is `none`.
+- `terrain` is a free name, or empty.
+- `speed_scale` is finite and non-negative. `blocked_capabilities` uses `walk`,
+  `jump`, `swim`, `climb` and `run`.
+- `area` is `none`, `swimming` or `climbing`; the last two need `trigger`.
+- `layer` is `background`, `ground`, `decoration` or `foreground`.
+- `interaction.action` is not blank; `range` is finite and non-negative.
+
+Sample assets are in `samples/tiles/`. Their texture asset is metadata only; no
+image is included.

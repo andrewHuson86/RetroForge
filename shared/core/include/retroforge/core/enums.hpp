@@ -24,7 +24,8 @@ enum class AssetKind : std::uint8_t {
     map,
     entity_definition,
     item_definition,
-    audio
+    audio,
+    tile
 };
 
 } // namespace retroforge::core

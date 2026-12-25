@@ -240,3 +240,13 @@ the sprite. It reads no clock: the caller passes simulation time.
 - A jump or run is not resumed after landing; running is requested again.
 - A top-down jump can be cut short by requesting `falling`, then `walking`.
 - `sweep` is one straight line; movement resolves x, then y.
+
+## Tile definitions (Phase 9.1)
+
+- `TileDefinition` and its codec are in shared core. Capability bits moved there;
+  `engine::movement_capability` is now an alias.
+- Movement modifiers map to a `MovementEffect` (source `tile`), not a
+  `MovementModifier`: they are data, and entering a tile replaces the last one.
+- Swim and climb tiles map to a trigger collider plus `MovementAreaComponent`.
+- `engine/tile.hpp` does these mappings. Creating entities and applying or
+  removing effects belongs to the map (9.2).

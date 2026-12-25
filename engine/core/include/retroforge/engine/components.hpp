@@ -28,8 +28,9 @@ struct SpriteRendererComponent final : Component {
 // renderer; the game reads controller.sprite_id().
 struct AnimationComponent final : Component {
     AnimationController controller;
-    AnimationUpdate last_update; // Events of the latest update only.
+    AnimationUpdate last_update; // Events of the latest ComponentManager::update.
 
+    void on_update_start() noexcept override { last_update = {}; }
     void update(const ComponentContext&, std::chrono::nanoseconds elapsed) override {
         last_update = controller.update(elapsed);
     }

@@ -60,9 +60,11 @@ core::Result<void> ComponentManager::attach(core::EntityId id, std::type_index t
     const auto added = std::make_shared<Slot>(Slot{type, std::move(component), next_serial_++});
     components_[id.value].push_back(added);
     added->component->on_attach({id, *this});
-    if (slot(id, type) != added) {
+    // During an update the removal is only requested at this point.
+    const Entity* owner = entities_.find(id);
+    if (slot(id, type) != added || added->remove_requested || owner->destroy_requested) {
         return fail(core::ErrorCategory::invalid_argument, "component.removed_during_attach",
-                    "The component was removed by its own on_attach.");
+                    "The component or its entity was removed by on_attach.");
     }
     return core::Result<void>::success();
 }
@@ -143,6 +145,9 @@ core::Result<void> ComponentManager::update(std::chrono::nanoseconds elapsed) {
                     "update cannot be called from a component update.");
     }
     apply_removals();
+    for (const auto& [id, slots] : components_) {
+        for (const auto& current : slots) current->component->on_update_start();
+    }
 
     struct Guard {
         bool& flag;

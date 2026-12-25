@@ -218,6 +218,54 @@ TEST_CASE("Callbacks may remove their own component or entity", "[component]") {
     CHECK(world.entities.size() == 0);
 }
 
+TEST_CASE("Attach fails when on_attach removes it during an update", "[component]") {
+    World world;
+    const auto other = world.entities.create();
+    auto first = probe<1>(world.log);
+    first.updated = [&](const ComponentContext&) {
+        auto removed = probe<2>(world.log);
+        removed.attached = [](const ComponentContext& context) {
+            REQUIRE(context.components.remove<Probe<2>>(context.entity));
+        };
+        CHECK(world.components.attach(world.id, std::move(removed)).error().code ==
+              "component.removed_during_attach");
+
+        auto destroys = probe<1>(world.log);
+        destroys.attached = [&](const ComponentContext& context) {
+            REQUIRE(world.entities.destroy(context.entity));
+        };
+        CHECK(world.components.attach(other, std::move(destroys)).error().code ==
+              "component.removed_during_attach");
+    };
+    REQUIRE(world.components.attach(world.id, std::move(first)));
+
+    REQUIRE(world.components.update(1ms));
+    CHECK(world.components.find<Probe<2>>(world.id) == nullptr);
+    CHECK(world.entities.find(other) == nullptr);
+    CHECK(world.components.count(other) == 0);
+}
+
+TEST_CASE("Every built-in component can be attached and released", "[component]") {
+    World world;
+    auto& components = world.components;
+    const auto id = world.id;
+    REQUIRE(register_built_in_components(components));
+    REQUIRE(components.attach<TransformComponent>(id));
+    REQUIRE(components.attach<SpriteRendererComponent>(id));
+    REQUIRE(components.attach<AnimationComponent>(id));
+    REQUIRE(components.attach<ColliderComponent>(id));
+    REQUIRE(components.attach<MovementComponent>(id));
+    REQUIRE(components.attach<HealthComponent>(id));
+    REQUIRE(components.attach<StatisticsComponent>(id));
+    REQUIRE(components.attach<InventoryReferenceComponent>(id));
+    REQUIRE(components.attach<EquipmentReferenceComponent>(id));
+    REQUIRE(components.attach<InteractionComponent>(id));
+    REQUIRE(components.attach<EventReceiverComponent>(id));
+    CHECK(components.count(id) == 11);
+    REQUIRE(world.entities.destroy(id));
+    CHECK(components.count(id) == 0);
+}
+
 TEST_CASE("A failed update leaves removals for the next one", "[component]") {
     World world;
     auto first = probe<1>(world.log);
@@ -254,5 +302,14 @@ TEST_CASE("The animation component advances its controller", "[component]") {
     REQUIRE(added.value()->controller.start(
         std::make_shared<AnimationDefinition>(metadata, data)));
     REQUIRE(world.components.update(100ms));
+    CHECK(added.value()->controller.frame_index() == 1);
+    added.value()->last_update.finished = true;
+    added.value()->last_update.events.push_back({1, "step"});
+
+    // A skipped component must not report an earlier update's results again.
+    REQUIRE(world.entities.set_active(world.id, false));
+    REQUIRE(world.components.update(100ms));
+    CHECK(added.value()->last_update.events.empty());
+    CHECK_FALSE(added.value()->last_update.finished);
     CHECK(added.value()->controller.frame_index() == 1);
 }

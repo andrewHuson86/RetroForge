@@ -65,3 +65,8 @@
 ## 0.1.0 — Phase 7.2 components
 - Added the component framework: type registration, attachment, removal, lookup,
   lifecycle, updates and the initial component types.
+
+## 0.1.0 — Phase 7 review
+- An inactive entity's animation component no longer keeps reporting old events.
+- `attach` during an update now fails if `on_attach` removes the component or
+  destroys the entity.

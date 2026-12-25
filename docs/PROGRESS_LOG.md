@@ -460,3 +460,12 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-25 — Model-neutral AI workflow
+
+**Branch:** docs/ai-workflow-fixes
+
+**Implemented:** `AGENTS.md` made tool-neutral, with branch delivery preferred
+and patch or ZIP as fallbacks.
+
+**Not run:** build and tests (documentation only).

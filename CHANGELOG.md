@@ -87,3 +87,8 @@
 ## 0.1.0 — Phase 9.1 tile definitions
 - Added tile asset definitions (kind `tile`), JSON codec, validators, engine
   mappings and sample tile assets.
+
+## 0.1.0 — Phase 9.2 map data and rendering
+- Added map definitions, a JSON codec, validators and a sample map.
+- Added runtime map loading, collision layers, tile effects and culled drawing.
+- Added `ColliderComponent::fixed` and `MovementSystem::perspective`.

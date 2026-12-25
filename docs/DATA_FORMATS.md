@@ -213,3 +213,31 @@ All fields except `interaction` are required.
 
 Sample assets are in `samples/tiles/`. Their texture asset is metadata only; no
 image is included.
+
+## Map definitions (Phase 9.2)
+
+`JsonMapDefinitionCodec` adds a required `map` object inside `asset`. The asset
+has `kind` `map`.
+
+```json
+"map": {
+  "size": {"x": 2, "y": 1},
+  "tile_size": {"x": 16, "y": 16},
+  "layers": [{"name": "floor", "depth": "ground", "visible": true,
+              "collision": true, "cells": [1, 0]}],
+  "objects": [{"name": "chest", "asset_id": "<uuid>", "position": {"x": 8, "y": 8}}],
+  "properties": {"music": "cave"}
+}
+```
+
+All fields are required.
+
+- `size` is in cells, at most 1048576 cells. `tile_size` is 1 to 1024 per side.
+- At most 32 layers, with unique names. `depth` uses the tile layer names.
+- `cells` is row by row. 0 is empty; n is the nth dependency with role `tile`.
+  Every such tile must have the map's tile size.
+- Objects are placement references only. Names are unique, `asset_id` is also a
+  dependency with role `object`, and `position` (pixels) is inside the map.
+- `properties` maps names to strings.
+
+The sample is `samples/maps/meadow.map.json`; it uses the tiles in `samples/tiles/`.

@@ -11,6 +11,7 @@ add_library(retroforge_core STATIC
     src/sprite_definition.cpp
     src/animation_definition.cpp
     src/tile_definition.cpp
+    src/map_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

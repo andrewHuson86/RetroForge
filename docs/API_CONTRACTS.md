@@ -238,3 +238,21 @@
   lower ID first. A kind change gives `ended` then `began`.
 - `query_box` and `query_point` filter by the collider's layer only.
 - `sweep` returns hits along a straight displacement, by time in [0, 1) then ID.
+
+## Character movement (Phase 8.2)
+
+- `MovementSystem::step` moves active entities with a transform and a
+  `MovementComponent`, in creation order. Call it once per fixed step, outside
+  `ComponentManager::update`, then `CollisionSystem::update`.
+- Controllers set `command.direction` (world space, +y down). It persists until
+  replaced. Only its direction counts, not its length. It snaps to four or eight
+  directions; a four-direction tie goes horizontal.
+- A rate of 0 is instant. Deceleration applies when the target velocity is zero,
+  acceleration otherwise, including reversals.
+- Without the `walk` capability a mover stops at once. The other bits do nothing yet.
+- `MovementModifier` changes one step's parameters, in the order added. It must
+  not add or remove entities or components.
+- Each step sweeps x then y. Solids block and zero that axis of the velocity, so
+  the other slides. Triggers, filtered pairs and solids already overlapped do not
+  block. Without a usable collider a mover moves freely.
+- Triggers crossed entirely within one step raise no event.

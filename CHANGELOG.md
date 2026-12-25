@@ -74,3 +74,7 @@
 ## 0.1.0 — Phase 8.1 collision
 - Added box collision with layers, masks, solid and trigger events, box and point
   queries, and swept queries.
+
+## 0.1.0 — Phase 8.2 character movement
+- Added four and eight direction movement with acceleration, sliding collision,
+  capability flags and modifiers. The demo player is blocked by walls and a block.

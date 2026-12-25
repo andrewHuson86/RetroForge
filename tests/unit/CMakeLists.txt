@@ -23,6 +23,7 @@ add_executable(retroforge_tests
     test_entity_manager.cpp
     test_component_manager.cpp
     test_collision.cpp
+    test_movement.cpp
 )
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE

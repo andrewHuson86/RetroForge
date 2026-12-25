@@ -4,13 +4,14 @@
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input.hpp>
+#include <retroforge/engine/movement.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/resource_manager.hpp>
 #include <retroforge/engine/sprite.hpp>
 #include <retroforge/engine/window_system.hpp>
 
-#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <iostream>
 #include <memory>
 #include <thread>
@@ -129,10 +130,47 @@ int main()
     retroforge::engine::InputState input;
     retroforge::engine::FixedStepClock clock;
     auto previous = std::chrono::steady_clock::now();
-    int sprite_x = 176; // The player sprite's origin, at its center.
-    int sprite_y = 88;
-    constexpr int sprite_half = 32;
-    constexpr int pixels_per_step = 2; // 120 logical pixels per second at 60 Hz.
+    namespace engine = retroforge::engine;
+    engine::EntityManager entities;
+    engine::ComponentManager components{entities};
+    engine::CollisionSystem collisions{entities, components};
+    engine::MovementSystem movement{entities, components, collisions};
+    if (const auto registered = engine::register_built_in_components(components); !registered) {
+        std::cerr << registered.error().message << '\n';
+        return 1;
+    }
+    const auto add_box = [&](core::Vec2f position, core::BoundingBox bounds) {
+        const auto id = entities.create();
+        engine::TransformComponent transform;
+        transform.position = position;
+        engine::ColliderComponent collider;
+        collider.bounds = bounds;
+        const bool added = components.attach(id, transform) && components.attach(id, collider);
+        return added ? id : core::EntityId{};
+    };
+
+    // The player's position is the center of its sprite.
+    const auto hero = add_box({176, 88}, {{-32, -32}, {32, 32}});
+    engine::MovementComponent walking;
+    walking.speed = 120;
+    walking.acceleration = 900;
+    walking.deceleration = 900;
+    const bool hero_added = static_cast<bool>(components.attach(hero, walking));
+
+    // Walls just outside the screen, and one visible block.
+    const float width = static_cast<float>(renderer_config.logical_width);
+    const float height = static_cast<float>(renderer_config.logical_height);
+    constexpr core::RectI block{248, 40, 32, 48};
+    const bool walls_added =
+        add_box({0, 0}, {{-16, 0}, {0, height}}).value != 0 &&
+        add_box({width, 0}, {{0, 0}, {16, height}}).value != 0 &&
+        add_box({0, 0}, {{0, -16}, {width, 0}}).value != 0 &&
+        add_box({0, height}, {{0, 0}, {width, 16}}).value != 0 &&
+        add_box({248, 40}, {{0, 0}, {32, 48}}).value != 0;
+    if (!hero_added || !walls_added) {
+        std::cerr << "Could not create the demonstration entities.\n";
+        return 1;
+    }
 
     while (window.is_open()) {
         for (const auto& event : window.poll_events()) {
@@ -165,10 +203,9 @@ int main()
                            static_cast<int>(input.held(Action::move_left));
             const int dy = static_cast<int>(input.held(Action::move_down)) -
                            static_cast<int>(input.held(Action::move_up));
-            sprite_x = std::clamp(sprite_x + dx * pixels_per_step,
-                                  sprite_half, renderer_config.logical_width - sprite_half);
-            sprite_y = std::clamp(sprite_y + dy * pixels_per_step,
-                                  sprite_half, renderer_config.logical_height - sprite_half);
+            components.find<engine::MovementComponent>(hero)->command = {
+                {static_cast<float>(dx), static_cast<float>(dy)}};
+            movement.step(clock.step());
             // The demo frames raise no events.
             static_cast<void>(blink.update(clock.step()));
             input.end_step();
@@ -190,6 +227,8 @@ int main()
         const auto foreground = renderer.draw_rectangle(
             {176, 92, 112, 24}, {210, 104, 64, 192}, 4);
 
+        const auto obstacle = renderer.draw_rectangle(block, {190, 190, 200, 255}, 4);
+
         bool sprites_drawn = true;
         const auto draw = [&](const core::SpriteDefinition& definition,
                               core::Vec2i position, int layer) {
@@ -205,9 +244,13 @@ int main()
         }
         const bool first = blink.sprite_id() == blink_arrow.id();
         draw(first ? blink_arrow : blink_flag, {144, 132}, 3);
-        draw(player, {sprite_x, sprite_y}, 5);
+        const auto position = components.find<engine::TransformComponent>(hero)->position;
+        draw(player,
+             {static_cast<std::int32_t>(std::lround(position.x)),
+              static_cast<std::int32_t>(std::lround(position.y))},
+             5);
 
-        if (!background || !ground || !panel || !sprites_drawn || !foreground) {
+        if (!background || !ground || !panel || !sprites_drawn || !foreground || !obstacle) {
             std::cerr << "Could not queue demonstration drawing commands.\n";
             runtime_failed = true;
             break;

@@ -431,3 +431,18 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, leak checker, system-SDL
 (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-24 — Phase 8.2 character movement
+
+**Branch:** phase-8-2-movement
+
+**Implemented:** `MovementSystem`, movement commands, capability flags, modifier
+interface, ten test cases. The demo player now uses them. `MovementComponent`
+replaced `direction` with `command.direction`.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 146/146 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

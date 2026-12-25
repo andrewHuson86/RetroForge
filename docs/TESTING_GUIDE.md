@@ -105,3 +105,10 @@ runtime, along the ground from left to right, confirm: an arrow pointing right,
 an arrow pointing left, an upright red flag, the same flag upside down (hanging
 below the ground line), and a large flag. The panel behind must show through
 transparent areas, and the large checkered sprite still moves and stays on screen.
+
+## Movement checks (Phase 8.2)
+
+`test_movement.cpp` runs headlessly. In the runtime, on Windows, check:
+- The player accelerates and stops smoothly; diagonals are not faster.
+- It stops at all four screen edges and at the grey block, and slides along them
+  when moving diagonally.

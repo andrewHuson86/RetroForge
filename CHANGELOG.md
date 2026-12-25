@@ -78,3 +78,8 @@
 ## 0.1.0 — Phase 8.2 character movement
 - Added four and eight direction movement with acceleration, sliding collision,
   capability flags and modifiers. The demo player is blocked by walls and a block.
+
+
+## 0.1.0 — Phase 8.3 advanced movement
+- Added walking, running, jumping, falling, swimming and climbing modes, top-down
+  and side-view rules, movement areas and timed movement effects.

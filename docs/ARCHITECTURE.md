@@ -227,4 +227,8 @@ the sprite. It reads no clock: the caller passes simulation time.
   queries and a fixed resolution order.
 - Axis-by-axis resolution gives sliding and exact contact without normals. At a
   convex corner x resolves first.
-- Movement modes (8.3) extend it through capability bits and `MovementModifier`.
+- Modes and effects (8.3) are data on `MovementComponent`; `MovementSystem`
+  validates changes and runs their timers on the fixed step, so no other system
+  has to tick them.
+- Perspective belongs to the system, since it describes the game, not a mover.
+- Swim and climb areas are triggers until tiles exist (phase 9).

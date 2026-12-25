@@ -249,10 +249,37 @@
   directions; a four-direction tie goes horizontal.
 - A rate of 0 is instant. Deceleration applies when the target velocity is zero,
   acceleration otherwise, including reversals.
-- Without the `walk` capability a mover stops at once. The other bits do nothing yet.
+- Without the capability its mode needs, a mover is not steered.
 - `MovementModifier` changes one step's parameters, in the order added. It must
   not add or remove entities or components.
 - Each step sweeps x then y. Solids block and zero that axis of the velocity, so
   the other slides. Triggers, filtered pairs and solids already overlapped do not
   block. Without a usable collider a mover moves freely.
 - Triggers crossed entirely within one step raise no event.
+
+## Movement modes (Phase 8.3)
+
+- Change modes with `request_mode`, slow or restrict with `apply_effect` and
+  `remove_effect`, and grant abilities by setting `capabilities`. Events and
+  equipment use these; writing `mode` directly skips validation.
+
+| Mode | Capability | Speed | May be requested |
+|---|---|---|---|
+| walking, running | walk (+ run) | `speed`, `run_speed` | not from jumping; side view from falling only if grounded |
+| jumping | jump | `air_speed` | from walking (grounded in side view), running (same), climbing |
+| falling | none | `air_speed` | from any mode |
+| swimming, climbing | swim, climb | `swim_speed`, `climb_speed` | inside a matching area, from any mode |
+
+- An area is a trigger collider with a `MovementAreaComponent`, overlapping the
+  mover, with layers and masks matching both ways. Entry is never automatic.
+- At the start of a step, a mover that lost its mode's capability or area returns
+  to walking. In side view, an unsupported walker or runner starts falling.
+- Side view: y commands are ignored outside swimming and climbing. A jump starts
+  at `jump_speed`, turns to falling at the apex or a ceiling, and lands as
+  walking (request running again). With `gravity` 0 nothing falls. A mover with
+  no collider has no ground.
+- Top-down: a jump lasts `jump_duration` and ignores nothing: solids still block.
+  Falling holds the mover until another mode is requested.
+- Effects: scales multiply and blocked capabilities add up, in any order, after
+  modifiers. A new effect replaces one with the same source. A timed effect
+  counts down only while its mover is stepped.

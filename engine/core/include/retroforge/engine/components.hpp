@@ -4,11 +4,14 @@
 #include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/component_manager.hpp>
 
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace retroforge::engine {
 
@@ -57,26 +60,60 @@ struct MovementCommand {
 enum class MovementDirections { four, eight };
 enum class MovementState { idle, moving, blocked };
 
-// Capability bits. Phase 8.2 acts on walking only.
+// falling needs no capability. running needs walk and run.
+enum class MovementMode { walking, running, jumping, falling, swimming, climbing };
+
+// Capability bits.
 namespace movement_capability {
 inline constexpr std::uint32_t walk = 1U << 0;
 inline constexpr std::uint32_t jump = 1U << 1;
 inline constexpr std::uint32_t swim = 1U << 2;
 inline constexpr std::uint32_t climb = 1U << 3;
+inline constexpr std::uint32_t run = 1U << 4;
 } // namespace movement_capability
+
+// A slow, boost or restriction from an event, item or status. Effects combine in
+// any order: speed scales multiply and blocked capabilities add up.
+struct MovementEffect {
+    std::string source; // Identifies the effect; one per source.
+    float speed_scale{1.0F};
+    std::uint32_t blocked_capabilities{};
+    std::optional<std::chrono::nanoseconds> remaining; // Empty: until removed.
+};
 
 // Data for MovementSystem.
 struct MovementComponent final : Component {
     MovementCommand command; // Kept until replaced.
     MovementDirections directions{MovementDirections::eight};
-    float speed{};        // Logical pixels per second.
+    float speed{};        // Walking, in logical pixels per second.
+    float run_speed{};
+    float swim_speed{};
+    float climb_speed{};
+    float air_speed{};    // Horizontal control while jumping or falling.
     float acceleration{}; // Logical pixels per second squared; 0 is instant.
     float deceleration{}; // Used when stopping; 0 is instant.
     std::uint32_t capabilities{movement_capability::walk};
 
+    // Jumping and falling. Side view uses jump_speed and gravity; top-down uses
+    // jump_duration.
+    float jump_speed{};     // Initial upward speed.
+    float gravity{};        // Logical pixels per second squared; 0 never falls.
+    float max_fall_speed{}; // 0 is unlimited.
+    std::chrono::nanoseconds jump_duration{};
+
     // Written by MovementSystem.
     core::Vec2f velocity{};
     MovementState state{MovementState::idle};
+    // Change through MovementSystem::request_mode, apply_effect and
+    // remove_effect, which validate.
+    MovementMode mode{MovementMode::walking};
+    std::vector<MovementEffect> effects;
+    std::chrono::nanoseconds jump_remaining{};
+};
+
+// Marks a trigger collider as somewhere movers may swim or climb.
+struct MovementAreaComponent final : Component {
+    MovementMode mode{MovementMode::swimming}; // swimming or climbing.
 };
 
 struct HealthComponent final : Component {

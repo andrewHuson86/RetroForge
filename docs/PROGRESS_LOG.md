@@ -446,3 +446,17 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-25 — Phase 8.3 advanced movement
+
+**Branch:** phase-8-3-modes
+
+**Implemented:** movement modes with validated transitions, effects,
+`MovementAreaComponent`, perspectives, eight test cases.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 154/154 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

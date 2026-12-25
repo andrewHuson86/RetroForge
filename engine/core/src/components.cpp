@@ -12,6 +12,7 @@ core::Result<void> register_built_in_components(ComponentManager& components) {
     add.operator()<AnimationComponent>("animation_controller");
     add.operator()<ColliderComponent>("collider");
     add.operator()<MovementComponent>("movement_controller");
+    add.operator()<MovementAreaComponent>("movement_area");
     add.operator()<HealthComponent>("health");
     add.operator()<StatisticsComponent>("statistics");
     add.operator()<InventoryReferenceComponent>("inventory_reference");

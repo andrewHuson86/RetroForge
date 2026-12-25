@@ -207,5 +207,6 @@ the sprite. It reads no clock: the caller passes simulation time.
   other services through IDs or callbacks.
 - Updates are by entity creation order, then component attachment order.
   Attachments first update next time; removals are applied after the update.
+  Per-update results are cleared by `on_update_start`, even when inactive.
 - Built-in components hold data, except animation playback. The registered name
   is not yet serialized.

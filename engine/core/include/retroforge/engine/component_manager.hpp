@@ -34,6 +34,9 @@ public:
     virtual void on_attach(const ComponentContext&) noexcept {}
     // Called once before release, while the component can still be found.
     virtual void on_detach(const ComponentContext&) noexcept {}
+    // Called on every component, including those of inactive entities, when
+    // ComponentManager::update starts. Discard results that last one update.
+    virtual void on_update_start() noexcept {}
     // Called by ComponentManager::update with the simulation step.
     virtual void update(const ComponentContext&, std::chrono::nanoseconds) {}
 
@@ -73,7 +76,8 @@ public:
     }
 
     // Fails for an unregistered type, an unknown or dying entity, or a second
-    // component of the same type. Also fails if on_attach removes it again.
+    // component of the same type. Also fails if on_attach removes it or destroys
+    // the entity, even where that removal is deferred.
     template <typename T>
     [[nodiscard]] core::Result<T*> attach(core::EntityId id, T component = {}) {
         static_assert(std::is_base_of_v<Component, T> && !std::is_same_v<Component, T>);

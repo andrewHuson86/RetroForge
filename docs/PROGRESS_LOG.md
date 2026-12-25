@@ -389,3 +389,32 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, leak checker, system-SDL
 (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-24 — Phase 7 review
+
+**Branch:** phase-7-review
+
+**Fixed**
+- `AnimationComponent::last_update` kept its events and `finished` while the
+  component was not updated, so a reader saw them again every step. Added
+  `Component::on_update_start`.
+- During an update, `attach` succeeded although `on_attach` had removed the
+  component or destroyed the entity, leaving a pointer that soon dangled.
+- Added a test attaching all eleven built-in components.
+
+**Left as is**
+- AI controller, ownership and persistence components (README section 10) are not
+  in step 7.2; add them with the systems that use them.
+- `register_built_in_components` keeps earlier registrations if a later one fails.
+- Removals deferred by one update are applied in reverse request order.
+- `EventReceiverComponent` has no dispatcher; events are phase 14.
+- A second `ComponentManager` on one `EntityManager` is documented as unsupported,
+  not rejected.
+- Component type names are not serialized, and lookup is by exact class.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 127/127 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, leak checker, system-SDL
+(`RETROFORGE_FETCH_SDL3=OFF`) build.

@@ -14,7 +14,7 @@ Detailed design and original prompts are in `README.md`.
 | 5.1 | Resource manager | Done |
 | 5.2 | Sprite definitions and rendering | Done |
 | 6 | Animation | Done |
-| 7 | Entities and components | |
+| 7 | Entities and components | Done |
 | 8 | Collision and movement | |
 | 9 | Tiles and maps | |
 | 10 | Map pieces and world transitions | |

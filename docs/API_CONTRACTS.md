@@ -209,3 +209,16 @@
 - An update replays at most about `max_frames_per_update` frames of loops (always
   at least one loop). Surplus whole loops raise no events and are counted in
   `skipped_cycles`; the final position is still exact.
+
+## Components (Phase 7.2)
+
+- One component per type per entity (`component.duplicate`). The type is the
+  exact class; lookup by a base class is not supported.
+- `attach` takes effect at once. It fails for an unregistered type, an unknown
+  entity, an entity being destroyed, or if `on_attach` removes the component.
+- `remove` outside `ComponentManager::update` is immediate. During it, the
+  component is not updated again but stays findable until the update ends.
+- Entity destruction detaches components in reverse attachment order, then
+  removes the entity. `ComponentManager` destruction detaches all of them.
+- `on_attach` and `on_detach` must not throw.
+- Use one `ComponentManager` per `EntityManager`, which must outlive it.

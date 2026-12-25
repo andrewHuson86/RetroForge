@@ -61,3 +61,7 @@
 ## 0.1.0 — Phase 7.1 entity management
 - Added runtime entities with stable IDs, active state, metadata, deterministic
   updates and safe destruction.
+
+## 0.1.0 — Phase 7.2 components
+- Added the component framework: type registration, attachment, removal, lookup,
+  lifecycle, updates and the initial component types.

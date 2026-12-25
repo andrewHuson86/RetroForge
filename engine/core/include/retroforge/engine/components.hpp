@@ -50,6 +50,7 @@ struct ColliderComponent final : Component {
     bool solid{true};           // False for a trigger.
     std::uint32_t layer{1};     // Bits of the layers it is on.
     std::uint32_t mask{all_collision_layers}; // Layers it collides with.
+    bool fixed{}; // Level geometry: two fixed colliders never give events.
 };
 
 // What an entity is asked to do, from input, AI or a script. In world space,

@@ -498,3 +498,19 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-25 — Phase 9.2 map data and rendering
+
+**Branch:** phase-9-2-map-data
+
+**Implemented:** `MapDefinition`, codec and validators; runtime `Map` with
+loading, unloading, merged tile colliders, tile effects and culled drawing;
+`ColliderComponent::fixed`; sample map; 7 tests.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 169/169 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build. The launcher does not
+load a map, so map drawing has not been checked by eye.

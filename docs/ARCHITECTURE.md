@@ -250,3 +250,28 @@ the sprite. It reads no clock: the caller passes simulation time.
 - Swim and climb tiles map to a trigger collider plus `MovementAreaComponent`.
 - `engine/tile.hpp` does these mappings. Creating entities and applying or
   removing effects belongs to the map (9.2).
+
+## Map data and rendering (Phase 9.2)
+
+`core::MapDefinition` is the data; `engine::Map` is one loaded instance.
+
+- **Order:** layers draw by `depth`, then list order, on render layer
+  `int(depth)`. `TileData::layer` does not affect a placed tile; it is a default
+  for tools that place tiles.
+- **Collision layers:** only they create colliders, movement areas and effects.
+  Each collider is an entity. Adjoining copies of a whole-tile collider in one
+  layer are merged into rectangles. Map colliders are `fixed`, so
+  `CollisionSystem` never compares two of them.
+- **Effects:** `Map::apply_tile_effects` runs before each movement step. It reads
+  the cell at the mover's collider center, or just under its feet when walking
+  or running in side view. The topmost collision layer with an effect wins.
+  Jumping and falling movers get none. `unload` removes the effect.
+- **Culling:** only cells near the view are visited.
+
+Left as is:
+
+- Queries, sweeps and collision events are still linear in the number of
+  colliders. Maps with many separate collidable cells need a spatial index.
+- A higher tile without an effect (a bridge) does not cancel the effect or
+  movement area of a tile below it.
+- Cells cannot be edited while a map is loaded.

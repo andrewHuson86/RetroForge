@@ -25,6 +25,7 @@ add_executable(retroforge_tests
     test_collision.cpp
     test_movement.cpp
     test_tile_definition.cpp
+    test_map.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")

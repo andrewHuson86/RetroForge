@@ -55,6 +55,8 @@ public:
         : entities_(entities), components_(components), collisions_(collisions),
           perspective_(perspective) {}
 
+    [[nodiscard]] MovementPerspective perspective() const noexcept { return perspective_; }
+
     // Modifiers apply in the order added. Null is ignored.
     void add_modifier(std::shared_ptr<const MovementModifier> modifier);
 

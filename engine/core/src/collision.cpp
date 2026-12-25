@@ -59,6 +59,7 @@ std::vector<CollisionEvent> CollisionSystem::update() {
         for (std::size_t j = i + 1; j < all.size(); ++j) {
             const auto& a = all[i];
             const auto& b = all[j];
+            if (a.collider->fixed && b.collider->fixed) continue;
             if (!filtered_in(*a.collider, *b.collider) || !a.box.intersects(b.box)) continue;
             const auto kind = a.collider->solid && b.collider->solid ? CollisionKind::solid
                                                                      : CollisionKind::trigger;

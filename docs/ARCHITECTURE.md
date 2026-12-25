@@ -196,3 +196,16 @@ the sprite. It reads no clock: the caller passes simulation time.
   update are first visited by the next. Activation changes apply at once.
 - Destruction requested during an update removes the entity when the update ends.
 - The single destroy handler is where 7.2 releases components.
+
+## Components (Phase 7.2)
+
+- `ComponentManager` (engine) stores components beside `EntityManager` and takes
+  its destroy handler, so entities do not know about components.
+- Custom types derive from `Component` and are registered with a unique name.
+  Built-in types use the same path (`register_built_in_components`).
+- Components reach their owner and siblings through `ComponentContext`, and
+  other services through IDs or callbacks.
+- Updates are by entity creation order, then component attachment order.
+  Attachments first update next time; removals are applied after the update.
+- Built-in components hold data, except animation playback. The registered name
+  is not yet serialized.

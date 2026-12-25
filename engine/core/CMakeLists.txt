@@ -8,6 +8,8 @@ add_library(retroforge_engine STATIC
     src/sprite.cpp
     src/animation.cpp
     src/entity_manager.cpp
+    src/component_manager.cpp
+    src/components.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

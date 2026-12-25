@@ -375,3 +375,17 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, leak checker, system-SDL
 (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-24 — Phase 7.2 component framework
+
+**Branch:** phase-7-2-component-framework
+
+**Implemented:** `Component`, `ComponentManager`, eleven built-in components,
+ten test cases.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 125/125 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, leak checker, system-SDL
+(`RETROFORGE_FETCH_SDL3=OFF`) build.

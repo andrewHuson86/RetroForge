@@ -1,0 +1,54 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-9000-000000000023",
+    "kind": "tile",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Water",
+    "description": "",
+    "dependencies": [
+      {
+        "asset_id": "00000000-0000-4000-9000-000000000013",
+        "role": "sprite"
+      }
+    ],
+    "tile": {
+      "size": {
+        "x": 16,
+        "y": 16
+      },
+      "visual": {
+        "visible": true,
+        "tint": {
+          "red": 255,
+          "green": 255,
+          "blue": 255,
+          "alpha": 255
+        }
+      },
+      "collision": {
+        "shape": "trigger",
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "layer": 1,
+        "mask": 4294967295
+      },
+      "terrain": "water",
+      "movement": {
+        "speed_scale": 1.0,
+        "blocked_capabilities": [],
+        "area": "swimming"
+      },
+      "layer": "ground"
+    }
+  }
+}

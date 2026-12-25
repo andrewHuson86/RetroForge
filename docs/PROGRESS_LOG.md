@@ -484,3 +484,17 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+## 2026-12-25 — Phase 9.1 tile definitions
+
+**Branch:** phase-9-1-tile-definitions
+
+**Implemented:** `TileDefinition`, codec, object and reference validators, engine
+mappings, `AssetKind::tile`, sample assets and 7 tests.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 162/162 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

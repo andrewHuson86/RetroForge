@@ -1,0 +1,43 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-9000-000000000015",
+    "kind": "sprite",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Sign",
+    "description": "",
+    "dependencies": [
+      {
+        "asset_id": "00000000-0000-4000-9000-000000000001",
+        "role": "texture"
+      }
+    ],
+    "sprite": {
+      "source": {
+        "x": 80,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "display_size": {
+        "x": 0,
+        "y": 0
+      },
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "flip_horizontal": false,
+      "flip_vertical": false
+    }
+  }
+}

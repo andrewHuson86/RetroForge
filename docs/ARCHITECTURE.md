@@ -338,3 +338,16 @@ The Phase 9.2 limits above still apply. Also:
 - One listener gets the stacks before and after each successful change. In a
   transfer both inventories are committed before it runs.
 - Any inventory holds at most `max_inventory_stacks` (65536) stacks.
+
+## Currency (Phase 11.3)
+
+- `core::CurrencyDefinition` lists denominations (game-chosen names, values in
+  base units, one of value 1) and an optional balance limit.
+- `engine::Wallet` holds dedicated balances in base units, with optional
+  per-owner limits. A failed operation changes nothing. It cannot be copied.
+- A denomination can instead be an item, named by a `denomination.<id>`
+  dependency. Such coins are held, moved and limited by `Inventory`.
+  `currency_item_value` totals them and `exchange_currency_items` converts them
+  exactly, using `Inventory::exchange`. There is no payment with change.
+- Breaking an amount into denominations takes the largest first, which is exact
+  but not always the fewest coins.

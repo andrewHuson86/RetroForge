@@ -104,3 +104,7 @@
 ## 0.1.0 — Phase 11.2 inventory
 - Added inventories with capacity limits, stack operations, atomic transfers,
   change notifications and JSON serialization.
+
+## 0.1.0 — Phase 11.3 currency
+- Added currency definitions with denominations, wallets with limits and
+  transfers, conversion, and item-backed coin exchange.

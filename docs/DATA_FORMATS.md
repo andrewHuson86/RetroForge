@@ -307,3 +307,27 @@ Item instances are saved only as part of an inventory.
 - `durability` is present only for items that have it.
 - Loading replaces the inventory and fails, changing nothing, if the document or
   an item is invalid, a definition is unknown or the limits are exceeded.
+
+## Currency definitions (Phase 11.3)
+
+`JsonCurrencyDefinitionCodec` adds this to the common asset document, with kind
+`currency_definition`:
+
+```json
+"currency": {"max_balance": 0,
+             "denominations": [{"id": "<name>", "value": 1}]}
+```
+
+`max_balance` 0 is unlimited. Names and positive values are unique and one value
+is 1. A dependency with role `denomination.<name>` names that denomination's item.
+
+## Wallets (Phase 11.3)
+
+```json
+{"format_version": 1,
+ "wallet": {"limits": {"<currency uuid>": 500},
+            "balances": {"<currency uuid>": 120}}}
+```
+
+Balances are positive base units. Loading replaces the wallet and fails,
+changing nothing, if a currency is unknown or a limit is exceeded.

@@ -31,6 +31,7 @@ const char* asset_kind_name(AssetKind kind) noexcept {
     case AssetKind::audio: return "audio";
     case AssetKind::tile: return "tile";
     case AssetKind::map_piece: return "map_piece";
+    case AssetKind::currency_definition: return "currency_definition";
     case AssetKind::unknown: return nullptr;
     }
     return nullptr;
@@ -40,7 +41,8 @@ bool parse_asset_kind(const std::string& value, AssetKind& kind) noexcept {
     for (const auto candidate : {
              AssetKind::texture, AssetKind::sprite, AssetKind::animation,
              AssetKind::map, AssetKind::entity_definition,
-             AssetKind::item_definition, AssetKind::audio, AssetKind::tile, AssetKind::map_piece}) {
+             AssetKind::item_definition, AssetKind::audio, AssetKind::tile, AssetKind::map_piece,
+             AssetKind::currency_definition}) {
         if (value == asset_kind_name(candidate)) {
             kind = candidate;
             return true;

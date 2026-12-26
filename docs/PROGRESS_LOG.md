@@ -514,3 +514,19 @@ seconds with dummy drivers.
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build. The launcher does not
 load a map, so map drawing has not been checked by eye.
+
+## 2026-12-25 — Phase 9 review
+
+**Branch:** phase-9-review
+
+**Implemented:** the sample map now has two collision layers, as roadmap 9.2
+asks (ladders moved to their own layer; test seen failing first). No engine code
+defects found. Decided not to show the map in the launcher yet; recorded
+limitations in `ARCHITECTURE.md`; added the Phase 10.1 task file.
+
+**Validation:** Linux, GCC 13.3, headless (SDL built without X11 and Wayland):
+Debug and Release built, 169/169 tests passed in each. Release runtime ran for 3
+seconds with dummy drivers.
+
+**Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
+checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.

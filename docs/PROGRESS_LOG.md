@@ -545,3 +545,16 @@ placements; sample piece and headless unit tests.
 available, but no local checkout could be obtained (network DNS resolution
 failed); no compiler, CMake configure/build, or Catch2 tests were executed.
 Windows/MSVC and runtime GUI checks remain unrun.
+
+## 2026-12-26 — Phase 10.1 validation fix
+
+**Branch:** phase-10-1-reusable-map-pieces
+
+**Finding:** GitHub Actions Debug builds succeeded on Ubuntu and Windows, but
+CTest failed the map-piece round-trip test on both platforms. The deserializer
+held a reference into a temporary parsed JSON document. The document is now
+stored for the duration of deserialization before accessing its map-piece data.
+
+**Validation:** The original CI run passed compilation on both platforms;
+170/171 tests passed, with only the round-trip test failing. CI for the lifetime
+fix is pending. Local builds/tests and interactive runtime checks were not run.

@@ -558,3 +558,20 @@ stored for the duration of deserialization before accessing its map-piece data.
 **Validation:** The original CI run passed compilation on both platforms;
 170/171 tests passed, with only the round-trip test failing. CI for the lifetime
 fix is pending. Local builds/tests and interactive runtime checks were not run.
+
+
+## 2026-12-25 — Phase 10.1 merge and CI follow-up
+
+**Branch:** phase-10-1-reusable-map-pieces (merged as PR #26)
+
+**Completed:** The map-piece deserialization lifetime fix was merged. The
+deserializer now retains the parsed JSON document while reading its map-piece
+fields.
+
+**Validation:** GitHub Actions run #74 passed on the merged commit
+`a1eff30fc18a1fa760ebd9ab94f4bbbca38e4c0b`. Ubuntu 24.04 and Windows jobs
+both completed the Debug configure/build and CTest successfully. The owner
+merged after local tests and CI passed.
+
+**Not run by this agent:** Local configure/build/CTest, Release configuration,
+and interactive runtime GUI checks.

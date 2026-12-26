@@ -200,3 +200,24 @@ TEST_CASE("A failed transition changes nothing", "[world]")
     CHECK(f.transform(f.player).position == Vec2f{4.0F, 24.0F});
     CHECK(f.entities.find(f.world.find_object("hall_chest").value())->active);
 }
+
+TEST_CASE("Project validation checks map piece tiles", "[world]")
+{
+    Fixture f;
+    CHECK(MapReferenceValidator{}.validate(f.registry).empty());
+
+    const auto piece = std::dynamic_pointer_cast<const MapPieceDefinition>(
+        f.registry.find(f.piece_id).value());
+    REQUIRE(piece);
+    auto metadata = piece->metadata();
+    metadata.id = AssetId::generate().value();
+    auto data = piece->data();
+    data.map.tile_size = {8, 8};
+    data.map.objects.clear();
+    data.entry_points.clear();
+    data.exit_points.clear();
+    REQUIRE(f.registry.register_asset(std::make_shared<MapPieceDefinition>(metadata, data)));
+
+    const auto report = MapReferenceValidator{}.validate(f.registry);
+    CHECK_FALSE(report.empty());
+}

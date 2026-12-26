@@ -310,6 +310,10 @@ The Phase 9.2 limits above still apply. Also:
   components persist per instance. Destroyed objects are not spawned again.
 - A transition only moves the player's transform. Exits are taken by name
   (`take_exit`); detecting that a player reached one is left to the caller.
-- The connections inside a piece definition are not followed by `World`.
-- Not yet provided: a saved world asset or codec, and persistence after `close`
+- The connections inside a piece definition are authoring data pairing its own
+  exits and entries. `World` follows only `WorldData::connections`.
+- `validate_world` does not check tile assets; `MapReferenceValidator` (maps and
+  map pieces) does, and `World` fails a transition that cannot load them.
+- A saved world asset and codec are required before the map editor (Phase 20)
+  and are to be added with it. Also not provided: persistence after `close`
   (saving is Phase 18.7).

@@ -590,3 +590,19 @@ CTest passed, 176/176. `[world]` and `[map]` tests also passed under ASan/UBSan
 
 **Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
 `World` yet.
+
+## 2026-12-25 — Phase 10 review
+
+**Branch:** phase-10-review
+
+**Fixed, with tests:** the common metadata validator rejected the `map_piece`
+kind; project validation skipped map piece tiles; the map piece codec accepted
+other asset kinds and non-integer point or trigger numbers.
+
+**Decided:** a saved world asset comes with the map editor; piece-internal
+connections are authoring data. Roadmap marks Phases 9 and 10 done.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja):** Debug and Release builds and
+CTest passed, 179/179. The three new tests fail without the source fixes.
+
+**Not run:** Windows/MSVC, sanitizers, interactive runtime checks.

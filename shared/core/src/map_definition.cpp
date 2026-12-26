@@ -2,6 +2,7 @@
 
 #include <retroforge/core/asset_registry.hpp>
 #include <retroforge/core/json_asset_definition_codec.hpp>
+#include <retroforge/core/map_piece_definition.hpp>
 
 #include <algorithm>
 #include <array>
@@ -182,18 +183,22 @@ ValidationResult MapReferenceValidator::validate(const AssetRegistry& registry) 
     });
     for (const auto& asset : assets) {
         const auto* map = dynamic_cast<const MapDefinition*>(asset.get());
-        if (map == nullptr) continue;
-        for (const auto& id : map->tile_ids()) {
+        const auto* piece = dynamic_cast<const MapPieceDefinition*>(asset.get());
+        if (map == nullptr && piece == nullptr) continue;
+        const Vec2i tile_size = map ? map->data().tile_size : piece->data().map.tile_size;
+        for (const auto& dependency : asset->metadata().dependencies) {
+            if (dependency.role != map_tile_role) continue;
+            const auto& id = dependency.asset_id;
             const auto target = registry.find(id);
             if (!target) continue;
             const auto* tile = dynamic_cast<const TileDefinition*>(target.value().get());
-            if (tile != nullptr && tile->data().size == map->data().tile_size) continue;
+            if (tile != nullptr && tile->data().size == tile_size) continue;
             ValidationMessage message;
             message.code = tile == nullptr ? "project.map.not_a_tile"
                                            : "project.map.tile_size_mismatch";
             message.message = "Map tile asset " + id.to_string() +
                               " is not a tile of the map's tile size.";
-            message.asset_id = map->id();
+            message.asset_id = asset->id();
             message.object_type = "AssetDependency";
             message.field_path = "dependencies";
             result.add(std::move(message));

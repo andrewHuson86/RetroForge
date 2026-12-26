@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cctype>
 #include <set>
+#include <cstdint>
+#include <climits>
+#include <stdexcept>
 namespace retroforge::core {
 namespace {
 using J=nlohmann::ordered_json; using Def=std::shared_ptr<const AssetDefinition>;

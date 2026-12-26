@@ -1,0 +1,33 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "f0f335cc-6238-47b1-a3af-4d9230df4ed9",
+    "kind": "equipment_layout",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Default layout",
+    "description": "",
+    "dependencies": [],
+    "equipment_layout": {
+      "slots": [
+        "main_hand",
+        "off_hand",
+        "head",
+        "body",
+        "accessory_1",
+        "accessory_2"
+      ],
+      "categories": [
+        "weapon",
+        "armor",
+        "shield",
+        "accessory",
+        "clothing"
+      ]
+    }
+  }
+}

@@ -361,3 +361,14 @@ The Phase 9.2 limits above still apply. Also:
   inventory.
 - Custom game-defined inventory restrictions (`README.md` section 12) are not
   provided yet. Revisit with events (Phase 14).
+
+## Equipment definitions (Phase 12.1)
+
+`EquipmentDefinition` and `EquipmentLayout` are shared-core assets. The
+definition adds wearing rules to an item and names it by dependency, so items
+stay independent of equipment. `ItemData::equipment` is the category, and weight
+and durability stay on the item, so no value is stored twice. Slots and
+categories come from the layout; the engine hardcodes none. Requirement and
+statistic names are free until characters define attributes (Phase 12.3).
+Effects are data only. `EquipmentReferenceValidator` checks references across
+assets.

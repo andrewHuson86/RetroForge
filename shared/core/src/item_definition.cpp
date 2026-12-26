@@ -7,7 +7,7 @@
 #include <cmath>
 #include <limits>
 
-#include <nlohmann/json.hpp>
+#include "property_json.hpp"
 
 namespace retroforge::core {
 namespace {
@@ -58,31 +58,6 @@ bool read_string(const Json& object, const char* key, std::string& output) {
     return true;
 }
 
-bool read_properties(const Json& object, std::map<std::string, ItemProperty>& output) {
-    const auto it = object.find("properties");
-    if (it == object.end() || !it->is_object()) return false;
-    for (const auto& [name, value] : it->items()) {
-        if (value.is_boolean()) {
-            output[name] = value.get<bool>();
-        } else if (value.is_number_unsigned()) {
-            const auto number = value.get<std::uint64_t>();
-            if (number > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-                return false;
-            }
-            output[name] = static_cast<std::int64_t>(number);
-        } else if (value.is_number_integer()) {
-            output[name] = value.get<std::int64_t>();
-        } else if (value.is_number_float()) {
-            output[name] = value.get<double>();
-        } else if (value.is_string()) {
-            output[name] = value.get<std::string>();
-        } else {
-            return false;
-        }
-    }
-    return true;
-}
-
 bool read_data(const Json& item, ItemData& data) {
     return read_string(item, "category", data.category) &&
            read_u32(item, "value", data.value) && read_u32(item, "weight", data.weight) &&
@@ -93,7 +68,7 @@ bool read_data(const Json& item, ItemData& data) {
            read_bool(item, "consumable", data.consumable) &&
            read_string(item, "equipment", data.equipment) &&
            read_bool(item, "quest_item", data.quest_item) &&
-           read_properties(item, data.properties);
+           read_properties(item, "properties", data.properties);
 }
 
 } // namespace
@@ -214,10 +189,6 @@ Result<std::string> JsonItemDefinitionCodec::serialize(
     if (!envelope) return envelope;
 
     const ItemData& data = item->data();
-    Json properties = Json::object();
-    for (const auto& [name, value] : data.properties) {
-        std::visit([&](const auto& held) { properties[name] = held; }, value);
-    }
     Json document = Json::parse(envelope.value());
     document["asset"]["item"] = {{"category", data.category},
                                  {"value", data.value},
@@ -229,7 +200,7 @@ Result<std::string> JsonItemDefinitionCodec::serialize(
                                  {"consumable", data.consumable},
                                  {"equipment", data.equipment},
                                  {"quest_item", data.quest_item},
-                                 {"properties", std::move(properties)}};
+                                 {"properties", write_properties(data.properties)}};
     try {
         return Result<std::string>::success(document.dump(2));
     } catch (const nlohmann::json::exception&) {

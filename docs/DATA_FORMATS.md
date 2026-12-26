@@ -332,3 +332,36 @@ is 1. A dependency with role `denomination.<name>` names that denomination's ite
 
 Balances are positive base units. Loading replaces the wallet and fails,
 changing nothing, if a currency is unknown or a limit is exceeded.
+
+## Equipment (Phase 12.1)
+
+Both use the common asset document with one added object.
+
+Kind `equipment_layout` lists the slots and categories a game allows. Both lists
+are non-empty, with unique, non-blank names.
+
+```json
+"equipment_layout": {"slots": ["main_hand", "head"], "categories": ["weapon", "armor"]}
+```
+
+Kind `equipment_definition` makes one item equippable:
+
+```json
+"equipment": {
+  "slots": ["main_hand"], "requirements": {"strength": 5},
+  "modifiers": {"agility": -1}, "attack": {"slash": 12}, "protection": {},
+  "effects": [{"trigger": "equip", "effect": "play_sound",
+               "parameters": {"sound": "unsheathe"}}]
+}
+```
+
+- Dependencies: one `item` (item definition), one `layout`, and at most one
+  `appearance` (sprite or animation).
+- All fields are required. `slots` lists the slots it can go in, any one of them.
+- Statistics are signed 64-bit integers; requirement minimums are at least 0.
+- `trigger` is `equip`, `unequip` or `equipped`. `parameters` follows the item
+  `properties` rules.
+- Category, weight and durability are the item's `equipment`, `weight` and
+  `max_durability`. The icon and world sprite also stay on the item.
+
+Samples are in `samples/equipment/`.

@@ -288,3 +288,15 @@ The Phase 9.2 limits above still apply. Also:
   Phase 10.2 adds placement.
 - `TileData::interaction` is stored but nothing acts on it yet.
 - The layer ordering test checks the order tiles are resolved in, not pixels.
+
+
+## Reusable map pieces (Phase 10.1)
+
+- `MapPieceDefinition` is immutable shared data; a world instance owns its
+  placement and mutable runtime state and references the definition by AssetId.
+- Tile layers and object placements reuse the Phase 9 map value types.
+- Entry/exit points are named local pixel positions. Named connections validate
+  their local exit and entry references. Triggers have named, bounded local
+  rectangles and action identifiers; environment settings are string pairs.
+- World assembly, placement offsets, transitions and persistence remain Phase
+  10.2 work.

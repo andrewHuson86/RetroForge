@@ -26,6 +26,7 @@ add_executable(retroforge_tests
     test_movement.cpp
     test_tile_definition.cpp
     test_map.cpp
+    test_map_piece_definition.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")
@@ -35,7 +36,7 @@ target_link_libraries(retroforge_tests PRIVATE
     RetroForge::Engine
     RetroForge::EditorFramework
     Catch2::Catch2WithMain
-    SDL3::SDL3 # Headless drivers and test images.
+    SDL3::SDL3
 )
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 catch_discover_tests(retroforge_tests)

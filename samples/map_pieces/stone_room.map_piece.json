@@ -1,0 +1,30 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-9000-000000000200",
+    "kind": "map_piece",
+    "schema_version": {"major": 1, "minor": 0, "patch": 0},
+    "display_name": "Stone Room",
+    "description": "A reusable underground room.",
+    "dependencies": [],
+    "map": {
+      "size": {"x": 8, "y": 6},
+      "tile_size": {"x": 16, "y": 16},
+      "layers": [
+        {"name": "ground", "depth": "ground", "visible": true,
+         "collision": false, "cells": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+      ],
+      "objects": [],
+      "properties": {}
+    },
+    "map_piece": {
+      "entry_points": [{"name": "west", "position": {"x": 0, "y": 48}}],
+      "exit_points": [{"name": "east", "position": {"x": 127, "y": 48}}],
+      "connections": [{"name": "main_hall", "exit_point": "east", "entry_point": "west"}],
+      "environment": {"music": "cavern", "weather": "none"},
+      "triggers": [{"name": "doorway", "position": {"x": 112, "y": 32},
+                    "size": {"x": 16, "y": 32}, "action": "enter_hall"}]
+    }
+  }
+}

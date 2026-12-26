@@ -530,3 +530,18 @@ seconds with dummy drivers.
 
 **Not run:** Windows (MSVC) build and tests, interactive demo checks, leak
 checker, system-SDL (`RETROFORGE_FETCH_SDL3=OFF`) build.
+
+
+## 2026-12-25 — Phase 10.1 reusable map pieces
+
+**Branch:** phase-10-1-reusable-map-pieces
+
+**Implemented:** immutable `MapPieceDefinition`, JSON codec and object
+validator; reused map layers and object placements; named entry/exit points,
+validated named connections, environment settings and bounded trigger
+placements; sample piece and headless unit tests.
+
+**Validation:** Not run in this environment. GitHub repository API access was
+available, but no local checkout could be obtained (network DNS resolution
+failed); no compiler, CMake configure/build, or Catch2 tests were executed.
+Windows/MSVC and runtime GUI checks remain unrun.

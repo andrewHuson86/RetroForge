@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 #include <utility>
+#include <iterator>
 
 namespace retroforge::engine {
 namespace {

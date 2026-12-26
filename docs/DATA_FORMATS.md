@@ -241,3 +241,17 @@ All fields are required.
 - `properties` maps names to strings.
 
 The sample is `samples/maps/meadow.map.json`; it uses the tiles in `samples/tiles/`.
+
+
+## Map piece definitions (Phase 10.1)
+
+A map piece is a reusable immutable `map_piece` asset definition. Its map data
+reuses tile layers, object placements, dimensions and tile size. Additional
+fields contain named entry and exit points, named connections (each references
+one local exit and one local entry), environmental string settings, and bounded
+trigger placements with action names. Entry/exit names and connection names
+are unique; point and trigger bounds must be inside the piece. Runtime instances
+hold a shared reference to the definition and their own placement/state; mutable
+instance data is not serialized into the definition. The JSON payload is stored
+under `asset.map_piece` alongside the reusable `asset.map` data. A sample is
+in `samples/map_pieces/stone_room.map_piece.json`.

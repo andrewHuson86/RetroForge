@@ -14,6 +14,7 @@ add_library(retroforge_engine STATIC
     src/movement.cpp
     src/tile.cpp
     src/map.cpp
+    src/world.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

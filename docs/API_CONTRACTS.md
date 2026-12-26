@@ -292,3 +292,11 @@ Header `retroforge/core/equipment_definition.hpp`: `EquipmentLayout`,
 validator checks kinds, categories, slots and one definition per item. It leaves
 missing assets to `AssetDependencyGraphValidator` and only warns about an item
 with a category but no definition.
+
+## Equipment runtime (Phase 12.2)
+
+Header `retroforge/engine/equipment.hpp`: `Equipment`. `equip` needs an empty
+slot, `swap` an occupied one, and `unequip` returns the item to an inventory. A
+failed call changes nothing and reports no event. Listeners run after both sides
+have changed; a swap reports the unequip first. `set_restrictions` forbids slots
+or categories. `set_durability` records wear and reports no event.

@@ -681,3 +681,19 @@ JSON code to a private header so both codecs use it.
 CTest passed, 201/201.
 
 **Not run:** Windows/MSVC, sanitizers, interactive runtime checks.
+
+## 2026-12-26 — Phase 12.2 equipment runtime
+
+**Branch:** phase-12-2-equipment-runtime
+
+**Implemented:** `engine::Equipment` (equip, unequip, swap, slot, requirement and
+restriction checks, derived statistics and weight, durability, events) with
+atomic moves to and from `Inventory`; headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 207/207. CTest also passed 207/207 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
+equipment.

@@ -116,3 +116,7 @@
 ## 0.1.0 — Phase 12.1 equipment definitions
 - Added data-driven equipment definitions and layouts with codecs, validators and
   samples.
+
+## 0.1.0 — Phase 12.2 equipment runtime
+- Added equipping, unequipping and swapping with requirements, restrictions,
+  derived statistics, weight, durability and events.

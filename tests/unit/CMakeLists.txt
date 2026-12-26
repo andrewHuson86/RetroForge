@@ -32,6 +32,7 @@ add_executable(retroforge_tests
     test_inventory.cpp
     test_currency.cpp
     test_equipment.cpp
+    test_equipment_runtime.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")

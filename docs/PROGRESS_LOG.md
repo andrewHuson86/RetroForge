@@ -652,3 +652,18 @@ ASan/UBSan (leak detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
 currency.
+
+## 2026-12-26 — Phase 11 review
+
+**Branch:** phase-11-review
+
+**Implemented:** `Inventory::exchange` rejects the same item on both sides, which
+replaced stack identities and restored durability; regression test. Recorded the
+review decisions, marked Phase 11 done and added the Phase 12.1 task.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 196/196. The new test failed before the fix. CTest also passed
+196/196 under ASan/UBSan (leak detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks.

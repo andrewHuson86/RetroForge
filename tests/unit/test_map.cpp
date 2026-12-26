@@ -266,9 +266,16 @@ TEST_CASE("The sample map loads with its tiles", "[map]")
     REQUIRE(registry.register_asset(asset.value()));
     CHECK(MapReferenceValidator{}.validate(registry).empty());
 
+    const auto map = std::dynamic_pointer_cast<const MapDefinition>(asset.value());
+    REQUIRE(map);
+    int visual = 0;
+    int collision = 0;
+    for (const auto& layer : map->data().layers) ++(layer.collision ? collision : visual);
+    CHECK(visual >= 2);
+    CHECK(collision >= 2);
+
     World world;
-    REQUIRE(world.map.load(*std::dynamic_pointer_cast<const MapDefinition>(asset.value()),
-                           registry));
+    REQUIRE(world.map.load(*map, registry));
     // Four walls, one pond and two ladder cells. Mud has no collision.
     CHECK(world.map.collider_count() == 7);
 }

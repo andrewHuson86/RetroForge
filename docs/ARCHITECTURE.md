@@ -275,3 +275,16 @@ Left as is:
 - A higher tile without an effect (a bridge) does not cancel the effect or
   movement area of a tile below it.
 - Cells cannot be edited while a map is loaded.
+
+## Phase 9 review: left as is
+
+The Phase 9.2 limits above still apply. Also:
+
+- The launcher does not show the sample map: there is no tileset image yet, and
+  no code that loads project assets. Map drawing is covered by headless tests
+  only and has not been checked by eye.
+- A `Map` sits at the world origin, and `apply_tile_effects` and `unload` act on
+  every mover's `tile` effect. Use one loaded `Map` per movement system until
+  Phase 10.2 adds placement.
+- `TileData::interaction` is stored but nothing acts on it yet.
+- The layer ordering test checks the order tiles are resolved in, not pixels.

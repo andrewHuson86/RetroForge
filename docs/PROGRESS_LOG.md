@@ -621,3 +621,18 @@ detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks. Item instances are not
 serialized yet.
+
+## 2026-12-26 — Phase 11.2 inventory subsystem
+
+**Branch:** phase-11-2-inventory
+
+**Implemented:** `engine::Inventory` (limits, add/remove/find/count, split, merge,
+atomic transfers, listener, JSON save and load); headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 190/190. `[item]` and `[inventory]` tests also passed under
+ASan/UBSan (leak detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
+inventories.

@@ -16,6 +16,8 @@ add_library(retroforge_engine STATIC
     src/map.cpp
     src/world.cpp
     src/item.cpp
+    src/inventory.cpp
+    src/inventory_codec.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 
@@ -25,5 +27,5 @@ target_include_directories(retroforge_engine PUBLIC
 target_compile_features(retroforge_engine PUBLIC cxx_std_20)
 target_link_libraries(retroforge_engine
     PUBLIC RetroForge::Core
-    PRIVATE SDL3::SDL3
+    PRIVATE SDL3::SDL3 nlohmann_json::nlohmann_json
 )

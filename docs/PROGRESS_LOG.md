@@ -606,3 +606,18 @@ connections are authoring data. Roadmap marks Phases 9 and 10 done.
 CTest passed, 179/179. The three new tests fail without the source fixes.
 
 **Not run:** Windows/MSVC, sanitizers, interactive runtime checks.
+
+## 2026-12-25 — Phase 11.1 item definitions and instances
+
+**Branch:** phase-11-1-item-definitions
+
+**Implemented:** `ItemDefinition` with codec, object and reference validators and
+registry lookup; `engine::ItemInstance` creation and validation; headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 184/184. `[item]` tests also passed under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. Item instances are not
+serialized yet.

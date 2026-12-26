@@ -300,3 +300,14 @@ slot, `swap` an occupied one, and `unequip` returns the item to an inventory. A
 failed call changes nothing and reports no event. Listeners run after both sides
 have changed; a swap reports the unequip first. `set_restrictions` forbids slots
 or categories. `set_durability` records wear and reports no event.
+
+## Characters (Phase 12.3)
+
+Headers `retroforge/core/character_definition.hpp` and
+`retroforge/engine/character.hpp`. `Character::create` and `restore` return a
+new character. `equip`, `swap` and `unequip` act on its own inventory.
+`control_character` fails unless the character is available and its control
+state matches the controller's source.
+
+`Equipment::load` takes the wearer's inventory, raises no events and changes
+nothing on failure.

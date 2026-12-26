@@ -121,6 +121,11 @@ struct StatisticsComponent final : Component {
     std::map<std::string, int> values;
 };
 
+// Names the Character an entity stands for in the current map section.
+struct CharacterReferenceComponent final : Component {
+    core::AssetId character_id{};
+};
+
 struct InventoryReferenceComponent final : Component {
     core::AssetId inventory_id{};
 };

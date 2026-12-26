@@ -17,6 +17,7 @@ add_library(retroforge_core STATIC
     src/item_definition.cpp
     src/currency_definition.cpp
     src/equipment_definition.cpp
+    src/character_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

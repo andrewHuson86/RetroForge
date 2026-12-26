@@ -365,3 +365,15 @@ Kind `equipment_definition` makes one item equippable:
   `max_durability`. The icon and world sprite also stay on the item.
 
 Samples are in `samples/equipment/`.
+
+## Characters (Phase 12.3)
+
+Kind `character_definition` needs one `layout` dependency, and may have one
+`sprite` and any number of `animation.<name>` dependencies. Its `character`
+object is shown in `samples/characters/hero.character.json`. `max_stacks` and
+`max_weight` are inventory limits, with 0 for unlimited. Movement capabilities
+are `walk`, `jump`, `swim`, `climb` and `run`.
+
+Saved characters and equipment are versioned JSON documents
+(`"format_version": 1`) written by `Character::serialize` and
+`Equipment::serialize`.

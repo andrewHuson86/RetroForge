@@ -697,3 +697,20 @@ detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
 equipment.
+
+## 2026-12-26 — Phase 12.3 characters
+
+**Branch:** phase-12-3-characters
+
+**Implemented:** `CharacterDefinition` (codec, validators, sample),
+`engine::Character` with inventory, equipment, save and restore, the
+`CharacterController` interface, `CharacterReferenceComponent`, and
+`Equipment` serialize and load; headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 214/214. CTest also passed 214/214 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
+characters.

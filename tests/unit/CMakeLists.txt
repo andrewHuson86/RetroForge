@@ -33,6 +33,7 @@ add_executable(retroforge_tests
     test_currency.cpp
     test_equipment.cpp
     test_equipment_runtime.cpp
+    test_character.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")
@@ -42,6 +43,7 @@ target_link_libraries(retroforge_tests PRIVATE
     RetroForge::Engine
     RetroForge::EditorFramework
     Catch2::Catch2WithMain
+    nlohmann_json::nlohmann_json
     SDL3::SDL3
 )
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)

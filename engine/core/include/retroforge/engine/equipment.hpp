@@ -9,6 +9,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace retroforge::engine {
@@ -85,6 +86,13 @@ public:
         const core::AssetId& item_id) const;
     // Fails if a worn item's definitions are no longer in the registry.
     [[nodiscard]] core::Result<EquipmentSummary> summary() const;
+
+    // The restrictions and worn items as JSON.
+    [[nodiscard]] core::Result<std::string> serialize() const;
+    // Replaces them with saved ones, without events. Fails, changing nothing, if
+    // a saved item does not fit the layout or is also in holder, the wearer's
+    // inventory. Requirements are not checked again.
+    [[nodiscard]] core::Result<void> load(std::string_view serialized, const Inventory& holder);
 
 private:
     [[nodiscard]] core::Result<void> put_on(Inventory& from, const core::AssetId& instance_id,

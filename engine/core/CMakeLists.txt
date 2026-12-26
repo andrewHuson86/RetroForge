@@ -20,6 +20,8 @@ add_library(retroforge_engine STATIC
     src/inventory_codec.cpp
     src/currency.cpp
     src/equipment.cpp
+    src/equipment_codec.cpp
+    src/character.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

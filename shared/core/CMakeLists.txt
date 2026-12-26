@@ -14,6 +14,7 @@ add_library(retroforge_core STATIC
     src/map_definition.cpp
     src/map_piece_definition.cpp
     src/world_definition.cpp
+    src/item_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

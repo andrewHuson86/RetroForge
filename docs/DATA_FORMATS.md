@@ -256,3 +256,31 @@ hold a shared reference to the definition and their own placement/state; mutable
 instance data is not serialized into the definition. The JSON payload is stored
 under `asset.map_piece` alongside the reusable `asset.map` data. A sample is
 in `samples/map_pieces/stone_room.map_piece.json`.
+
+## Item definitions (Phase 11.1)
+
+`JsonItemDefinitionCodec` adds a required `item` object inside `asset`. The asset
+has `kind` `item_definition` and its `id` is the item ID. It has at most one
+dependency with role `icon` and one with role `sprite`, both sprite assets. The
+name and description are the common metadata.
+
+```json
+"item": {
+  "category": "consumables", "value": 25, "weight": 3,
+  "stack_limit": 10, "max_quantity": 30, "max_durability": 0,
+  "usable": true, "consumable": true, "equipment": "", "quest_item": false,
+  "properties": {"heal": 20, "scale": 1.5, "effect": "heal", "cursed": false}
+}
+```
+
+All fields are required.
+
+- `category` is not blank. `equipment` is a free classification, or empty.
+- `value`, `weight` and the limits are unsigned 32-bit integers.
+- `stack_limit` is at least 1 and no larger than a non-zero `max_quantity`.
+  `max_quantity` 0 is unlimited.
+- `max_durability` 0 means no durability; otherwise `stack_limit` is 1.
+- `properties` maps non-blank names to booleans, signed 64-bit integers, finite
+  numbers or strings.
+
+Item instances are runtime state and have no saved format yet.

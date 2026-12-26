@@ -97,3 +97,6 @@
 - Added world assembly, validation and section transitions with per-instance
   object state.
 - `Map::load` accepts a world origin.
+
+## 0.1.0 — Phase 11.1 items
+- Added item definitions (codec, validators, lookup) and item instances.

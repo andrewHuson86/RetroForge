@@ -317,3 +317,12 @@ The Phase 9.2 limits above still apply. Also:
 - A saved world asset and codec are required before the map editor (Phase 20)
   and are to be added with it. Also not provided: persistence after `close`
   (saving is Phase 18.7).
+
+## Items (Phase 11.1)
+
+- `core::ItemDefinition` is immutable project data. `find_item_definition`
+  looks one up in the asset registry.
+- `engine::ItemInstance` is one item or stack: its own ID, the definition ID,
+  quantity and optional durability. `validate_item_instance` checks it against
+  its definition.
+- `max_quantity` is stored only; inventories (Phase 11.2) are to enforce it.

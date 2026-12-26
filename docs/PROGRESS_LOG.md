@@ -575,3 +575,18 @@ merged after local tests and CI passed.
 
 **Not run by this agent:** Local configure/build/CTest, Release configuration,
 and interactive runtime GUI checks.
+
+## 2026-12-25 — Phase 10.2 complete world maps
+
+**Branch:** phase-10-2-world-maps
+
+**Implemented:** `WorldData` with `validate_world`; `engine::World` with section
+load/unload, transitions, named locations, object references and per-instance
+object state; optional origin for `Map::load`; headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja):** Debug and Release builds and
+CTest passed, 176/176. `[world]` and `[map]` tests also passed under ASan/UBSan
+(leak detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
+`World` yet.

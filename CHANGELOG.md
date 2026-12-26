@@ -92,3 +92,8 @@
 - Added map definitions, a JSON codec, validators and a sample map.
 - Added runtime map loading, collision layers, tile effects and culled drawing.
 - Added `ColliderComponent::fixed` and `MovementSystem::perspective`.
+
+## 0.1.0 — Phase 10.2 world maps
+- Added world assembly, validation and section transitions with per-instance
+  object state.
+- `Map::load` accepts a world origin.

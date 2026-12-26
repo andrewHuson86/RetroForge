@@ -329,4 +329,27 @@ TEST_CASE("Map drawing keeps layer order and skips off-screen tiles", "[map]")
     CHECK(draw({15, 15, 2, 2}) == 8);
     CHECK(draw({-16, 0, 16, 16}) == 0);
     CHECK(draw({64, 48, 320, 180}) == 0);
+    // At an origin the view is still in world pixels.
+    REQUIRE(world.map.load({base.metadata(), data}, registry, {100, -48}));
+    CHECK(draw({100, -48, 64, 48}) == 24);
+    CHECK(draw({0, 0, 64, 48}) == 0);
+}
+
+TEST_CASE("A map loaded at an origin applies tile effects there", "[map]")
+{
+    const auto slow = mud();
+    World world;
+    const Vec2i origin{-64, 32};
+    REQUIRE(world.map.load(map_of({slow}, {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}),
+                           registry_of({slow}), origin));
+    const auto id = world.entities.create();
+    auto* transform = world.components.attach<engine::TransformComponent>(id).value();
+    auto* mover = world.components.attach<engine::MovementComponent>(id).value();
+
+    transform->position = {-56.0F, 40.0F};
+    world.map.apply_tile_effects();
+    CHECK(mover->effects.size() == 1);
+    transform->position = {8.0F, 8.0F}; // The same cell of a map at {0, 0}.
+    world.map.apply_tile_effects();
+    CHECK(mover->effects.empty());
 }

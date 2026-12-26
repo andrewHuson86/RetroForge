@@ -22,7 +22,8 @@ namespace {
 } // namespace
 
 core::Result<void> Map::load(const core::MapDefinition& map,
-                             const core::AssetRegistry& registry) {
+                             const core::AssetRegistry& registry,
+                             core::Vec2i origin) {
     if (const auto valid = map.validate(); !valid) return valid;
     std::vector<std::shared_ptr<const core::TileDefinition>> tiles;
     for (const auto& id : map.tile_ids()) {
@@ -94,8 +95,10 @@ core::Result<void> Map::load(const core::MapDefinition& map,
                 created.push_back(id);
                 TransformComponent transform;
                 transform.position = {
-                    static_cast<float>(x * static_cast<std::size_t>(data.tile_size.x)),
-                    static_cast<float>(y * static_cast<std::size_t>(data.tile_size.y))};
+                    static_cast<float>(origin.x) +
+                        static_cast<float>(x * static_cast<std::size_t>(data.tile_size.x)),
+                    static_cast<float>(origin.y) +
+                        static_cast<float>(y * static_cast<std::size_t>(data.tile_size.y))};
                 const auto placed = components_.attach<TransformComponent>(id, transform);
                 if (!placed) {
                     discard();
@@ -138,6 +141,7 @@ core::Result<void> Map::load(const core::MapDefinition& map,
     unload();
     used_ = std::move(used_tiles);
     definition_ = std::move(definition);
+    origin_ = origin;
     tiles_ = std::move(tiles);
     order_ = std::move(order);
     colliders_ = std::move(created);
@@ -163,8 +167,8 @@ void Map::unload() noexcept {
 const core::TileDefinition* Map::tile_at(const core::MapLayer& layer,
                                          core::Vec2f point) const noexcept {
     const core::MapData& data = definition_->data();
-    const float column = std::floor(point.x / static_cast<float>(data.tile_size.x));
-    const float row = std::floor(point.y / static_cast<float>(data.tile_size.y));
+    const float column = std::floor((point.x - static_cast<float>(origin_.x)) / static_cast<float>(data.tile_size.x));
+    const float row = std::floor((point.y - static_cast<float>(origin_.y)) / static_cast<float>(data.tile_size.y));
     // Written so that NaN is outside.
     if (!(column >= 0.0F && column < static_cast<float>(data.size.x) && row >= 0.0F &&
           row < static_cast<float>(data.size.y))) {
@@ -220,6 +224,10 @@ core::Result<std::size_t> Map::draw(PixelArtRenderer& renderer, core::RectI view
     if (!definition_ || view.width <= 0 || view.height <= 0) return Count::success(0);
     const core::MapData& data = definition_->data();
 
+    // The view relative to the map, wide enough for any origin.
+    const std::int64_t view_x = std::int64_t{view.x} - origin_.x;
+    const std::int64_t view_y = std::int64_t{view.y} - origin_.y;
+
     // One command per tile, placed as if its cell were at the origin.
     std::vector<std::optional<std::optional<SpriteDrawCommand>>> commands(tiles_.size());
     std::size_t queued = 0;
@@ -261,23 +269,23 @@ core::Result<std::size_t> Map::draw(PixelArtRenderer& renderer, core::RectI view
         const std::int64_t tile_width = data.tile_size.x;
         const std::int64_t tile_height = data.tile_size.y;
         const auto first_column = std::max<std::int64_t>(
-            0, floor_divide(view.x - right, tile_width) + 1);
+            0, floor_divide(view_x - right, tile_width) + 1);
         const auto first_row = std::max<std::int64_t>(
-            0, floor_divide(view.y - bottom, tile_height) + 1);
+            0, floor_divide(view_y - bottom, tile_height) + 1);
         const auto last_column = std::min<std::int64_t>(
             data.size.x - 1,
-            floor_divide(std::int64_t{view.x} + view.width - left - 1, tile_width));
+            floor_divide(view_x + view.width - left - 1, tile_width));
         const auto last_row = std::min<std::int64_t>(
             data.size.y - 1,
-            floor_divide(std::int64_t{view.y} + view.height - top - 1, tile_height));
+            floor_divide(view_y + view.height - top - 1, tile_height));
 
         for (auto row = first_row; row <= last_row; ++row) {
             for (auto column = first_column; column <= last_column; ++column) {
                 const auto cell = layer.cells[static_cast<std::size_t>(row * data.size.x + column)];
                 if (cell == 0 || !*commands[cell - 1]) continue;
                 SpriteDrawCommand command = **commands[cell - 1];
-                const std::int64_t x = command.destination.x + column * tile_width - view.x;
-                const std::int64_t y = command.destination.y + row * tile_height - view.y;
+                const std::int64_t x = command.destination.x + column * tile_width - view_x;
+                const std::int64_t y = command.destination.y + row * tile_height - view_y;
                 // A small sprite can miss the view even when its cell is near.
                 if (x >= view.width || y >= view.height ||
                     x + command.destination.width <= 0 || y + command.destination.height <= 0) {

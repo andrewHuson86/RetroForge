@@ -21,7 +21,7 @@ struct TileImage {
 // Supplies the image of a visible tile. Called once per used tile per draw.
 using TileImageSource = std::function<core::Result<TileImage>(const core::TileDefinition&)>;
 
-// One loaded map, with its top left at the world origin.
+// One loaded map, with its top left at the origin given to load.
 //
 // Collision layers become entities with fixed colliders, adjoining copies of a
 // whole-tile collider merged into rectangles. The entities, components and
@@ -36,9 +36,11 @@ public:
     Map& operator=(const Map&) = delete;
 
     // Replaces any loaded map. Tiles come from the registry, which is not kept.
-    // Needs the built-in component types. On failure nothing changes.
+    // Needs the built-in component types. origin is in world pixels.
+    // On failure nothing changes.
     [[nodiscard]] core::Result<void> load(const core::MapDefinition& map,
-                                          const core::AssetRegistry& registry);
+                                          const core::AssetRegistry& registry,
+                                          core::Vec2i origin = {});
     // Destroys the collider entities and removes tile movement effects.
     void unload() noexcept;
 
@@ -65,6 +67,7 @@ private:
     ComponentManager& components_;
     MovementSystem& movement_;
     std::unique_ptr<const core::MapDefinition> definition_;
+    core::Vec2i origin_{};
     std::vector<std::shared_ptr<const core::TileDefinition>> tiles_;
     std::vector<std::size_t> order_; // Layer indices, back to front.
     std::vector<std::vector<std::size_t>> used_; // Tile indices used by each layer.

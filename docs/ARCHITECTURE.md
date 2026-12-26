@@ -298,5 +298,18 @@ The Phase 9.2 limits above still apply. Also:
 - Entry/exit points are named local pixel positions. Named connections validate
   their local exit and entry references. Triggers have named, bounded local
   rectangles and action identifiers; environment settings are string pairs.
-- World assembly, placement offsets, transitions and persistence remain Phase
-  10.2 work.
+- World assembly and transitions are described below.
+
+## World maps (Phase 10.2)
+
+- `core::WorldData` places named piece instances at world pixel positions, with
+  one-way connections, named locations and object references. `validate_world`
+  checks it against the asset registry. Pieces may not overlap.
+- `engine::World` keeps one section loaded, using `Map` with an origin. Leaving a
+  section removes its colliders and deactivates its object entities, so their
+  components persist per instance. Destroyed objects are not spawned again.
+- A transition only moves the player's transform. Exits are taken by name
+  (`take_exit`); detecting that a player reached one is left to the caller.
+- The connections inside a piece definition are not followed by `World`.
+- Not yet provided: a saved world asset or codec, and persistence after `close`
+  (saving is Phase 18.7).

@@ -283,4 +283,27 @@ All fields are required.
 - `properties` maps non-blank names to booleans, signed 64-bit integers, finite
   numbers or strings.
 
-Item instances are runtime state and have no saved format yet.
+Item instances are saved only as part of an inventory.
+
+## Inventories (Phase 11.2)
+
+`Inventory::serialize` and `load` use this document:
+
+```json
+{
+  "format_version": 1,
+  "inventory": {
+    "limits": {"max_stacks": 20, "max_weight": 100,
+               "categories": [], "item_limits": {}},
+    "items": [{"instance_id": "<uuid>", "definition_id": "<uuid>",
+               "quantity": 1, "durability": 40}]
+  }
+}
+```
+
+- `max_stacks`, `max_quantity` and `max_weight` are unsigned; an absent one is
+  unlimited. `categories` (empty allows all) and `item_limits` (definition ID to
+  unsigned maximum) are required.
+- `durability` is present only for items that have it.
+- Loading replaces the inventory and fails, changing nothing, if the document or
+  an item is invalid, a definition is unknown or the limits are exceeded.

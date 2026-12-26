@@ -325,4 +325,16 @@ The Phase 9.2 limits above still apply. Also:
 - `engine::ItemInstance` is one item or stack: its own ID, the definition ID,
   quantity and optional durability. `validate_item_instance` checks it against
   its definition.
-- `max_quantity` is stored only; inventories (Phase 11.2) are to enforce it.
+- `max_quantity` applies to each inventory on its own.
+
+## Inventory (Phase 11.2)
+
+- `engine::Inventory` holds item stacks and reads definitions from the asset
+  registry. Operations build the new contents, check every restriction and only
+  then commit, so a failure changes nothing. It cannot be copied.
+- Limits that the current contents exceed are rejected.
+- `transfer` moves a whole stack as it is. `transfer_quantity` fills the
+  destination's stacks first, so a fully merged stack loses its identity.
+- One listener gets the stacks before and after each successful change. In a
+  transfer both inventories are committed before it runs.
+- Any inventory holds at most `max_inventory_stacks` (65536) stacks.

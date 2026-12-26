@@ -100,3 +100,7 @@
 
 ## 0.1.0 — Phase 11.1 items
 - Added item definitions (codec, validators, lookup) and item instances.
+
+## 0.1.0 — Phase 11.2 inventory
+- Added inventories with capacity limits, stack operations, atomic transfers,
+  change notifications and JSON serialization.

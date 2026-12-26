@@ -16,6 +16,7 @@ core::Result<void> register_built_in_components(ComponentManager& components) {
     add.operator()<HealthComponent>("health");
     add.operator()<StatisticsComponent>("statistics");
     add.operator()<InventoryReferenceComponent>("inventory_reference");
+    add.operator()<CharacterReferenceComponent>("character_reference");
     add.operator()<EquipmentReferenceComponent>("equipment_reference");
     add.operator()<InteractionComponent>("interaction");
     add.operator()<EventReceiverComponent>("event_receiver");

@@ -383,3 +383,17 @@ derived on demand. Broken items add weight but no statistics. Effects are still
 not run.
 
 Inventory limits (weight and quantity per owner) do not count worn items.
+
+## Characters (Phase 12.3)
+
+`core::CharacterDefinition` holds starting values; `engine::Character` is one
+runtime instance with its own ID, inventory and equipment. Equipment
+requirements use base statistics, and `statistics()` adds equipment modifiers.
+An entity refers to a character with `CharacterReferenceComponent`, so map
+sections never own character state.
+
+`Character::restore` builds a new object, so a bad save changes nothing. It
+rejects an item instance that is both worn and held. Listeners are not saved.
+
+`CharacterController` supplies movement commands for one `CharacterControl`
+source. Assigning players to characters is left to multiplayer (Phase 15).

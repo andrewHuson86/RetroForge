@@ -1,0 +1,38 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "6a935715-f33a-47a9-bb0b-e0d137b2efc1",
+    "kind": "character_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Hero",
+    "description": "Sample character",
+    "dependencies": [
+      {
+        "asset_id": "f0f335cc-6238-47b1-a3af-4d9230df4ed9",
+        "role": "layout"
+      }
+    ],
+    "character": {
+      "statistics": {
+        "strength": 5
+      },
+      "max_health": 20,
+      "movement_capabilities": [
+        "walk",
+        "run"
+      ],
+      "interactions": [
+        "talk",
+        "open"
+      ],
+      "behavior": "follower",
+      "max_stacks": 20,
+      "max_weight": 100
+    }
+  }
+}

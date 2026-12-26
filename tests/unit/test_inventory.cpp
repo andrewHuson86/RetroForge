@@ -253,6 +253,22 @@ TEST_CASE("Inventory reports successful changes only", "[inventory]")
     CHECK(events[2].limits_changed);
 }
 
+TEST_CASE("Inventory refuses to exchange an item for itself", "[inventory]")
+{
+    Items items;
+    Inventory bag{items.registry};
+    auto sword = engine::create_item_instance(
+        *find_item_definition(items.registry, items.sword).value()).value();
+    sword.durability = 7;
+    REQUIRE(bag.add(sword));
+
+    const auto result = bag.exchange(items.sword, 1, items.sword, 1);
+    REQUIRE_FALSE(result);
+    CHECK(result.error().code == "inventory.same_item");
+    REQUIRE(bag.find(sword.instance_id));
+    CHECK(*bag.find(sword.instance_id) == sword);
+}
+
 TEST_CASE("Inventories serialize", "[inventory]")
 {
     Items items;

@@ -348,6 +348,16 @@ The Phase 9.2 limits above still apply. Also:
 - A denomination can instead be an item, named by a `denomination.<id>`
   dependency. Such coins are held, moved and limited by `Inventory`.
   `currency_item_value` totals them and `exchange_currency_items` converts them
-  exactly, using `Inventory::exchange`. There is no payment with change.
+  exactly, using `Inventory::exchange`, which needs two different items. There is
+  no payment with change.
 - Breaking an amount into denominations takes the largest first, which is exact
   but not always the fewest coins.
+
+## Phase 11 review decisions
+
+- Payment with automatic change from coin items is deferred until shops need it.
+  `Wallet` already pays any amount exactly.
+- Item instances get no codec of their own until something saves one outside an
+  inventory.
+- Custom game-defined inventory restrictions (`README.md` section 12) are not
+  provided yet. Revisit with events (Phase 14).

@@ -261,7 +261,8 @@ in `samples/map_pieces/stone_room.map_piece.json`.
 
 `JsonItemDefinitionCodec` adds a required `item` object inside `asset`. The asset
 has `kind` `item_definition` and its `id` is the item ID. It has at most one
-dependency with role `icon` and one with role `sprite`, both sprite assets. The
+dependency with role `icon` and one with role `sprite`, both sprite assets. They
+must be different assets, because a dependency cannot be listed twice. The
 name and description are the common metadata.
 
 ```json

@@ -108,3 +108,6 @@
 ## 0.1.0 — Phase 11.3 currency
 - Added currency definitions with denominations, wallets with limits and
   transfers, conversion, and item-backed coin exchange.
+
+## 0.1.0 — Phase 11 review
+- `Inventory::exchange` now rejects exchanging an item for itself.

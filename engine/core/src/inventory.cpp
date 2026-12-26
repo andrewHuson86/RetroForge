@@ -208,6 +208,10 @@ core::Result<void> Inventory::exchange(const core::AssetId& from_definition_id,
     if (from_quantity == 0 || to_quantity == 0) {
         return reject("inventory.quantity", "Quantity must be positive.");
     }
+    // Remaking the same item would change identities and restore durability.
+    if (from_definition_id == to_definition_id) {
+        return reject("inventory.same_item", "An exchange needs two different items.");
+    }
     if (count(from_definition_id) < from_quantity) return Done::failure(missing());
     const auto item = core::find_item_definition(registry_, to_definition_id);
     if (!item) return Done::failure(item.error());

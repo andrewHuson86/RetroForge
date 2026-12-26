@@ -75,6 +75,7 @@ public:
                                                  std::uint32_t quantity);
 
     // Removes units of one item and adds units of another as one operation.
+    // Fails if both are the same item.
     [[nodiscard]] core::Result<void> exchange(const core::AssetId& from_definition_id,
                                               std::uint32_t from_quantity,
                                               const core::AssetId& to_definition_id,

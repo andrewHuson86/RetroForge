@@ -74,6 +74,12 @@ public:
     [[nodiscard]] core::Result<void> remove_item(const core::AssetId& definition_id,
                                                  std::uint32_t quantity);
 
+    // Removes units of one item and adds units of another as one operation.
+    [[nodiscard]] core::Result<void> exchange(const core::AssetId& from_definition_id,
+                                              std::uint32_t from_quantity,
+                                              const core::AssetId& to_definition_id,
+                                              std::uint32_t to_quantity);
+
     // Null if there is no such stack. Valid until the next change.
     [[nodiscard]] const ItemInstance* find(const core::AssetId& instance_id) const noexcept;
     [[nodiscard]] std::vector<ItemInstance> find_item(const core::AssetId& definition_id) const;

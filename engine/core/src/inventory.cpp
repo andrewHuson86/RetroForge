@@ -201,6 +201,32 @@ core::Result<void> Inventory::remove_item(const core::AssetId& definition_id,
     return apply(std::move(next));
 }
 
+core::Result<void> Inventory::exchange(const core::AssetId& from_definition_id,
+                                       std::uint32_t from_quantity,
+                                       const core::AssetId& to_definition_id,
+                                       std::uint32_t to_quantity) {
+    if (from_quantity == 0 || to_quantity == 0) {
+        return reject("inventory.quantity", "Quantity must be positive.");
+    }
+    if (count(from_definition_id) < from_quantity) return Done::failure(missing());
+    const auto item = core::find_item_definition(registry_, to_definition_id);
+    if (!item) return Done::failure(item.error());
+    Stacks next = stacks_;
+    for (auto i = next.size(); i-- > 0 && from_quantity != 0;) {
+        if (next[i].definition_id != from_definition_id) continue;
+        const auto taken = std::min(from_quantity, next[i].quantity);
+        next[i].quantity -= taken;
+        from_quantity -= taken;
+    }
+    std::erase_if(next, [](const auto& stack) { return stack.quantity == 0; });
+    ItemInstance units{{}, to_definition_id, to_quantity, std::nullopt};
+    if (item.value()->data().max_durability != 0) {
+        units.durability = item.value()->data().max_durability;
+    }
+    if (const auto filled = fill(next, units, false); !filled) return filled;
+    return apply(std::move(next));
+}
+
 const ItemInstance* Inventory::find(const core::AssetId& instance_id) const noexcept {
     const auto stack = position(stacks_, instance_id);
     return stack == stacks_.end() ? nullptr : &*stack;

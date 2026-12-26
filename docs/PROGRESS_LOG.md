@@ -636,3 +636,19 @@ ASan/UBSan (leak detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
 inventories.
+
+## 2026-12-26 — Phase 11.3 currency
+
+**Branch:** phase-11-3-currency
+
+**Implemented:** `CurrencyDefinition` with codec and validators; `engine::Wallet`
+(add, remove, transfer, limits, JSON save and load); conversion and breakdown;
+item-backed coins through the new `Inventory::exchange`; headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 195/195. `[currency]` and `[inventory]` tests also passed under
+ASan/UBSan (leak detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
+currency.

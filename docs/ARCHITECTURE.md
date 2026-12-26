@@ -372,3 +372,14 @@ categories come from the layout; the engine hardcodes none. Requirement and
 statistic names are free until characters define attributes (Phase 12.3).
 Effects are data only. `EquipmentReferenceValidator` checks references across
 assets.
+
+## Equipment runtime (Phase 12.2)
+
+`engine::Equipment` holds what one wearer has on, one unit per layout slot. It
+moves units to and from an `Inventory` as a friend, so both sides change together
+or not at all. Requirements compare with the wearer's own attributes, not ones
+raised by equipment, so removing one item never invalidates another. Totals are
+derived on demand. Broken items add weight but no statistics. Effects are still
+not run.
+
+Inventory limits (weight and quantity per owner) do not count worn items.

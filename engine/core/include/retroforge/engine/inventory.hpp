@@ -113,6 +113,8 @@ public:
     [[nodiscard]] core::Result<void> load(std::string_view serialized);
 
 private:
+    friend class Equipment; // Moves units in and out atomically.
+
     using Stacks = std::vector<ItemInstance>;
 
     [[nodiscard]] core::Result<void> check(const Stacks& stacks,

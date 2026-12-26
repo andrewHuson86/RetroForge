@@ -1,0 +1,29 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "ef1ed3e1-c3d6-4a72-8b48-90a0f0b2e74c",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Iron sword",
+    "description": "",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 120,
+      "weight": 8,
+      "stack_limit": 1,
+      "max_quantity": 0,
+      "max_durability": 100,
+      "usable": false,
+      "consumable": false,
+      "equipment": "weapon",
+      "quest_item": false,
+      "properties": {}
+    }
+  }
+}

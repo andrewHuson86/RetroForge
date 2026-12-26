@@ -29,6 +29,8 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::tile:
     case AssetKind::map_piece:
     case AssetKind::currency_definition:
+    case AssetKind::equipment_definition:
+    case AssetKind::equipment_layout:
         return true;
     case AssetKind::unknown:
         return false;

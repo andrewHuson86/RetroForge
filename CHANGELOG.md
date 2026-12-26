@@ -111,3 +111,8 @@
 
 ## 0.1.0 — Phase 11 review
 - `Inventory::exchange` now rejects exchanging an item for itself.
+
+
+## 0.1.0 — Phase 12.1 equipment definitions
+- Added data-driven equipment definitions and layouts with codecs, validators and
+  samples.

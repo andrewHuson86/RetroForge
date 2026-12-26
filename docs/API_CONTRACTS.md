@@ -283,3 +283,12 @@
 - Effects: scales multiply and blocked capabilities add up, in any order, after
   modifiers. A new effect replaces one with the same source. A timed effect
   counts down only while its mover is stepped.
+
+## Equipment definitions (Phase 12.1)
+
+Header `retroforge/core/equipment_definition.hpp`: `EquipmentLayout`,
+`EquipmentDefinition`, their JSON codecs, `EquipmentValidator` and
+`EquipmentReferenceValidator`. `validate()` checks one asset; the reference
+validator checks kinds, categories, slots and one definition per item. It leaves
+missing assets to `AssetDependencyGraphValidator` and only warns about an item
+with a category but no definition.

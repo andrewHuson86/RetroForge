@@ -16,8 +16,8 @@ Detailed design and original prompts are in `README.md`.
 | 6 | Animation | Done |
 | 7 | Entities and components | Done |
 | 8 | Collision and movement | Done |
-| 9 | Tiles and maps | |
-| 10 | Map pieces and world transitions | |
+| 9 | Tiles and maps | Done |
+| 10 | Map pieces and world transitions | Done |
 | 11 | Items and inventory | |
 | 12 | Equipment and characters | |
 | 13 | Containers and interactions | |

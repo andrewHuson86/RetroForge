@@ -505,63 +505,70 @@ Complete maps must support:
 •	Persistent objects.
 •	Map-specific settings.
 Map pieces must be reusable in multiple locations without unintentionally sharing runtime state.
-17. Event and scripting system
-The initial system should use a data-driven event interpreter rather than requiring users to write C++ scripts.
-An event consists of one or more actions.
-A trigger determines when an event runs.
+17. Reputation, quest, event and trigger systems
+Reputation and quests are reusable gameplay systems, not special cases embedded
+inside the event interpreter or dialogue system.
+
+The reputation system must support:
+•	Reputation targets such as factions, organizations and individuals.
+•	Independent reputation values for each actor/target relationship.
+•	Game-defined minimums, maximums, defaults and named reputation levels.
+•	Requirements based on reputation values, levels and threshold crossings.
+•	Notifications for value changes, level changes and threshold crossings.
+
+The quest system must support:
+•	Reusable quest definitions and separate mutable runtime quest instances.
+•	Multiple simultaneous quests with prerequisites and availability requirements.
+•	Quest states, ordered steps, objectives, progress and optional branching.
+•	Objectives advanced by items, interactions, dialogue, locations and world events.
+•	Rewards including items, currency, statistics and reputation.
+•	Runtime-created quests, steps and objectives.
+•	Quest and step lifecycle notifications.
+
+The event system must be data-driven and must not require users to write C++ scripts.
+An event consists of one or more ordered actions. A trigger determines when an
+event runs. Gameplay systems publish typed notifications; event conditions and
+triggers can react to those notifications without the gameplay systems depending
+on the event interpreter.
+
 Supported trigger types should include:
-•	Player enters an area.
-•	Player exits an area.
-•	Object interaction.
-•	Item collected.
-•	Item used.
-•	Chest opened.
-•	Character defeated.
-•	Character reaches a location.
+•	Player enters or exits an area.
+•	Object interaction or container opened.
+•	Item collected or used.
+•	Entity defeated or location reached.
 •	Timer expires.
 •	Dialogue completes.
 •	Another event completes.
-•	Game starts.
-•	Map loads.
-•	Game state changes.
+•	Game starts or map loads.
+•	Game state or event variable changes.
+•	Reputation value changes, level changes or threshold crossings.
+•	Quest becomes available or active.
+•	Quest step/objective completes.
+•	Quest completes, fails or is abandoned.
+
 Initial action types:
-•	Display message.
-•	Start dialogue.
-•	Change variable.
-•	Give item.
-•	Remove item.
-•	Change inventory limits.
-•	Spawn entity.
-•	Remove entity.
-•	Open door.
-•	Close door.
-•	Change map.
-•	Change character statistics.
-•	Change movement capability.
-•	Play sound effect.
-•	Start, stop, pause, resume, or switch background music.
-•	Change music tempo, playback rate, pitch, or loop region.
-•	Set audio bus or voice volume and panning.
-•	Fade or crossfade audio tracks.
-•	Apply or change supported audio effects.
-•	Play animation.
+•	Display message or start dialogue.
+•	Change variables and game state.
+•	Give/remove items and change inventory limits.
+•	Spawn/remove entities.
+•	Open/close doors and change maps.
+•	Change character statistics or movement capabilities.
+•	Change reputation.
+•	Activate, progress, complete, fail or abandon quests.
+•	Create runtime quests and add runtime steps/objectives.
+•	Create, enable, disable or remove runtime events and triggers.
+•	Play sound effects, control music/audio and play animations.
 •	Start another event.
-•	Set quest state.
-•	Change game state.
-•	Control character availability.
-The event interpreter must support:
-•	Multiple actions.
-•	Sequential execution.
-•	Conditions.
-•	Branching.
-•	Delays.
-•	Variables.
-•	Reusable event definitions.
-•	Event cancellation.
-•	Event execution limits.
-•	Error reporting.
-Prevent accidental infinite event loops.
-Events must not execute arbitrary C++ code from project data.
+
+The event interpreter must support sequential actions, conditions, branching,
+delays, variables, reusable definitions, cancellation, completion notifications,
+execution limits and structured error reporting. Runtime-created quest steps
+must be able to register triggers and dispatch events. Runtime-created content
+must have explicit ownership and persistence rules.
+
+Prevent accidental infinite event loops and duplicate side effects. Queue
+notification-driven work with deterministic ordering and bounded execution.
+Events must never execute arbitrary C++ code from project data.
 ________________________________________
 PART IV — CHARACTERS AND MULTIPLAYER
 18. Character system
@@ -841,7 +848,7 @@ Phase	Deliverable	Completion milestone
 11	Items and inventory	Inventory operations work
 12	Equipment and character systems	Equipping and statistics work
 13	Containers and interactions	Chest functionality works
-14	Event and trigger system	Scripted gameplay works
+14	Reputation, quests, events and triggers	Reactive RPG gameplay works
 15	Input and multiplayer	Character switching and split-screen
 16	UI and menu systems	Playable menu and inventory UI
 17	Dialogue and cutscenes	Sequences play correctly

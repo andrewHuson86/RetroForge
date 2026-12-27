@@ -396,3 +396,92 @@ only one role, so a container cannot hold its own key as starting content.
 A saved `engine::Container` is `{"format_version": 1, "container": {...}}` with
 `instance_id`, `definition_id`, `locked`, `opened` and `inventory` (an inventory
 document).
+
+
+## Reputation definitions and runtime state (Phase 14.1)
+
+Reputation definitions are immutable project data, separate from saved values.
+A definition identifies a faction, organization or individual relationship
+target and provides a default value, inclusive minimum/maximum bounds, and
+named levels with stable IDs and thresholds. Games define their own level names
+and threshold ranges; hostile, neutral or allied are not engine constants.
+Validation rejects duplicate IDs/names, invalid bounds, thresholds outside the
+configured range and ambiguous level ordering.
+
+Representative definition payload:
+
+```json
+"reputation": {
+  "minimum": -100, "maximum": 100, "default": 0,
+  "levels": [
+    {"id": "unfriendly", "minimum": -100, "maximum": -1},
+    {"id": "neutral", "minimum": 0, "maximum": 49},
+    {"id": "friendly", "minimum": 50, "maximum": 100}
+  ]
+}
+```
+
+The exact asset kind/envelope and codec are established by Phase 14.1. Saved
+runtime reputation is keyed by actor ID and target ID and stores the current
+bounded value. The resolved level is derived from the referenced definition
+rather than duplicated unless the implementation documents a cache invariant.
+Runtime values are versioned save data, not fields on immutable definitions.
+
+## Quest definitions and runtime instances (Phase 14.2)
+
+Quest definitions are immutable reusable project data. They contain stable
+quest/step/objective IDs, descriptive metadata, availability requirements and
+prerequisites, step ordering/branching rules, objective types and parameters,
+and reward definitions. Requirement and objective parameters are typed and
+validated; references to items, characters, reputation targets, quests and
+world entities use stable IDs. Definitions may refer to reputation thresholds
+and quest states without embedding mutable runtime progress.
+
+Runtime quest instances are separate save data. Each instance identifies its
+definition (when asset-backed), owner/actor, runtime instance ID, status,
+current step/objective progress, accumulated objective counters, reward-claim
+state and any runtime-created content. Runtime-created quests may have no asset
+definition ID; their complete definition snapshot is stored with the instance.
+Runtime-created steps/objectives are stored under their owning instance and
+never written back into shared asset definitions.
+
+Representative runtime instance shape:
+
+```json
+{
+  "format_version": 1,
+  "quest_instance": {
+    "instance_id": "<uuid>", "definition_id": "<uuid-or-null>",
+    "owner_id": "<uuid>", "status": "active",
+    "completed_steps": ["<step-id>"],
+    "objectives": [{"id": "<objective-id>", "progress": 2, "completed": false}],
+    "claimed_rewards": [], "runtime_definition": null, "runtime_steps": []
+  }
+}
+```
+
+This is a conceptual shape, not a frozen schema. Phase 14.2 must specify the
+final versioned codec, atomic restore behaviour, migration policy and
+validation rules before implementation.
+
+## Event and trigger definitions (Phase 14.3–14.5)
+
+Event definitions contain stable IDs, ordered typed action definitions,
+composable conditions (AND, OR, NOT), optional variables and execution policy.
+Action parameters are typed data; project data never contains executable C++.
+Conditions can query reputation values/levels, quest and step/objective state,
+inventory, statistics, variables and world state.
+
+Trigger definitions identify notification categories, optional actor/source
+filters, conditions, one-shot/repeatable policy, target event references and
+persistence policy. Runtime-created event and trigger definitions are owned by
+their creator (for example, a runtime quest instance or step) and have explicit
+serialization rules. Trigger notifications include quest availability,
+activation, step/objective completion and quest terminal states, plus
+reputation value/level/threshold transitions.
+
+The exact event/trigger JSON schemas are defined in Phase 14.3. Save data stores
+runtime trigger enablement/one-shot state and runtime-created definitions that
+must survive reload. Delayed event execution state must either be serialized
+with deterministic continuation semantics or be resolved by an explicit
+save-boundary policy; it must never be silently lost.

@@ -483,14 +483,11 @@ deciding what gameplay behaviour follows.
 
 ### Reputation (Phase 14.1)
 
-Reputation definitions are reusable, validated project data. Runtime reputation
-is owned by the relevant actor/game state and keyed by stable target IDs
-(factions, organizations or individuals). Each actor-target relationship is
-independent. Definitions supply bounds, a default value and configurable named
-levels with deterministic thresholds. A value change is not necessarily a
-level transition; notifications distinguish value changes, level changes and
-threshold crossings and include before/after values and levels. Requirements
-query the current value or level without mutating it.
+`core::ReputationDefinition` is immutable project data. `engine::ReputationStore`
+owns one playthrough's actor-target values and derives levels from definitions.
+It publishes the typed `DomainNotification` variant to one engine-owned sink;
+later systems add their types to the variant, and fan-out to several subscribers
+belongs to the sink. Reputation knows nothing of quests or events.
 
 ### Quests (Phase 14.2)
 

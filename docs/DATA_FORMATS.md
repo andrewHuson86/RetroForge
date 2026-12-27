@@ -400,32 +400,34 @@ document).
 
 ## Reputation definitions and runtime state (Phase 14.1)
 
-Reputation definitions are immutable project data, separate from saved values.
-A definition identifies a faction, organization or individual relationship
-target and provides a default value, inclusive minimum/maximum bounds, and
-named levels with stable IDs and thresholds. Games define their own level names
-and threshold ranges; hostile, neutral or allied are not engine constants.
-Validation rejects duplicate IDs/names, invalid bounds, thresholds outside the
-configured range and ambiguous level ordering.
-
-Representative definition payload:
+A `reputation_definition` asset is the common document with a `reputation`
+object. All numbers are signed 64-bit integers and all fields are required.
 
 ```json
 "reputation": {
+  "target_type": "faction",
   "minimum": -100, "maximum": 100, "default": 0,
   "levels": [
-    {"id": "unfriendly", "minimum": -100, "maximum": -1},
-    {"id": "neutral", "minimum": 0, "maximum": 49},
-    {"id": "friendly", "minimum": 50, "maximum": 100}
+    {"id": "unfriendly", "name": "Unfriendly", "minimum": -100, "maximum": -1},
+    {"id": "neutral", "name": "Neutral", "minimum": 0, "maximum": 49},
+    {"id": "friendly", "name": "Friendly", "minimum": 50, "maximum": 100}
   ]
 }
 ```
 
-The exact asset kind/envelope and codec are established by Phase 14.1. Saved
-runtime reputation is keyed by actor ID and target ID and stores the current
-bounded value. The resolved level is derived from the referenced definition
-rather than duplicated unless the implementation documents a cache invariant.
-Runtime values are versioned save data, not fields on immutable definitions.
+`target_type` is `faction`, `organization` or `individual`. Levels have unique
+non-blank IDs and names and cover the bounds in ascending order with no gaps or
+overlaps. Each level minimum after the first is a threshold.
+
+Saved values are versioned separately; levels are not stored:
+
+```json
+{"format_version": 1, "reputation": {"values": [
+  {"actor_id": "<uuid>", "target_id": "<uuid>", "value": 10}
+]}}
+```
+
+Loading rejects unknown targets, out-of-bounds values and duplicate pairs.
 
 ## Quest definitions and runtime instances (Phase 14.2)
 

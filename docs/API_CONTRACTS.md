@@ -315,18 +315,26 @@ nothing on failure.
 
 ## Reputation (Phase 14.1)
 
-The reputation API is engine-owned and independent of quests and events. Its
-public contract must provide stable target IDs (factions, organizations or
-individuals), validated reusable definitions with bounds/defaults/named levels,
-and actor-target runtime values. Provide read-only queries for raw values,
-resolved levels and minimum/maximum/level requirements. Explicit set/increase/
-decrease/reset operations clamp to configured bounds and fail without partial
-mutation for invalid references.
+`core::ReputationDefinition` describes one faction, organization or individual
+target; the asset ID is the target ID. `find_reputation_definition`,
+`ReputationDefinitionValidator` and `JsonReputationDefinitionCodec` follow the
+other definition types.
 
-Typed notifications distinguish value changes, level transitions and threshold
-crossings. They carry actor/target IDs and before/after values and levels.
-No-op updates emit no change notification. Runtime values serialize separately
-from immutable definitions.
+`engine::ReputationStore(registry)` holds values keyed by actor ID (any non-null
+`AssetId`) and target ID. `value`, `level` and `meets` are read-only. `set`,
+`increase`, `decrease` (non-negative amounts) and `reset` clamp to the bounds and
+change nothing on failure. A `ReputationRequirement` combines an inclusive
+minimum, maximum and exact level ID; at least one is required. It tests current
+state; "has reached a threshold" is a minimum.
+
+`set_sink` takes a non-owning `IDomainNotificationSink`. After each change it
+receives `ReputationValueChanged`, then `ReputationLevelChanged` if the level
+differs, then one `ReputationThresholdCrossed` per threshold in the direction of
+travel. No-ops and `load` publish nothing. A change made inside `publish` applies
+at once and its notifications are queued; the sink must end such chains, must
+not throw and must not destroy the store.
+
+`serialize` and `load` save the values; `load` replaces them all or none.
 
 ## Quests (Phase 14.2)
 

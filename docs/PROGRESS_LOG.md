@@ -788,3 +788,19 @@ upkeep in `AGENTS.md`; moved `MANUALTESTS.md` to `docs/` and tidied it, adding
 the animation check.
 
 **Validation:** documentation only; no build or CTest run.
+
+## 2026-12-27 — Phase 14.1 reputation
+
+**Branch:** phase-14-1-reputation
+
+**Implemented:** `reputation_definition` asset with codec and validator,
+`engine::ReputationStore` with requirements and save/restore, the
+`DomainNotification` contract and headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 235/235. CTest also passed 235/235 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use reputation, so `MANUALTESTS.md` is unchanged.

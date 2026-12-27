@@ -1803,6 +1803,139 @@ Checkpoint:
 • All Phase 14 unit and integration tests pass.
 • Existing tests remain green and the project builds.
 • Documentation and progress records describe actual implementation.
+
+Step 14.7 — Character experience and level progression
+AI prompt:
+Implement a reusable, data-driven experience and character-level progression
+system that integrates with the existing character, statistics, quest, event,
+trigger and save-game contracts.
+Support:
+• Independent experience and level state for every character, regardless of
+  which character is currently controlled.
+• Configurable experience awards from quests, combat, exploration, interactions,
+  events and other gameplay systems through a stable progression API.
+• Configurable level thresholds, maximum-level behavior, overflow handling and
+  deterministic level advancement.
+• Level-up rewards, including configurable statistic changes, skill points,
+  abilities, items, currency or other registered reward types.
+• Validation of progression definitions, thresholds, award values and reward
+  references.
+• Typed notifications for experience gained, level changes and rewards, with
+  before/after values and stable character/definition identifiers.
+• Event and trigger integration through notifications; the progression system
+  must not call the event interpreter directly.
+• Serialization and restoration of each character's experience, level and
+  progression-related runtime state.
+Experience and level definitions are reusable project data. Current values and
+earned rewards belong to character runtime/save state. Repeated delivery or
+restoration must not duplicate awards or level-up rewards.
+Checkpoint:
+• Characters progress independently, including inactive and companion characters.
+• Awards from multiple gameplay sources use the same public progression API.
+• Threshold boundaries, multiple-level gains and maximum-level behavior are
+  deterministic and tested.
+• Rewards are granted once and publish appropriate notifications.
+• Events and triggers can react to progression notifications without circular
+  dependencies.
+• Save/restore preserves progression without duplicating awards or rewards.
+• Invalid definitions and award requests fail safely.
+
+Step 14.8 — Skill trees, abilities, spells and spell effects
+AI prompt:
+Implement reusable skill-tree, ability, spell and effect systems that integrate
+with character progression, inventory, combat, interactions, events, triggers
+and save-game persistence.
+Support:
+• Reusable definitions for skill trees, branches, nodes, abilities, spells and
+  effects, each with stable identifiers, versioned data and validated references.
+• Multiple configurable skill trees with ranks, branching paths, prerequisites,
+  unlock requirements and optional costs such as skill points, statistics,
+  items or currency.
+• Prerequisites based on character level, statistics, other learned nodes,
+  quests, inventory or game-defined conditions. Detect invalid references,
+  impossible requirements and dependency cycles.
+• Character-specific learned nodes and abilities, kept separate from reusable
+  project definitions. Support passive abilities and activated abilities.
+• Spells that can be learned permanently through skill-tree unlocks, quests,
+  rewards or other game actions, as well as spells made available temporarily
+  through items, events or other configured sources.
+• Spell-use definitions for targets, range, requirements, resource costs,
+  charges, cooldowns, duration and defined results. A spell may be used as an
+  attack or weapon-like action, as a targeted ability, or to interact with a
+  world object. Each use must return a defined, validated result.
+• A reusable effect model for beneficial or harmful effects that apply
+  immediately, over time or at configured intervals. Support duration,
+  periodic actions such as damage/healing/resource changes, stacking,
+  refreshing, replacement, dispelling, expiration and removal policies.
+• A clear distinction between permanently learned abilities/spells and
+  temporary active effects. Removing or expiring an effect must not remove a
+  permanently learned ability.
+• Typed notifications when abilities are learned/unlocked or effects are
+  applied, changed, ticked, expired or removed. Notifications may activate
+  events and triggers through the existing dispatch contracts; effects must
+  not invoke the event interpreter directly.
+• Shared result/effect contracts for spells, usable items and other object
+  interactions where practical, so these actions do not require separate
+  hardcoded execution paths.
+• Serialization of learned skills, unlocked abilities, permanent spell access
+  and active temporary effects, including deterministic remaining-duration
+  handling after save/restore.
+Define deterministic update ordering and safeguards against recursive
+event/trigger chains caused by effect notifications.
+Checkpoint:
+• Skill-tree definitions validate prerequisites, branches, ranks, costs and
+  references, and reject cycles or impossible unlock paths.
+• Different characters can learn different skills from the same reusable tree.
+• Permanent and temporary spell access behave distinctly and persist correctly.
+• Spells support configured targeting, costs, requirements and meaningful
+  success/failure results.
+• Spells can be exercised as attacks and as interactions with world objects.
+• Beneficial and harmful immediate, timed and periodic effects work with
+  documented stacking, refresh, replacement and removal behavior.
+• Effect lifecycle notifications can activate events/triggers without circular
+  ownership or uncontrolled recursive execution.
+• Save/restore preserves learned abilities and active effects correctly.
+• Unit and integration tests cover progression, skill unlocks, spell use,
+  effect timing, notifications, persistence and failure cases.
+
+Step 14.9 — Crafting and object combination
+AI prompt:
+Implement a data-driven crafting and object-combination system using the
+existing item, inventory, character, currency, event, trigger and save-game
+contracts.
+Support:
+• Reusable recipe definitions with stable identifiers, descriptions,
+  availability conditions and validation rules.
+• Recipes that combine two or more input objects, with configurable required
+  quantities, to produce one or more output objects and quantities.
+• Optional tool or equipment requirements. A required tool may be consumed or
+  retained according to the recipe definition.
+• Optional costs including currency, resources or additional inventory items,
+  with explicit quantities and consumption rules.
+• Requirements based on character state, learned abilities, statistics,
+  location, quest state or other registered conditions.
+• A validation/query operation that reports missing inputs, tools, costs or
+  unmet conditions without changing inventory or currency.
+• Atomic crafting execution: validate every requirement first, then commit all
+  input consumption, tool handling, costs and output creation as one operation.
+  If any part fails, inventories, tools, currency and resources must remain
+  unchanged.
+• Defined handling for output capacity limits, duplicate inputs, multiple
+  inventories and any configured failure or alternate outcomes.
+• Typed success/failure notifications and integration with quests, events and
+  triggers through existing notification contracts.
+• Save/load support for any persistent crafting state; recipe definitions
+  remain reusable project data and must not contain executable C++.
+Checkpoint:
+• Recipes can combine multiple input objects into multiple output objects.
+• Tools can be required and either consumed or retained as configured.
+• Optional currency/resource costs and recipe conditions validate correctly.
+• Validation queries never mutate state.
+• Successful crafting consumes and creates exactly the configured quantities.
+• Failed crafting leaves all inventories, tools, currency and resources unchanged.
+• Crafting notifications can progress quests and activate events/triggers.
+• Unit and integration tests cover quantities, costs, tools, capacity limits,
+  invalid recipes, atomic failure handling and persistence.
 ________________________________________
 Phase 15 — Input and multiplayer
 Step 15.1 — Input abstraction

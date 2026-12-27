@@ -20,6 +20,7 @@ add_library(retroforge_core STATIC
     src/character_definition.cpp
     src/container_definition.cpp
     src/reputation_definition.cpp
+    src/quest_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

@@ -431,42 +431,47 @@ Loading rejects unknown targets, out-of-bounds values and duplicate pairs.
 
 ## Quest definitions and runtime instances (Phase 14.2)
 
-Quest definitions are immutable reusable project data. They contain stable
-quest/step/objective IDs, descriptive metadata, availability requirements and
-prerequisites, step ordering/branching rules, objective types and parameters,
-and reward definitions. Requirement and objective parameters are typed and
-validated; references to items, characters, reputation targets, quests and
-world entities use stable IDs. Definitions may refer to reputation thresholds
-and quest states without embedding mutable runtime progress.
-
-Runtime quest instances are separate save data. Each instance identifies its
-definition (when asset-backed), owner/actor, runtime instance ID, status,
-current step/objective progress, accumulated objective counters, reward-claim
-state and any runtime-created content. Runtime-created quests may have no asset
-definition ID; their complete definition snapshot is stored with the instance.
-Runtime-created steps/objectives are stored under their owning instance and
-never written back into shared asset definitions.
-
-Representative runtime instance shape:
+A `quest_definition` asset is the common asset document with a `quest` object:
 
 ```json
-{
-  "format_version": 1,
-  "quest_instance": {
-    "instance_id": "<uuid>", "definition_id": "<uuid-or-null>",
-    "owner_id": "<uuid>", "status": "active",
-    "completed_steps": ["<step-id>"],
-    "objectives": [{"id": "<objective-id>", "progress": 2, "completed": false}],
-    "claimed_rewards": [], "runtime_definition": null, "runtime_steps": []
-  }
-}
+{"name": "", "description": "", "category": "main", "repeatable": false,
+ "requirements": [{"type": "statistic", "key": "strength", "minimum": 5}],
+ "steps": [{"id": "talk", "description": "", "sequential": true,
+   "objectives": [{"id": "greet", "description": "", "type": "dialogue",
+                   "key": "hello", "count": 1}],
+   "branches": [], "final": false}],
+ "rewards": [{"id": "coins", "type": "currency", "target": "<uuid>", "amount": 7}]}
 ```
 
-This is a conceptual shape, not a frozen schema. Phase 14.2 must specify the
-final versioned codec, atomic restore behaviour, migration policy and
-validation rules before implementation.
+- Requirement types: `quest_status`, `item`, `statistic`, `reputation`, `world`.
+- Objective types: `item_collection`, `entity_defeat`, `interaction`,
+  `dialogue`, `location`, `container`, `quest_state`, `reputation`.
+- Requirements and objectives may have `target`, `key`, `minimum`, `maximum`,
+  `level` and `status` (default `completed`).
+- Step IDs are unique in the quest, as are objective IDs across all steps. Every
+  step has at least one objective.
+- A branch is `{"step", "requirements", "choice"}` and must lead to a later
+  step. A step without branches leads to the next in order; `final` ends the
+  quest.
+- `name` and `description` in `quest` are for runtime-created quests; assets use
+  their metadata.
 
+Saved instances are a separate versioned document:
 
+```json
+{"format_version": 1, "quests": {"instances": [{
+  "instance_id": "<uuid>", "definition_id": "<uuid-or-null>",
+  "owner_id": "<uuid>", "status": "active", "current_step": "talk",
+  "completed_steps": [], "progress": {"greet": 1}, "claimed_rewards": [],
+  "deliveries": [], "content": {}
+}]}}
+```
+
+`content` has the `quest` form: the whole quest when `definition_id` is null,
+otherwise only added steps and objectives (an added step with an existing ID
+contributes objectives to it). Loading is all or nothing. It rejects unknown
+references and state that no longer fits the definition. There is no migration
+from other versions.
 
 ## Character progression definitions and runtime state (Phase 14.7)
 

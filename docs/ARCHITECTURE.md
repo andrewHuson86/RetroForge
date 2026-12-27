@@ -491,18 +491,13 @@ belongs to the sink. Reputation knows nothing of quests or events.
 
 ### Quests (Phase 14.2)
 
-Quest definitions are immutable reusable content; quest instances own mutable
-progress and state. An instance is associated with its actor/owner and contains
-its status, step/objective progress, reward-claim state and runtime-created
-steps/objectives. Prerequisites and availability requirements can query
-reputation, quest state, inventory, statistics and world context. Multiple
-instances can progress independently. Quest and step lifecycle changes publish
-typed notifications with stable quest/step/objective IDs.
-
-Runtime-created quests and steps are instance-owned runtime content. They must
-not be inserted into or mutate the immutable asset registry. A quest can attach
-runtime event/trigger definitions to its runtime steps through the event
-contracts, while remaining independent of event execution.
+`core::QuestDefinition` is immutable project data. `engine::QuestLog` owns
+instances, progress, reward claims and runtime-created content, which never
+enters the asset registry. It reads game state through `IQuestContext` and
+`ReputationStore`, grants rewards through registered handlers, and publishes to
+one `IDomainNotificationSink`. It does not subscribe to reputation changes: the
+game (later the event layer) calls `refresh`. Attaching events and triggers to
+runtime steps is left to the Phase 14.3 to 14.5 contracts.
 
 ### Domain notifications and event execution (Phase 14.3–14.5)
 

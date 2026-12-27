@@ -21,7 +21,12 @@ Detailed design and original prompts are in `README.md`.
 | 11 | Items and inventory | Done |
 | 12 | Equipment and characters | Done |
 | 13 | Containers and interactions | |
-| 14 | Events and triggers | |
+| 14.1 | Reputation definitions, runtime values and notifications | |
+| 14.2 | Quest definitions, progression and runtime-created quests/steps | |
+| 14.3 | Event/trigger data model, conditions and validation | |
+| 14.4 | Event interpreter and extensible action handlers | |
+| 14.5 | Trigger matching, lifecycle and dispatch | |
+| 14.6 | Reputation/quest/event integration and persistence | |
 | 15 | Controllers, rebinding and multiplayer | |
 | 16 | UI and menus | |
 | 17 | Dialogue and cutscenes | |
@@ -49,3 +54,31 @@ The audio work is divided into the following implementation milestones. The deta
 ## Phase 20 — Audio authoring tools
 
 The editor phase includes an Audio and Music Editor and a Sample Editor. The required composition workflow is computer-keyboard note entry, live preview, recording, quantization, and sequence editing, with piano-roll and step-sequencer views. The sample workflow imports source audio and converts it into self-contained game samples through trimming, slicing, resampling, bit-depth reduction, loop editing, and related processing. External MIDI keyboard support and automatic full-song transcription are not initial requirements.
+
+## Phase 14 — Reputation, quests, events and triggers
+
+Phase 14 remains one top-level phase. Its milestones are ordered so reputation
+and quest systems establish stable state and notification contracts before the
+event interpreter and trigger system consume them.
+
+- **14.1 — Reputation:** reusable definitions, actor-to-target runtime values,
+  configurable levels and thresholds, requirements, notifications and persistence.
+- **14.2 — Quests:** immutable definitions and mutable instances, prerequisites,
+  objectives/steps, lifecycle transitions, rewards, notifications and
+  runtime-created quests/steps/objectives.
+- **14.3 — Event and trigger data model:** typed event payloads, action and
+  condition definitions, quest/reputation conditions, trigger definitions,
+  runtime definitions, serialization and validation.
+- **14.4 — Event interpreter:** ordered/conditional/delayed execution, registered
+  action handlers, quest/reputation actions, runtime quest/step creation,
+  runtime trigger creation, chaining limits and cancellation.
+- **14.5 — Trigger system:** world, interaction, quest lifecycle,
+  objective/step completion, reputation value/level/threshold and
+  event/variable notifications. Includes runtime-created triggers and persistence.
+- **14.6 — Integration:** end-to-end progression, runtime-created quest content,
+  event/trigger chaining, save/restore, duplicate-delivery safety and cycle tests.
+
+Reputation and quest systems publish typed domain notifications and do not
+depend on the event interpreter. The interpreter and trigger system subscribe
+through stable interfaces. Runtime-created quest content is owned by its quest
+instance and never mutates shared asset definitions.

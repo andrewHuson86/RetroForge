@@ -132,3 +132,8 @@
 ## 0.1.0 — Phase 13 review
 - Closing a container from a listener now stops collection.
 - Interaction and receiver callbacks may safely replace themselves.
+
+
+## 0.1.0 — Phase 14.1 reputation
+- Added reputation definitions, per-actor runtime values, requirements, typed
+  change notifications and save/restore.

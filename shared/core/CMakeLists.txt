@@ -19,6 +19,7 @@ add_library(retroforge_core STATIC
     src/equipment_definition.cpp
     src/character_definition.cpp
     src/container_definition.cpp
+    src/reputation_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

@@ -804,3 +804,22 @@ detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
 does not use reputation, so `MANUALTESTS.md` is unchanged.
+
+## 2026-12-27 — Phase 14.2 quest system
+
+**Branch:** phase-14-2-quests
+
+**Implemented:** `quest_definition` asset with codec and validator,
+`engine::QuestLog` (requirements, steps and branches, objectives, rewards,
+runtime content, save/restore), quest notifications and headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 244/244. CTest also passed 244/244 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use quests, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** references are checked when a quest is used or loaded, not by
+the definition validator; a step added after a `final` step is unreachable.

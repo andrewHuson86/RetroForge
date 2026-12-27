@@ -338,21 +338,31 @@ not throw and must not destroy the store.
 
 ## Quests (Phase 14.2)
 
-The quest API separates immutable `QuestDefinition` data from mutable
-`QuestInstance` state. Provide stable quest/step/objective IDs, actor/owner
-association, available/active/completed/failed/abandoned statuses, validated
-transitions, prerequisites and requirements against quest state, inventory,
-statistics, reputation and world context. Support multiple independent
-instances, ordered steps, objectives, progress updates and explicit lifecycle
-operations.
+`core::QuestDefinition` is immutable; `engine::QuestLog` owns every
+`QuestInstance` of one playthrough. The game supplies an `IQuestContext` (item
+counts, statistics, world flags; `CharacterQuestContext` is provided) and the
+`ReputationStore`.
 
-Publish distinct notifications for availability, activation, progress,
-step/objective completion, completion, failure and abandonment. Use extensible
-reward handlers with idempotent reward claiming. Runtime-created quests, steps
-and objectives are owned by their instance and must not mutate reusable
-definitions or the shared asset registry. Save/restore status, progress,
-runtime additions and reward-claim state. Duplicate progress delivery must not
-advance a completed objective or grant duplicate rewards.
+- `offer` / `create_runtime` make an `available` instance; `activate` rechecks
+  requirements. `complete` needs `active`; `fail` and `abandon` accept
+  `available` or `active`. Ended instances never change status. One open
+  instance per owner and definition; completed quests are offered again only if
+  `repeatable`.
+- `progress` and `report` advance signal objectives of the current step.
+  `item_collection`, `quest_state` and `reputation` objectives are checked from
+  state; call `refresh` after that state changes.
+- A `QuestSignal` with a `delivery_id` counts once per instance. Without one,
+  each report counts.
+- Rewards are granted on completion, at most once per instance. A failed reward
+  stays unclaimed until `claim_rewards` succeeds. Handlers must be all or
+  nothing and must not throw. `set_standard_reward_handlers` registers item,
+  currency, statistic and reputation handlers.
+- `add_step` and `add_objective` change only the instance.
+- Notifications: `QuestAvailable`, `QuestActivated`, `QuestProgressed`,
+  `QuestObjectiveCompleted`, `QuestStepCompleted`, `QuestCompleted`,
+  `QuestFailed`, `QuestAbandoned`, each with a `QuestRef` (IDs and status before
+  and after).
+- `load` is refused from a sink or reward handler.
 
 ## Domain notifications, events and triggers (Phase 14.3–14.6)
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/identifiers.hpp>
+#include <retroforge/core/quest_definition.hpp>
 
 #include <cstdint>
 #include <string>
@@ -35,8 +36,51 @@ struct ReputationThresholdCrossed {
     bool rising{};
 };
 
+// The quest a notification is about, with its status before and after.
+struct QuestRef {
+    core::AssetId instance_id{};
+    core::AssetId definition_id{}; // Null for a runtime-created quest.
+    core::AssetId owner_id{};
+    core::QuestStatus before{};
+    core::QuestStatus after{};
+};
+
+struct QuestAvailable {
+    QuestRef quest;
+};
+struct QuestActivated {
+    QuestRef quest;
+};
+struct QuestProgressed {
+    QuestRef quest;
+    std::string step_id;
+    std::string objective_id;
+    std::uint64_t before{};
+    std::uint64_t after{};
+};
+struct QuestObjectiveCompleted {
+    QuestRef quest;
+    std::string step_id;
+    std::string objective_id;
+};
+struct QuestStepCompleted {
+    QuestRef quest;
+    std::string step_id;
+};
+struct QuestCompleted {
+    QuestRef quest;
+};
+struct QuestFailed {
+    QuestRef quest;
+};
+struct QuestAbandoned {
+    QuestRef quest;
+};
+
 using DomainNotification =
-    std::variant<ReputationValueChanged, ReputationLevelChanged, ReputationThresholdCrossed>;
+    std::variant<ReputationValueChanged, ReputationLevelChanged, ReputationThresholdCrossed,
+                 QuestAvailable, QuestActivated, QuestProgressed, QuestObjectiveCompleted,
+                 QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned>;
 
 // Receives notifications from gameplay systems.
 class IDomainNotificationSink {

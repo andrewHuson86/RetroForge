@@ -25,6 +25,7 @@ add_library(retroforge_engine STATIC
     src/interaction.cpp
     src/container.cpp
     src/reputation.cpp
+    src/quest.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

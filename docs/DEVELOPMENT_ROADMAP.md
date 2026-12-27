@@ -39,21 +39,6 @@ Detailed design and original prompts are in `README.md`.
 | 24 | Release hardening | |
 
 
-## Phase 18 — Audio runtime and saving
-
-The audio work is divided into the following implementation milestones. The detailed requirements, interfaces, and acceptance checkpoints are maintained in the Phase 18 section of the project master specification in `README.md`.
-
-- **18.1 — Audio backend and real-time foundation:** SDL3-backed device lifecycle, engine-owned interfaces, safe real-time processing, and command submission.
-- **18.2 — Mixer, voices, and sample playback:** simultaneous playback, buses, voice priorities, and processed sample assets.
-- **18.3 — Procedural synthesizer and instruments:** retro-inspired waveforms, envelopes, modulation, instrument presets, and generated sound effects.
-- **18.4 — Music sequencer and transport:** tracks, patterns, notes, instruments, tempo, time signatures, and looping.
-- **18.5 — Dynamic music, transitions, and processing:** tempo and playback controls, fades, crossfades, musical-boundary switching, and basic effects.
-- **18.6 — Gameplay and event integration:** audio commands exposed to game systems and data-driven triggers.
-- **18.7 — Save-game system:** persistent runtime game state, separate from reusable asset definitions.
-
-## Phase 20 — Audio authoring tools
-
-The editor phase includes an Audio and Music Editor and a Sample Editor. The required composition workflow is computer-keyboard note entry, live preview, recording, quantization, and sequence editing, with piano-roll and step-sequencer views. The sample workflow imports source audio and converts it into self-contained game samples through trimming, slicing, resampling, bit-depth reduction, loop editing, and related processing. External MIDI keyboard support and automatic full-song transcription are not initial requirements.
 
 ## Phase 14 — Reputation, quests, events and triggers
 
@@ -82,3 +67,19 @@ Reputation and quest systems publish typed domain notifications and do not
 depend on the event interpreter. The interpreter and trigger system subscribe
 through stable interfaces. Runtime-created quest content is owned by its quest
 instance and never mutates shared asset definitions.
+
+## Phase 18 — Audio runtime and saving
+
+The audio work is divided into the following implementation milestones. The detailed requirements, interfaces, and acceptance checkpoints are maintained in the Phase 18 section of the project master specification in `README.md`.
+
+- **18.1 — Audio backend and real-time foundation:** SDL3-backed device lifecycle, engine-owned interfaces, safe real-time processing, and command submission.
+- **18.2 — Mixer, voices, and sample playback:** simultaneous playback, buses, voice priorities, and processed sample assets.
+- **18.3 — Procedural synthesizer and instruments:** retro-inspired waveforms, envelopes, modulation, instrument presets, and generated sound effects.
+- **18.4 — Music sequencer and transport:** tracks, patterns, notes, instruments, tempo, time signatures, and looping.
+- **18.5 — Dynamic music, transitions, and processing:** tempo and playback controls, fades, crossfades, musical-boundary switching, and basic effects.
+- **18.6 — Gameplay and event integration:** audio commands exposed to game systems and data-driven triggers.
+- **18.7 — Save-game system:** persistent runtime game state, separate from reusable asset definitions.
+
+## Phase 20 — Audio authoring tools
+
+The editor phase includes an Audio and Music Editor and a Sample Editor. The required composition workflow is computer-keyboard note entry, live preview, recording, quantization, and sequence editing, with piano-roll and step-sequencer views. The sample workflow imports source audio and converts it into self-contained game samples through trimming, slicing, resampling, bit-depth reduction, loop editing, and related processing. External MIDI keyboard support and automatic full-song transcription are not initial requirements.

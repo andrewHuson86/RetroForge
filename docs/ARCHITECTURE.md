@@ -457,7 +457,19 @@ listener must not change the container or the opener's inventory. State changes
 are reported by the container's own listener.
 
 Limitations: the animation is a reference only; nothing plays it. One `open`
-action can be unlocked by one kind of key.
+action can be unlocked by one kind of key. A container listener that locks the
+container again on `unlocked` makes `open_container` fail after the key is used.
+
+### Phase 13 review decisions
+
+- Interaction handlers get no runtime guard against changing the container:
+  `open_container` reads the lock again after them, and the header's contract
+  stands. Behaviour that changes containers should follow their own listener.
+- A listener that closes a container stops collection, including from `opened`.
+- Interaction and receiver callbacks are copied before the call, so they may
+  replace themselves.
+- `TileData::interaction` waits for Phase 14 trigger matching (14.5). Tiles are
+  not entities, so `InteractionSystem` cannot target them as it is.
 
 
 ## Phase 14 — Reputation, quests, events and triggers

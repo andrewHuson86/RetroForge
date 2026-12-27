@@ -70,7 +70,7 @@ public:
     [[nodiscard]] core::Result<void> put(Inventory& from, const core::AssetId& instance_id,
                                          std::uint32_t quantity);
     // Moves as many units of every stack as fit; the rest stay. Returns the
-    // number moved.
+    // number moved. Stops if a listener closes the container.
     [[nodiscard]] core::Result<std::uint64_t> collect_all(Inventory& to);
 
 private:

@@ -227,6 +227,52 @@ TEST_CASE("a container opens through an interaction", "[container]")
     CHECK(f.hero->inventory().count(f.coin) == 8);
 }
 
+TEST_CASE("closing from a listener stops collection", "[container]")
+{
+    Fixture f;
+    auto chest = f.chest();
+    REQUIRE(chest->open());
+    // Room for five, so the eight coins move in more than one transfer.
+    f.limit_weight(5);
+    chest->set_contents_listener([&](const InventoryEvent&) { chest->close(); });
+    const auto moved = chest->collect_all(f.hero->inventory());
+    REQUIRE(moved);
+    CHECK(moved.value() == 4);
+    CHECK(f.hero->inventory().count(f.coin) == 4);
+    CHECK(chest->contents().count(f.coin) == 4);
+}
+
+TEST_CASE("an opened listener may close the container before collection", "[container]")
+{
+    Fixture f;
+    ContainerData data;
+    data.auto_collect = true;
+    auto chest = f.chest(data);
+    const auto actor = f.entities.create();
+    REQUIRE(f.components.attach<TransformComponent>(actor, TransformComponent{}));
+    CharacterReferenceComponent who;
+    who.character_id = f.hero->instance_id();
+    REQUIRE(f.components.attach<CharacterReferenceComponent>(actor, who));
+    const auto target = f.entities.create();
+    REQUIRE(f.components.attach<TransformComponent>(target, TransformComponent{}));
+    InteractionComponent interaction;
+    interaction.action = "open";
+    REQUIRE(f.components.attach<InteractionComponent>(target, interaction));
+    ContainerReferenceComponent which;
+    which.container_id = chest->instance_id();
+    REQUIRE(f.components.attach<ContainerReferenceComponent>(target, which));
+    chest->set_listener([&](const ContainerEvent& event) {
+        if (event.type == ContainerEventType::opened) chest->close();
+    });
+
+    const auto opened =
+        open_container(*chest, f.system, f.components, *f.hero, actor, target, {1, 0});
+    REQUIRE(opened);
+    CHECK(opened.value().collected == 0);
+    CHECK_FALSE(chest->opened());
+    CHECK(chest->contents().count(f.coin) == 8);
+}
+
 TEST_CASE("container definitions round trip and reject bad data", "[container]")
 {
     Fixture f;

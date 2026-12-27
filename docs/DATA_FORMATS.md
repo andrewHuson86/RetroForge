@@ -588,6 +588,50 @@ unchanged. Successful crafting publishes a typed completion notification.
 
 ## Event and trigger definitions (Phase 14.3–14.5)
 
+`event_definition` and `trigger_definition` assets are the common document with
+an `event` or `trigger` object:
+
+```json
+"event": {
+  "reentry": "queue",
+  "variables": {"count": {"type": "integer", "value": 1}},
+  "condition": {"type": "not", "children": [{"type": "world", "key": "night"}]},
+  "actions": [{"id": "say", "type": "message.show",
+               "parameters": {"text": {"type": "text", "value": "Hello"}}}]
+}
+```
+
+```json
+"trigger": {
+  "category": "object_interacted", "policy": "once", "persistence": "saved",
+  "enabled": true, "match": {"key": {"type": "text", "value": "lever"}},
+  "event": {"scope": "asset", "id": "<uuid>"}
+}
+```
+
+- A value has a `type` and one of `value`, `variable` (declared by the event),
+  `game` (game variable) or `payload` (notification field). Types: `boolean`,
+  `integer`, `number`, `text`, `id`; literal-only nested objects `quest`,
+  `quest_step`, `quest_objective`, `event`, `trigger`.
+- Condition types: `all`, `any`, `not`, `reputation`, `quest_state`,
+  `step_state`, `objective_state`, `inventory`, `statistic`, `compare`, `world`.
+  Limits: depth 32, 256 nodes per event or trigger.
+- An action may have `condition`, `delay_ms` and `store` (variable receiving
+  its result). An event has 1 to 256 actions.
+- Triggers may filter by `actor`, `source` and `match`.
+- Unknown members are rejected.
+
+Standalone forms are `{"format_version": 1, "event": {...}}`, the same with
+`trigger`, and for runtime content:
+
+```json
+{"format_version": 1, "definitions": {
+  "events": [{"id": "<uuid>", "owner": {"id": "<uuid>", "step": "talk"},
+              "persistent": true, "event": {}}],
+  "triggers": [{"id": "<uuid>", "owner": {"id": "<uuid>", "step": ""},
+                "trigger": {}}]}}
+```
+
 Event definitions contain stable IDs, ordered typed action definitions,
 composable conditions (AND, OR, NOT), optional variables and execution policy.
 Action parameters are typed data; project data never contains executable C++.
@@ -602,7 +646,7 @@ serialization rules. Trigger notifications include quest availability,
 activation, step/objective completion and quest terminal states, plus
 reputation value/level/threshold transitions.
 
-The exact event/trigger JSON schemas are defined in Phase 14.3. Save data stores
+Save data stores
 runtime trigger enablement/one-shot state and runtime-created definitions that
 must survive reload. Delayed event execution state must either be serialized
 with deterministic continuation semantics or be resolved by an explicit

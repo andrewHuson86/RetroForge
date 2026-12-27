@@ -364,6 +364,24 @@ counts, statistics, world flags; `CharacterQuestContext` is provided) and the
   and after).
 - `load` is refused from a sink or reward handler.
 
+## Event and trigger definitions (Phase 14.3)
+
+`core/event_definition.hpp` holds data only: `EventData`, `TriggerData`,
+`Condition`, the asset definitions with their codecs, and `RuntimeDefinitions`
+for content owned by a playthrough (never registered as assets).
+
+- `validate_event_data` and `validate_trigger_data` check structure and types.
+  `check_event_references`, `check_trigger_references` and
+  `validate_runtime_definitions` also check references; run them on validated data.
+- Action IDs and parameter types come from an `ActionSchemas` value.
+  `standard_action_schemas()` gives the built-ins; a game adds its own entries
+  and passes them to the validators and codec.
+- `EventDefinitionValidator` and `EventReferenceValidator` plug into the
+  validation framework.
+- Not checked: asset references inside nested quest content, step and objective
+  IDs named by conditions, and payload fields of triggers created by
+  `trigger.create`.
+
 ## Domain notifications, events and triggers (Phase 14.3–14.6)
 
 The notification contract is typed and engine-owned. Publishers report completed

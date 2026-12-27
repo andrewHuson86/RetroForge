@@ -1,0 +1,15 @@
+- The window should show a 320 × 180 logical scene containing layered colored rectangles and a transparent test sprite. 
+- Resizing the window to several aspect ratios and sizes: 
+	- The scene should remain proportionate, pixel edges should stay sharp, and unused space should appear as black letterboxing. 
+- Confirm the window still closes normally.
+- WASD and the arrow keys move the sprite, including diagonally.
+- The sprite stops at the edges of the 320 x 180 canvas.
+- Holding a key, Alt+Tabbing away, releasing it and returning leaves no movement.
+- Escape closes the window.
+- F11 enters fullscreen and F11 again leaves it. The scene stays proportionate in both, and movement still works.
+- Along the ground from left to right, confirm: 
+	- An arrow pointing right,an arrow pointing left, an upright red flag, the same flag upside down (hanging below the ground line), and a large flag. 
+	- The panel behind must show through transparent areas, and the large checkered sprite still moves and stays on screen.
+- The player accelerates and stops smoothly; diagonals are not faster.
+- It stops at all four screen edges and at the grey block, and slides along them
+  when moving diagonally.

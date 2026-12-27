@@ -124,3 +124,7 @@
 ## 0.1.0 — Phase 13.1 interaction framework
 - Added `InteractionSystem`: range, direction, availability, prompts,
   requirements, multiple interactions per target and events.
+
+## 0.1.0 — Phase 13.2 chests and containers
+- Added container definitions and runtime containers: two-way transfer,
+  collection, locks and keys, saved state and opening through interactions.

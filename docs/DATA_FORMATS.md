@@ -377,3 +377,22 @@ are `walk`, `jump`, `swim`, `climb` and `run`.
 Saved characters and equipment are versioned JSON documents
 (`"format_version": 1`) written by `Character::serialize` and
 `Equipment::serialize`.
+
+## Container definitions (Phase 13.2)
+
+The common asset document with kind `container_definition` and a `container`
+object. All fields are required.
+
+```json
+"container": {"contents": {"coins": 8}, "max_stacks": 0, "max_weight": 0,
+              "locked": true, "consume_key": false, "auto_collect": false}
+```
+
+Dependency roles: `content.<name>` (an item, one per `contents` entry, with a
+positive quantity), `key` (an item; required if `locked` or `consume_key`),
+`sprite` and `animation.open`. `0` means no capacity limit. One asset can fill
+only one role, so a container cannot hold its own key as starting content.
+
+A saved `engine::Container` is `{"format_version": 1, "container": {...}}` with
+`instance_id`, `definition_id`, `locked`, `opened` and `inventory` (an inventory
+document).

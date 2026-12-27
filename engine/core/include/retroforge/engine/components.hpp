@@ -127,6 +127,11 @@ struct CharacterReferenceComponent final : Component {
     core::AssetId character_id{};
 };
 
+// Names the Container an entity stands for in the current map section.
+struct ContainerReferenceComponent final : Component {
+    core::AssetId container_id{};
+};
+
 struct InventoryReferenceComponent final : Component {
     core::AssetId inventory_id{};
 };

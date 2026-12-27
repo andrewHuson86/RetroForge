@@ -32,6 +32,7 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::equipment_definition:
     case AssetKind::equipment_layout:
     case AssetKind::character_definition:
+    case AssetKind::container_definition:
         return true;
     case AssetKind::unknown:
         return false;

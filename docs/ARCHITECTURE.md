@@ -436,3 +436,25 @@ system (Phase 14) can subscribe there.
 
 Limitations: every query visits all entities, walls do not block range, and
 `TileData::interaction` is still not acted on. The component is not serialized.
+
+## Containers (Phase 13.2)
+
+`core::ContainerDefinition` holds starting contents, capacity, lock and
+collection rules, and names its key, sprite and opening animation by dependency.
+`engine::Container` is one runtime instance with its own ID and `Inventory`. An
+entity refers to it with `ContainerReferenceComponent`, so contents and state
+outlive map sections; the game owns and saves containers.
+
+UI reads `contents()` and subscribes to contents and state changes. It moves
+items only through `take`, `put` and `collect_all`, which need an open
+container. Each transfer of a stack is atomic. `collect_all` takes as many units
+as fit and leaves the rest.
+
+`open_container` runs the `open` interaction through `InteractionSystem`, unlocks
+with the opener's key, opens and, if the definition says so, collects. The
+interaction is reported before the container changes, so its handler and
+listener must not change the container or the opener's inventory. State changes
+are reported by the container's own listener.
+
+Limitations: the animation is a reference only; nothing plays it. One `open`
+action can be unlocked by one kind of key.

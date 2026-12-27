@@ -35,6 +35,7 @@ const char* asset_kind_name(AssetKind kind) noexcept {
     case AssetKind::equipment_definition: return "equipment_definition";
     case AssetKind::equipment_layout: return "equipment_layout";
     case AssetKind::character_definition: return "character_definition";
+    case AssetKind::container_definition: return "container_definition";
     case AssetKind::unknown: return nullptr;
     }
     return nullptr;
@@ -47,7 +48,7 @@ bool parse_asset_kind(const std::string& value, AssetKind& kind) noexcept {
              AssetKind::item_definition, AssetKind::audio, AssetKind::tile, AssetKind::map_piece,
              AssetKind::currency_definition, AssetKind::equipment_definition,
              AssetKind::equipment_layout,
-             AssetKind::character_definition}) {
+             AssetKind::character_definition, AssetKind::container_definition}) {
         if (value == asset_kind_name(candidate)) {
             kind = candidate;
             return true;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <retroforge/core/equipment_definition.hpp>
 #include <retroforge/core/math.hpp>
 #include <retroforge/core/movement_capability.hpp>
 #include <retroforge/engine/animation.hpp>
@@ -134,10 +135,23 @@ struct EquipmentReferenceComponent final : Component {
     core::AssetId equipment_id{};
 };
 
-struct InteractionComponent final : Component {
-    std::string action;
-    float range{}; // Logical pixels.
-    bool enabled{true};
+// One thing that can be done with an entity. InteractionSystem acts on it.
+struct Interaction {
+    std::string action; // The type, chosen by the game; matched by characters.
+    float range{};      // Logical pixels, inclusive.
+    bool enabled{true}; // Availability.
+    std::string prompt; // Text to show the player; may be empty.
+    bool must_face{};   // The actor must face the target.
+    // If not zero, the actor must be on this side of the target.
+    core::Vec2f side{};
+    core::EquipmentStats required_statistics; // Minimum totals of the character.
+    std::vector<core::AssetId> required_items; // Held, not consumed.
+};
+
+// The first interaction is the component itself. Actions should be unique; only
+// the first of a repeated one is used.
+struct InteractionComponent final : Component, Interaction {
+    std::vector<Interaction> additional;
 };
 
 struct EventReceiverComponent final : Component {

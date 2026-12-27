@@ -34,6 +34,7 @@ add_executable(retroforge_tests
     test_equipment.cpp
     test_equipment_runtime.cpp
     test_character.cpp
+    test_interaction.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")

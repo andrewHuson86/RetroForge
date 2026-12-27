@@ -729,3 +729,19 @@ CTest passed, 214/214. CTest also passed 214/214 under ASan/UBSan (leak
 detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks.
+
+## 2026-12-26 — Phase 13.1 interaction framework
+
+**Branch:** phase-13-1-interaction
+
+**Implemented:** `engine::InteractionSystem` (range, direction, availability,
+prompts, requirements, targets, events, multiple interactions per target),
+extended `InteractionComponent`, headless tests and the Phase 13.2 task.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 220/220. CTest also passed 220/220 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use interactions.

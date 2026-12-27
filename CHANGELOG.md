@@ -120,3 +120,7 @@
 ## 0.1.0 — Phase 12.2 equipment runtime
 - Added equipping, unequipping and swapping with requirements, restrictions,
   derived statistics, weight, durability and events.
+
+## 0.1.0 — Phase 13.1 interaction framework
+- Added `InteractionSystem`: range, direction, availability, prompts,
+  requirements, multiple interactions per target and events.

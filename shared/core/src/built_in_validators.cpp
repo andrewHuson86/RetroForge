@@ -35,6 +35,8 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::container_definition:
     case AssetKind::reputation_definition:
     case AssetKind::quest_definition:
+    case AssetKind::event_definition:
+    case AssetKind::trigger_definition:
         return true;
     case AssetKind::unknown:
         return false;

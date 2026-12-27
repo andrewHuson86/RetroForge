@@ -137,3 +137,7 @@
 ## 0.1.0 — Phase 14.1 reputation
 - Added reputation definitions, per-actor runtime values, requirements, typed
   change notifications and save/restore.
+
+## 0.1.0 — Phase 14.3 event and trigger data model
+- Added event and trigger definitions, composable conditions, typed actions,
+  runtime-owned definitions, versioned codecs and validation. No execution yet.

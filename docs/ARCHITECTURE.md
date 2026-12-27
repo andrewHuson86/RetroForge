@@ -499,6 +499,13 @@ one `IDomainNotificationSink`. It does not subscribe to reputation changes: the
 game (later the event layer) calls `refresh`. Attaching events and triggers to
 runtime steps is left to the Phase 14.3 to 14.5 contracts.
 
+### Event and trigger model (Phase 14.3)
+
+The model lives in the shared core and depends on no engine system: it names
+quests, reputation and items by ID. Trigger categories and their payload fields
+are fixed there; the interpreter must fill those fields from domain
+notifications.
+
 ### Domain notifications and event execution (Phase 14.3–14.5)
 
 Use typed domain notifications as the boundary between gameplay state changes

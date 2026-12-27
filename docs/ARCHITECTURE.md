@@ -416,3 +416,23 @@ source. Assigning players to characters is left to multiplayer (Phase 15).
   `animation.walk`.
 - `Equipment::definition_for` scans the registry on every lookup. Add an index
   when asset counts require it.
+
+## Interactions (Phase 13.1)
+
+`InteractionSystem` (engine) lets a `Character` act on any entity with an
+`InteractionComponent`, so neither side knows the other's class. The component
+is its first `Interaction` plus `additional` ones, which keeps the earlier
+`action`, `range` and `enabled` fields. Action names are free and must be in the
+character's `interactions`.
+
+Distance is between collider centres (else positions). `must_face` uses the
+caller's facing vector, since movement stores none that survives stopping.
+Requirements compare with total statistics, equipment included, and required
+items must be in the inventory; nothing is consumed.
+
+`interact` reports success to the target's `EventReceiverComponent` (which gets
+the actor) and one system listener. It runs no behaviour itself. The event
+system (Phase 14) can subscribe there.
+
+Limitations: every query visits all entities, walls do not block range, and
+`TileData::interaction` is still not acted on. The component is not serialized.

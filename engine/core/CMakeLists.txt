@@ -22,6 +22,7 @@ add_library(retroforge_engine STATIC
     src/equipment.cpp
     src/equipment_codec.cpp
     src/character.cpp
+    src/interaction.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

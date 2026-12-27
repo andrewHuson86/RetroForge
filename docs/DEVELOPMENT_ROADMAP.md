@@ -19,7 +19,7 @@ Detailed design and original prompts are in `README.md`.
 | 9 | Tiles and maps | Done |
 | 10 | Map pieces and world transitions | Done |
 | 11 | Items and inventory | Done |
-| 12 | Equipment and characters | |
+| 12 | Equipment and characters | Done |
 | 13 | Containers and interactions | |
 | 14 | Events and triggers | |
 | 15 | Controllers, rebinding and multiplayer | |

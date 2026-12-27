@@ -505,63 +505,70 @@ Complete maps must support:
 •	Persistent objects.
 •	Map-specific settings.
 Map pieces must be reusable in multiple locations without unintentionally sharing runtime state.
-17. Event and scripting system
-The initial system should use a data-driven event interpreter rather than requiring users to write C++ scripts.
-An event consists of one or more actions.
-A trigger determines when an event runs.
+17. Reputation, quest, event and trigger systems
+Reputation and quests are reusable gameplay systems, not special cases embedded
+inside the event interpreter or dialogue system.
+
+The reputation system must support:
+•	Reputation targets such as factions, organizations and individuals.
+•	Independent reputation values for each actor/target relationship.
+•	Game-defined minimums, maximums, defaults and named reputation levels.
+•	Requirements based on reputation values, levels and threshold crossings.
+•	Notifications for value changes, level changes and threshold crossings.
+
+The quest system must support:
+•	Reusable quest definitions and separate mutable runtime quest instances.
+•	Multiple simultaneous quests with prerequisites and availability requirements.
+•	Quest states, ordered steps, objectives, progress and optional branching.
+•	Objectives advanced by items, interactions, dialogue, locations and world events.
+•	Rewards including items, currency, statistics and reputation.
+•	Runtime-created quests, steps and objectives.
+•	Quest and step lifecycle notifications.
+
+The event system must be data-driven and must not require users to write C++ scripts.
+An event consists of one or more ordered actions. A trigger determines when an
+event runs. Gameplay systems publish typed notifications; event conditions and
+triggers can react to those notifications without the gameplay systems depending
+on the event interpreter.
+
 Supported trigger types should include:
-•	Player enters an area.
-•	Player exits an area.
-•	Object interaction.
-•	Item collected.
-•	Item used.
-•	Chest opened.
-•	Character defeated.
-•	Character reaches a location.
+•	Player enters or exits an area.
+•	Object interaction or container opened.
+•	Item collected or used.
+•	Entity defeated or location reached.
 •	Timer expires.
 •	Dialogue completes.
 •	Another event completes.
-•	Game starts.
-•	Map loads.
-•	Game state changes.
+•	Game starts or map loads.
+•	Game state or event variable changes.
+•	Reputation value changes, level changes or threshold crossings.
+•	Quest becomes available or active.
+•	Quest step/objective completes.
+•	Quest completes, fails or is abandoned.
+
 Initial action types:
-•	Display message.
-•	Start dialogue.
-•	Change variable.
-•	Give item.
-•	Remove item.
-•	Change inventory limits.
-•	Spawn entity.
-•	Remove entity.
-•	Open door.
-•	Close door.
-•	Change map.
-•	Change character statistics.
-•	Change movement capability.
-•	Play sound effect.
-•	Start, stop, pause, resume, or switch background music.
-•	Change music tempo, playback rate, pitch, or loop region.
-•	Set audio bus or voice volume and panning.
-•	Fade or crossfade audio tracks.
-•	Apply or change supported audio effects.
-•	Play animation.
+•	Display message or start dialogue.
+•	Change variables and game state.
+•	Give/remove items and change inventory limits.
+•	Spawn/remove entities.
+•	Open/close doors and change maps.
+•	Change character statistics or movement capabilities.
+•	Change reputation.
+•	Activate, progress, complete, fail or abandon quests.
+•	Create runtime quests and add runtime steps/objectives.
+•	Create, enable, disable or remove runtime events and triggers.
+•	Play sound effects, control music/audio and play animations.
 •	Start another event.
-•	Set quest state.
-•	Change game state.
-•	Control character availability.
-The event interpreter must support:
-•	Multiple actions.
-•	Sequential execution.
-•	Conditions.
-•	Branching.
-•	Delays.
-•	Variables.
-•	Reusable event definitions.
-•	Event cancellation.
-•	Event execution limits.
-•	Error reporting.
-Prevent accidental infinite event loops.
-Events must not execute arbitrary C++ code from project data.
+
+The event interpreter must support sequential actions, conditions, branching,
+delays, variables, reusable definitions, cancellation, completion notifications,
+execution limits and structured error reporting. Runtime-created quest steps
+must be able to register triggers and dispatch events. Runtime-created content
+must have explicit ownership and persistence rules.
+
+Prevent accidental infinite event loops and duplicate side effects. Queue
+notification-driven work with deterministic ordering and bounded execution.
+Events must never execute arbitrary C++ code from project data.
 ________________________________________
 PART IV — CHARACTERS AND MULTIPLAYER
 18. Character system
@@ -841,7 +848,7 @@ Phase	Deliverable	Completion milestone
 11	Items and inventory	Inventory operations work
 12	Equipment and character systems	Equipping and statistics work
 13	Containers and interactions	Chest functionality works
-14	Event and trigger system	Scripted gameplay works
+14	Reputation, quests, events and triggers	Reactive RPG gameplay works
 15	Input and multiplayer	Character switching and split-screen
 16	UI and menu systems	Playable menu and inventory UI
 17	Dialogue and cutscenes	Sequences play correctly
@@ -1579,87 +1586,164 @@ Checkpoint:
 •	Locked container behavior.
 •	Persistent contents.
 ________________________________________
-Phase 14 — Events and triggers
-Step 14.1 — Event data model
+Phase 14 — Reputation, quests, events and triggers
+
+Phase 14 is one coordinated gameplay-systems phase. Its milestones are deliberately
+ordered so that event conditions and actions can use stable reputation and quest
+contracts, and quest/reputation changes can publish notifications before the
+general event interpreter and trigger system are implemented. Keep the existing
+top-level phase numbering; do not create a new top-level phase or move Phases 15–24.
+
+Step 14.1 — Reputation system
 AI prompt:
-Implement the data model for the RetroForge event system.
-Create:
-•	Event definitions.
-•	Trigger definitions.
-•	Conditions.
-•	Action definitions.
-•	Event variables.
-•	Event references.
-•	Execution configuration.
-•	Serialization.
-•	Validation.
-Events must support multiple ordered actions.
-Conditions must support logical AND, OR, and NOT combinations.
+Implement a data-driven reputation system that is independent of the event
+interpreter.
+Support:
+• Stable faction, organization and individual relationship identifiers.
+• Reusable reputation definitions with names, descriptions, default values,
+  minimum/maximum bounds and configurable named levels.
+• Independent runtime reputation values for an actor against each target.
+• Set, increase, decrease, query and reset operations with clamping and validation.
+• Configurable level thresholds and deterministic level lookup.
+• Requirements that test minimum/maximum values or named levels.
+• Typed notifications for value changes, level changes and threshold crossings.
+• Serialization of runtime reputation state.
+• Validation of definitions, identifiers, thresholds and references.
+A value change must be distinguishable from a level transition. Notifications
+must describe actual before/after values and levels; no-op changes emit none.
+Publish notifications through an engine-owned domain notification interface.
+Checkpoint:
+• Multiple actors and targets remain independent.
+• Bounds and thresholds work at exact boundary values.
+• Value changes and level transitions are reported distinctly.
+• Requirements can be queried without changing state.
+• Save/restore preserves values and level lookup.
+• Invalid definitions and references fail safely.
+
+Step 14.2 — Quest system
+AI prompt:
+Implement a data-driven quest system on top of character, inventory, statistics
+and reputation contracts. Do not make the quest system depend on the event
+interpreter.
+Support:
+• Stable quest, step and objective identifiers, descriptions and categories.
+• Available, active, completed, failed and abandoned states with validated
+  transitions.
+• Prerequisites and availability requirements, including quest state, inventory,
+  statistics, reputation values and reputation levels.
+• Multiple simultaneous quest instances and explicit actor/owner association.
+• Ordered steps and objectives, configurable sequential or independent
+  completion, optional branching and objective progress.
+• Objectives for collection, defeat, interaction, dialogue, location, container,
+  quest-state and reputation conditions.
+• Explicit activation, progress, step completion, completion, failure and
+  abandonment operations.
+• Extensible reward handlers, initially items, currency, statistics and reputation.
+• Typed notifications for quest and step lifecycle transitions.
+• Runtime-created quests, steps and objectives.
+• Serialization of mutable quest state, including runtime-created content.
+Runtime-created quests and steps are owned by their runtime instance; they must
+not mutate shared immutable asset definitions or the asset registry.
+Checkpoint:
+• Multiple quests progress independently for one actor.
+• Requirements and prerequisites evaluate deterministically.
+• Objectives and steps complete only once.
+• Rewards are not duplicated by repeated notifications or restore.
+• Runtime-created quests and steps survive save/restore.
+• Notifications include stable IDs and before/after state.
+
+Step 14.3 — Event and trigger data model
+AI prompt:
+Implement reusable event and trigger data models, conditions, action definitions,
+variables, references, execution settings, serialization and validation.
+Support:
+• Ordered typed actions and nested AND, OR and NOT conditions.
+• Typed event payloads and source/context references.
+• Conditions for reputation values/levels, quest state, objective/step state,
+  inventory, statistics, variables and world state.
+• Action definitions with validated typed parameters and extensible action IDs.
+• Trigger definitions with source filters, conditions, one-shot/repeatable policy
+  and persistence settings.
+• References to immutable asset definitions and runtime-owned definitions.
+• Versioned serialization, schema validation and runtime definition creation.
 Do not implement execution yet.
 Checkpoint:
-•	Serialize and deserialize event definitions.
-•	Validate references.
-•	Detect invalid conditions.
-•	Validate action parameters.
-Step 14.2 — Event interpreter
+• Serialize and deserialize valid event and trigger definitions.
+• Validate references and typed parameters.
+• Reject malformed logical conditions and invalid trigger policies.
+• Represent quest/reputation conditions without hard-coded gameplay classes.
+
+Step 14.4 — Event interpreter
 AI prompt:
-Implement the runtime event interpreter.
+Implement the runtime event interpreter using the Phase 14.3 data model and
+registered action handlers.
 Support:
-•	Sequential actions.
-•	Conditional branches.
-•	Delays.
-•	Variables.
-•	Event chaining.
-•	Cancellation.
-•	Execution limits.
-•	Event completion notifications.
-•	Error reporting.
-Implement an extensible action registry.
-Initial actions must include:
-•	Give item.
-•	Remove item.
-•	Change inventory limits.
-•	Change statistics.
-•	Spawn entity.
-•	Remove entity.
-•	Play animation.
-•	Play sound.
-•	Display message.
-•	Change map.
-•	Open or close a door.
-•	Change movement capabilities.
-•	Start another event.
-Events must not directly manipulate unrelated engine internals.
+• Sequential actions, conditions, branches, delays, variables, chaining,
+  cancellation, completion notifications and structured errors.
+• An extensible action registry; event data must never execute arbitrary C++.
+• Actions to change reputation and activate, progress, complete, fail or abandon
+  quests, including rewards.
+• Actions to create runtime quests and add runtime steps/objectives.
+• Actions to create, enable, disable and remove runtime triggers/events.
+• Existing world, inventory, statistics, movement, audio and presentation
+  actions through owning systems' public APIs.
+• Limits for action count, nesting/chaining depth and queued executions.
+Gameplay systems remain independent of the interpreter. It subscribes to typed
+domain notifications; action handlers call owning systems through public APIs.
+Queue notification-driven work rather than recursively executing event chains
+inside state-change callbacks. Define deterministic ordering and error policy.
 Checkpoint:
-•	Sequential execution.
-•	Branch execution.
-•	Delayed execution.
-•	Event chaining.
-•	Loop prevention.
-•	Error handling.
-Step 14.3 — Trigger system
+• Sequential, conditional, delayed and chained execution works.
+• Events can change reputation and quest state.
+• Events can create runtime quests and steps/objectives.
+• No duplicate rewards or repeated completion side effects.
+• Limits stop cycles such as reputation change → event → reputation change.
+• Cancellation and failures leave systems valid.
+
+Step 14.5 — Trigger system
 AI prompt:
-Implement the event trigger subsystem.
+Implement trigger registration, matching, lifecycle and dispatch through the
+event interpreter.
 Support:
-•	Area entry.
-•	Area exit.
-•	Interaction.
-•	Item collection.
-•	Item usage.
-•	Chest opening.
-•	Entity defeat.
-•	Timer expiration.
-•	Map loading.
-•	Game startup.
-•	Event completion.
-•	Variable changes.
-Triggers must reference event definitions and dispatch them through the event interpreter.
-Support one-shot and repeatable triggers.
+• Area entry/exit, interaction, item collection/use, container opening,
+  entity defeat, location reached, timers, map load and game startup.
+• Event completion and variable changes.
+• Reputation value changes, level changes and threshold crossings.
+• Quest availability, activation, step/objective completion, completion,
+  failure and abandonment.
+• Source and actor filters, conditions, one-shot/repeatable policies.
+• Runtime-created triggers, including triggers attached to runtime-created
+  quests or steps.
+• Enabling, disabling, removing and persistent trigger state.
+Triggers consume typed notifications and dispatch matching events through the
+interpreter; they do not own gameplay state.
 Checkpoint:
-•	Every trigger type has an isolated test.
-•	One-shot triggers cannot fire repeatedly.
-•	Trigger conditions are evaluated correctly.
-•	Triggered events execute once as intended.
+• Every trigger family has isolated tests.
+• Filters and conditions select only intended actors/sources.
+• One-shot triggers cannot fire again after successful dispatch.
+• Repeatable triggers follow documented transition semantics.
+• Runtime-created quest triggers work and restore correctly.
+
+Step 14.6 — Reputation, quest and event integration
+AI prompt:
+Complete end-to-end integration across reputation, quests, events and triggers.
+Demonstrate:
+• A reputation threshold makes a quest available.
+• An event changes reputation and causes a level/threshold notification.
+• A quest step completes from an interaction, item, location or world event.
+• Step completion dispatches a trigger and starts an event.
+• An event creates a runtime quest and adds runtime steps/objectives.
+• A runtime-created quest/step registers a trigger that dispatches an event.
+• A quest reward changes reputation and can unlock another quest.
+• Save/restore preserves reputation, quest progress, runtime-created content and
+  trigger state without duplicating notifications or rewards.
+Add integration tests for ordering, reentrancy, duplicate notifications,
+failure handling, event cycles and persistence.
+Checkpoint:
+• End-to-end flows work without circular system ownership.
+• All Phase 14 unit and integration tests pass.
+• Existing tests remain green and the project builds.
+• Documentation and progress records describe actual implementation.
 ________________________________________
 Phase 15 — Input and multiplayer
 Step 15.1 — Input abstraction
@@ -1914,8 +1998,10 @@ Support saving and restoring:
 •	Inventories.
 •	Equipment.
 •	Container contents.
-•	Event variables.
-•	Quest states.
+•	Actor reputation values and relationship state.
+•	Quest instances, statuses, completed steps/objectives and objective progress.
+•	Runtime-created quest definitions, steps and objectives owned by those instances.
+•	Event variables and persistent runtime event/trigger definitions and state.
 •	Persistent world entities.
 •	Game settings.
 •	Multiplayer character state.
@@ -2219,7 +2305,14 @@ Use an RPG-style presentation and demonstrate:
 •	Equipment restrictions.
 •	Dialogue choices.
 •	NPC interactions.
-•	Quest variables.
+•	Multiple simultaneous quests with prerequisites and branching steps.
+•	Quest objectives advanced by interactions, items, locations and world events.
+•	Faction reputation with configurable levels and threshold-based quest availability.
+•	Quest rewards that change reputation.
+•	Events triggered by reputation and quest/step lifecycle notifications.
+•	Events that create runtime quests and add runtime steps/objectives.
+•	Runtime-created quest steps that register triggers and dispatch events.
+•	Save/reload of reputation, quest progress and runtime-created quest content.
 •	Event branching.
 •	Shops or trading.
 •	Turn-based combat if the required combat module has been implemented.

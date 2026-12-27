@@ -458,3 +458,82 @@ are reported by the container's own listener.
 
 Limitations: the animation is a reference only; nothing plays it. One `open`
 action can be unlocked by one kind of key.
+
+
+## Phase 14 — Reputation, quests, events and triggers
+
+Phase 14 is a coordinated gameplay-systems layer. Keep the dependency direction
+one-way: reputation and quest systems own their state and publish typed domain
+notifications; the event interpreter and trigger system subscribe to those
+notifications. Neither reputation nor quest progression calls into the event
+interpreter. Interaction and container systems report what happened without
+deciding what gameplay behaviour follows.
+
+### Reputation (Phase 14.1)
+
+Reputation definitions are reusable, validated project data. Runtime reputation
+is owned by the relevant actor/game state and keyed by stable target IDs
+(factions, organizations or individuals). Each actor-target relationship is
+independent. Definitions supply bounds, a default value and configurable named
+levels with deterministic thresholds. A value change is not necessarily a
+level transition; notifications distinguish value changes, level changes and
+threshold crossings and include before/after values and levels. Requirements
+query the current value or level without mutating it.
+
+### Quests (Phase 14.2)
+
+Quest definitions are immutable reusable content; quest instances own mutable
+progress and state. An instance is associated with its actor/owner and contains
+its status, step/objective progress, reward-claim state and runtime-created
+steps/objectives. Prerequisites and availability requirements can query
+reputation, quest state, inventory, statistics and world context. Multiple
+instances can progress independently. Quest and step lifecycle changes publish
+typed notifications with stable quest/step/objective IDs.
+
+Runtime-created quests and steps are instance-owned runtime content. They must
+not be inserted into or mutate the immutable asset registry. A quest can attach
+runtime event/trigger definitions to its runtime steps through the event
+contracts, while remaining independent of event execution.
+
+### Domain notifications and event execution (Phase 14.3–14.5)
+
+Use typed domain notifications as the boundary between gameplay state changes
+and data-driven reactions. Notifications describe completed transitions rather
+than asking subscribers to poll mutable systems. At minimum, the contract
+covers interaction/container outcomes, reputation value/level/threshold
+changes, quest availability and lifecycle changes, step/objective progress and
+completion, event completion, and variable changes.
+
+The event interpreter owns execution state and invokes registered action
+handlers through owning systems' public APIs. Event data never executes
+arbitrary C++ and the interpreter must not reach into unrelated system
+internals. The data model supports typed payloads, source/actor filters,
+composable conditions and validated action parameters. Trigger definitions
+subscribe to notification categories and dispatch matching events through the
+interpreter; runtime-created definitions have explicit ownership and persistence
+rules.
+
+Notification dispatch must be deterministic and safe against reentrancy. Queue
+notification-driven event work rather than recursively running an unbounded
+chain inside a state-change callback. Enforce limits for action count, nesting
+depth and queued/chained executions, with cancellation and structured errors.
+No-op updates and duplicate delivery must not duplicate quest progress, rewards
+or one-shot trigger effects. Define which pending delayed executions and runtime
+trigger/event states are persisted at save boundaries.
+
+### Dependency and persistence rules
+
+- Reputation depends on shared identifiers, definitions, runtime state and
+  validation; it does not depend on quests or events.
+- Quests may query reputation through a read-only requirement interface and
+  apply rewards through registered reward handlers; they do not depend on events.
+- Events depend on stable public interfaces for reputation, quests, inventory,
+  characters, world state and presentation/audio commands.
+- Triggers consume typed notifications and dispatch event references; they do
+  not own quest or reputation state.
+- Save data stores mutable reputation and quest state, including runtime-created
+  quest content, objective progress and reward-claim state. Runtime trigger
+  state and pending delayed event executions follow an explicit persistence
+  policy. Immutable project definitions remain separate from save data.
+- UI, dialogue, logging and future systems can independently subscribe to
+  notifications; they need not route behaviour through events.

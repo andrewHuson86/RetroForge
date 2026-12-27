@@ -714,3 +714,18 @@ detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks. The runtime does not use
 characters.
+
+## 2026-12-26 — Phase 12 review
+
+**Branch:** phase-12-review
+
+**Implemented:** Reviewed Phase 12 against the roadmap; found no defect needing a
+code change, so no code or tests changed. Recorded the review decisions and two
+limitations, marked Phase 12 done and added the Phase 13.1 task.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 214/214. CTest also passed 214/214 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks.

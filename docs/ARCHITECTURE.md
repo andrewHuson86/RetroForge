@@ -397,3 +397,22 @@ rejects an item instance that is both worn and held. Listeners are not saved.
 
 `CharacterController` supplies movement commands for one `CharacterControl`
 source. Assigning players to characters is left to multiplayer (Phase 15).
+
+## Phase 12 review: decisions
+
+- Character event references arrive with events (Phase 14); there is nothing for
+  them to name before that.
+- `Inventory::add` stays unaware of worn items. An instance ID is not checked
+  across inventories either, so the caller keeps it unique.
+  `Character::serialize` still refuses an instance that is both worn and held.
+- `HealthComponent` and `StatisticsComponent` are not synchronised with
+  `Character`, which owns a character's values. An entity with a
+  `CharacterReferenceComponent` should be read through its `Character`.
+
+## Phase 12 review: left as is
+
+- One asset cannot fill two dependency roles (a rule of `AssetMetadata`), so a
+  character cannot name one animation as both `animation.idle` and
+  `animation.walk`.
+- `Equipment::definition_for` scans the registry on every lookup. Add an index
+  when asset counts require it.

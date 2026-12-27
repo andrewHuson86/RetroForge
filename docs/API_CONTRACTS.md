@@ -311,3 +311,66 @@ state matches the controller's source.
 
 `Equipment::load` takes the wearer's inventory, raises no events and changes
 nothing on failure.
+
+
+## Reputation (Phase 14.1)
+
+The reputation API is engine-owned and independent of quests and events. Its
+public contract must provide stable target IDs (factions, organizations or
+individuals), validated reusable definitions with bounds/defaults/named levels,
+and actor-target runtime values. Provide read-only queries for raw values,
+resolved levels and minimum/maximum/level requirements. Explicit set/increase/
+decrease/reset operations clamp to configured bounds and fail without partial
+mutation for invalid references.
+
+Typed notifications distinguish value changes, level transitions and threshold
+crossings. They carry actor/target IDs and before/after values and levels.
+No-op updates emit no change notification. Runtime values serialize separately
+from immutable definitions.
+
+## Quests (Phase 14.2)
+
+The quest API separates immutable `QuestDefinition` data from mutable
+`QuestInstance` state. Provide stable quest/step/objective IDs, actor/owner
+association, available/active/completed/failed/abandoned statuses, validated
+transitions, prerequisites and requirements against quest state, inventory,
+statistics, reputation and world context. Support multiple independent
+instances, ordered steps, objectives, progress updates and explicit lifecycle
+operations.
+
+Publish distinct notifications for availability, activation, progress,
+step/objective completion, completion, failure and abandonment. Use extensible
+reward handlers with idempotent reward claiming. Runtime-created quests, steps
+and objectives are owned by their instance and must not mutate reusable
+definitions or the shared asset registry. Save/restore status, progress,
+runtime additions and reward-claim state. Duplicate progress delivery must not
+advance a completed objective or grant duplicate rewards.
+
+## Domain notifications, events and triggers (Phase 14.3–14.6)
+
+The notification contract is typed and engine-owned. Publishers report completed
+state transitions; subscribers receive immutable data containing stable source,
+actor and domain-object IDs plus relevant before/after values or status.
+Dispatch order is deterministic. Notification-driven event work is queued to
+prevent reentrant recursive execution.
+
+The event data model supports ordered action definitions, typed parameters,
+event payloads, references and composable AND/OR/NOT conditions. Conditions
+include reputation value/level, quest status, step/objective state, inventory,
+statistics, variables and world state. Trigger definitions identify notification
+categories, optional source/actor filters, conditions, one-shot/repeatable
+policy and persistence.
+
+The interpreter provides an extensible registry of action handlers; event data
+never executes C++. It supports sequential, conditional and delayed execution,
+variables, chaining, cancellation, structured errors and completion
+notifications. Registered actions cover reputation changes, quest lifecycle/
+progress/rewards, runtime quest/step/objective creation and runtime
+trigger/event creation alongside existing engine actions. Enforce limits on
+action count, nested/chained depth and queued executions with deterministic
+ordering and explicit cycle/reentrancy protection.
+
+Gameplay systems do not depend on the interpreter. Handlers call each system
+through its public API. Trigger dispatch is driven by typed notifications and
+does not mutate reputation or quest state. Runtime-created event/trigger content
+has explicit owner and save/restore semantics.

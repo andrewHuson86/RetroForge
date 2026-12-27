@@ -142,8 +142,12 @@ core::Result<InteractionEvent> InteractionSystem::interact(const Character& char
     // Owns its text, so a handler may change the component.
     InteractionEvent event{actor, character.instance_id(), target, std::string(action)};
     const auto* receiver = components_.find<EventReceiverComponent>(target);
-    if (receiver && receiver->handler) receiver->handler(event.actor, event.action);
-    if (listener_) listener_(event);
+    // Copies, so a callback may replace itself.
+    if (receiver && receiver->handler) {
+        const auto handler = receiver->handler;
+        handler(event.actor, event.action);
+    }
+    if (const Listener listener = listener_) listener(event);
     return Happened::success(std::move(event));
 }
 

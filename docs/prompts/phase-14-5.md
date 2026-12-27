@@ -26,3 +26,6 @@ Test each trigger family, source/actor filtering, conditions, one-shot and
 repeatable behaviour, deterministic dispatch, runtime-created quest triggers
 and save/restore of persistent trigger state. Avoid direct dependencies on
 concrete gameplay classes where notification contracts suffice.
+
+The Phase 13 review deferred `TileData::interaction` to this step: decide how a
+tile interaction is matched and dispatched, and test it.

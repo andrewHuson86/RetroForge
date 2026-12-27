@@ -128,3 +128,7 @@
 ## 0.1.0 — Phase 13.2 chests and containers
 - Added container definitions and runtime containers: two-way transfer,
   collection, locks and keys, saved state and opening through interactions.
+
+## 0.1.0 — Phase 13 review
+- Closing a container from a listener now stops collection.
+- Interaction and receiver callbacks may safely replace themselves.

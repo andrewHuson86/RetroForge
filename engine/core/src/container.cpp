@@ -183,9 +183,11 @@ core::Result<std::uint64_t> Container::collect_all(Inventory& to) {
     // A copy, because each transfer changes the stacks.
     const auto stacks = inventory_.stacks();
     for (const auto& stack : stacks) {
+        // A contents listener may have closed the container.
+        if (!opened_) break;
         // Halving finds the largest amount that fits without copying the limits.
         std::uint32_t step = stack.quantity;
-        while (step != 0) {
+        while (step != 0 && opened_) {
             const ItemInstance* left = inventory_.find(stack.instance_id);
             if (!left) break;
             const auto units = std::min(step, left->quantity);
@@ -227,7 +229,8 @@ core::Result<ContainerOpening> open_container(Container& container,
     }
     if (const auto done = container.open(); !done) return Opened::failure(done.error());
     ContainerOpening opening{std::move(reported.value()), 0};
-    if (container.definition().data().auto_collect) {
+        // An opened listener may have closed it again.
+    if (container.definition().data().auto_collect && container.opened()) {
         const auto collected = container.collect_all(character.inventory());
         if (!collected) return Opened::failure(collected.error());
         opening.collected = collected.value();

@@ -227,3 +227,30 @@ TEST_CASE("interaction events reach the target then the listener", "[interaction
     CHECK_FALSE(f.system.interact(*f.hero, f.actor, id, "talk", {1, 0}));
     CHECK(log.size() == 2);
 }
+
+TEST_CASE("interaction callbacks may replace themselves", "[interaction]")
+{
+    Fixture f;
+    f.target({1, 0});
+    const auto id = f.last;
+    int handled = 0;
+    int heard = 0;
+    const std::string text(64, 'x'); // Captured by value, so a freed callback is detected.
+    EventReceiverComponent receiver;
+    auto attached = f.components.attach<EventReceiverComponent>(id, receiver);
+    REQUIRE(attached);
+    EventReceiverComponent* stored = attached.value();
+    stored->handler = [&handled, stored, text](EntityId, std::string_view) {
+        stored->handler = {};
+        handled += static_cast<int>(text.size());
+    };
+    f.system.set_listener([&f, &heard, text](const InteractionEvent&) {
+        f.system.set_listener({});
+        heard += static_cast<int>(text.size());
+    });
+
+    REQUIRE(f.system.interact(*f.hero, f.actor, id, "talk", {1, 0}));
+    REQUIRE(f.system.interact(*f.hero, f.actor, id, "talk", {1, 0}));
+    CHECK(handled == 64);
+    CHECK(heard == 64);
+}

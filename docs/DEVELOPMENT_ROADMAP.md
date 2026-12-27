@@ -20,7 +20,7 @@ Detailed design and original prompts are in `README.md`.
 | 10 | Map pieces and world transitions | Done |
 | 11 | Items and inventory | Done |
 | 12 | Equipment and characters | Done |
-| 13 | Containers and interactions | |
+| 13 | Containers and interactions | Done |
 | 14.1 | Reputation definitions, runtime values and notifications | |
 | 14.2 | Quest definitions, progression and runtime-created quests/steps | |
 | 14.3 | Event/trigger data model, conditions and validation | |

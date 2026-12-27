@@ -761,3 +761,20 @@ detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
 does not use containers.
+
+## 2026-12-27 — Phase 13 review
+
+**Branch:** phase-13-review
+
+**Implemented:** Reviewed Phase 13 against the roadmap. Fixed collection
+continuing after a listener closed the container (including `open_container`
+failing after using the key), and a use-after-free when an interaction listener
+or receiver handler replaced itself. Recorded the review decisions, marked
+Phase 13 done and set Phase 14.1 (task file already present) as current.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds and
+CTest passed, 229/229. CTest also passed 229/229 under ASan/UBSan (leak
+detection off).
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.

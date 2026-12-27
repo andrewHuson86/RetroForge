@@ -574,6 +574,35 @@ Events must never execute arbitrary C++ code from project data.
 Character progression, abilities and crafting are planned extensions of these
 systems. They must remain data-driven and reusable across game genres.
 
+Phase 14 roadmap milestones (planned):
+
+**14.7 — Character experience and level progression**
+Implement configurable experience awards, per-character experience and level
+state, level thresholds and advancement rules, level-up rewards, typed
+notifications/events, and save/load persistence. Experience awards must be
+available through a reusable progression interface to quests and other
+gameplay systems.
+
+**14.8 — Skill trees, abilities, spells and spell effects**
+Implement reusable skill-tree, ability, spell and effect definitions;
+prerequisites, unlock costs and branching nodes; character-specific learned
+skills and abilities; and passive and activated abilities. Spells must support
+configurable targeting, requirements, costs and results, and may be granted
+permanently (for example by a quest or skill unlock) or temporarily. Effects
+may be beneficial or harmful, immediate or periodic, permanent or time-limited,
+and must define stacking, refresh, replacement, expiration and removal rules.
+Effect application, ticks and expiration publish typed notifications that can
+activate events and triggers. Spells and usable objects should share a common
+result/effect contract where practical.
+
+**14.9 — Crafting and object combination**
+Implement data-driven recipes that combine two or more objects into one or more
+outputs. Recipes may optionally require a tool (either consumed or retained)
+and may charge currency or other resources. Validate all inputs, tools, costs
+and conditions before committing changes; crafting must be atomic so a failed
+operation does not partially consume or modify inventory or currency.
+
+
 Character experience and levels must support:
 •	Independent progression for each character, not just the currently controlled player.
 •	Configurable experience awards from quests, combat, exploration, interactions and other game events.

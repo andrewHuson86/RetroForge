@@ -27,6 +27,9 @@ Detailed design and original prompts are in `README.md`.
 | 14.4 | Event interpreter and extensible action handlers | |
 | 14.5 | Trigger matching, lifecycle and dispatch | |
 | 14.6 | Reputation/quest/event integration and persistence | |
+| 14.7 | Character experience and level progression | |
+| 14.8 | Skill trees, abilities, spells and spell effects | |
+| 14.9 | Crafting and object combination | |
 | 15 | Controllers, rebinding and multiplayer | |
 | 16 | UI and menus | |
 | 17 | Dialogue and cutscenes | |
@@ -40,11 +43,13 @@ Detailed design and original prompts are in `README.md`.
 
 
 
-## Phase 14 — Reputation, quests, events and triggers
+## Phase 14 — Reputation, quests, events, triggers and character progression
 
 Phase 14 remains one top-level phase. Its milestones are ordered so reputation
 and quest systems establish stable state and notification contracts before the
-event interpreter and trigger system consume them.
+event interpreter and trigger system consume them. Character progression,
+skills, spells and crafting build on those foundations and integrate through
+the same character, inventory, event, trigger, reward and persistence contracts.
 
 - **14.1 — Reputation:** reusable definitions, actor-to-target runtime values,
   configurable levels and thresholds, requirements, notifications and persistence.
@@ -62,11 +67,54 @@ event interpreter and trigger system consume them.
   event/variable notifications. Includes runtime-created triggers and persistence.
 - **14.6 — Integration:** end-to-end progression, runtime-created quest content,
   event/trigger chaining, save/restore, duplicate-delivery safety and cycle tests.
+- **14.7 — Character experience and level progression:** configurable experience
+  awards from gameplay events and actions; per-character experience and level
+  state; configurable thresholds and advancement rules; level-up rewards such as
+  statistic increases, skill points or abilities; notifications and typed events;
+  and save/load persistence. Experience awards must be available to quests and
+  to non-quest gameplay systems through a reusable progression interface.
+- **14.8 — Skill trees, abilities and spell systems:** reusable skill, ability
+  and spell definitions; configurable prerequisites, unlock requirements and
+  costs; branching skill trees and character-specific learned skills; passive
+  and activated abilities; and integration with level rewards, quest rewards
+  and other gameplay events. Spell definitions support configurable targets,
+  range, costs, requirements, duration and results. Effects may be beneficial
+  or harmful, permanent or time-limited, and may modify statistics or
+  capabilities. Temporary effects support expiration and configurable stacking,
+  refreshing, replacement and removal rules. Periodic effects support behaviors
+  such as damage over time, healing over time, regeneration and resource
+  depletion. Effect application, periodic ticks, expiration and removal publish
+  typed events and can activate the trigger system; event chaining must have
+  safeguards against uncontrolled recursive execution. Spells may also function
+  as attacks or weapons, or as usable objects/interactions with defined results.
+  These use cases support configurable targeting, damage or other outcomes,
+  charges, cooldowns, requirements and consumption behavior, with integration
+  into combat, inventory, characters, events and triggers. Learned skills,
+  unlocked abilities, permanent effects and active temporary effects are
+  persisted with appropriate remaining-duration handling.
+- **14.9 — Crafting and object combination:** data-driven recipes combine two
+  input objects to produce a configured output object and quantity. A recipe may
+  optionally require a tool or equipment and may define optional costs such as
+  currency, resources or additional inventory items. Recipes define whether
+  inputs, tools and costs are consumed, and the system validates requirements
+  before crafting. The design may support configured failure or conditional
+  outcomes. Crafting integrates with inventory, character, quests, events,
+  triggers and notifications, with persistence for any crafting-related runtime
+  state.
 
 Reputation and quest systems publish typed domain notifications and do not
 depend on the event interpreter. The interpreter and trigger system subscribe
 through stable interfaces. Runtime-created quest content is owned by its quest
 instance and never mutates shared asset definitions.
+
+Progression and skill-tree definitions are reusable data, while each
+character's experience, level, learned skills and active effects are mutable
+runtime state. Learning a skill is distinct from applying a spell effect:
+a character may permanently learn an ability while the effect of a particular
+cast is temporary. Spell casting, spell effects and object-use results should
+share reusable effect/result and event contracts where practical, rather than
+requiring separate hardcoded implementations. Crafting recipes are likewise
+data-driven and must not hardcode individual object combinations.
 
 ## Phase 18 — Audio runtime and saving
 

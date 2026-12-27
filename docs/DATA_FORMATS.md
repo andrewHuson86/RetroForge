@@ -466,6 +466,121 @@ This is a conceptual shape, not a frozen schema. Phase 14.2 must specify the
 final versioned codec, atomic restore behaviour, migration policy and
 validation rules before implementation.
 
+
+
+## Character progression definitions and runtime state (Phase 14.7)
+
+Progression configuration is reusable project data; a character's current
+experience and level are mutable save data. The final implementation should
+provide a versioned progression definition containing the experience award
+rules, level thresholds or curve, maximum-level policy, and level-up rewards.
+Thresholds must be ordered and unambiguous. Reward definitions use typed
+reward payloads and stable references; they must not contain executable code.
+
+Character save data extends the existing character runtime document with
+progression state. A conceptual shape is:
+
+```json
+{
+  "format_version": 1,
+  "progression": {
+    "experience": 425,
+    "level": 4,
+    "claimed_level_rewards": [2, 3, 4]
+  }
+}
+```
+
+The example illustrates the separation only; it is not a frozen schema.
+Experience and level must be validated against the referenced progression
+rules. Loading must not re-award level rewards. The implementation must define
+whether level is derived from experience or stored as a checked cached value,
+and must specify overflow, maximum-level and migration behaviour.
+
+## Skill trees and learned abilities (Phase 14.8)
+
+Skill-tree definitions are immutable project data. They contain a stable tree
+ID, named branches/nodes, node prerequisites, unlock costs, rank limits and
+unlock results. Node IDs are stable and unique within their tree. Prerequisites
+may refer to character level, statistics, other nodes, quests, items or typed
+game conditions. Validation must reject missing references, impossible costs
+and prerequisite cycles. A node may unlock a passive modifier, an active
+ability or a spell; the exact result types must be typed and validated.
+
+Character runtime/save data records unlocked node IDs and ranks, plus the IDs
+of permanently learned abilities/spells. This state is separate from the tree
+definition and from active temporary effects. A conceptual runtime shape is:
+
+```json
+{
+  "format_version": 1,
+  "skills": {
+    "unlocked_nodes": [{"tree_id": "<uuid>", "node_id": "<node-id>", "rank": 1}],
+    "learned_abilities": ["<ability-uuid>"]
+  }
+}
+```
+
+## Abilities, spells and effect definitions (Phase 14.8)
+
+Ability and spell definitions are reusable assets with stable IDs and typed
+references. A spell definition describes acquisition/use requirements,
+targeting rules, costs, action/result definitions and the effect definitions
+it may apply. A spell can be granted permanently through a quest reward or
+skill node, or temporarily by an item, event or other configured source. The
+runtime representation must distinguish permanent learned access from
+temporary grants and must define how temporary grants expire or are revoked.
+
+Effect definitions describe reusable beneficial or harmful effects. They may
+specify immediate application, periodic changes, duration, interval, stacking
+and refresh policy, dispel/removal rules, and actions on application, tick or
+expiration. Timed and periodic effects require deterministic scheduling and
+explicit save/load semantics, including the next scheduled tick or a defined
+recalculation rule. Runtime active-effect records identify the effect
+ definition, source and target, remaining duration/stack state, and any
+per-instance tick data. They are save data, not edits to the definition.
+
+Spells, usable items, weapon-like actions and object interactions should use a
+common typed result/effect vocabulary where practical. Results may reference
+stat changes, damage/healing, effect application/removal, inventory or world
+changes, resource costs and event/notification categories. Definitions contain
+parameters and stable asset references, never executable C++ or arbitrary
+scripts. The exact asset kinds, payload schemas, codecs and migration rules are
+to be finalized by Phase 14.8; these descriptions are requirements, not a
+claim that those codecs already exist.
+
+## Crafting recipe definitions (Phase 14.9)
+
+A crafting recipe is immutable project data with a stable ID. It describes one
+or more required input item definitions and quantities, one or more output
+item definitions and quantities, optional tool requirements, optional costs
+(such as currency or other resources), and optional typed conditions. Tool
+requirements must state whether the tool is only required to be present,
+consumed, or modified (for example, durability loss). Item and currency
+references use stable IDs and are validated before a project is built.
+
+A conceptual recipe payload is:
+
+```json
+{
+  "recipe": {
+    "inputs": [{"item_id": "<uuid>", "quantity": 2}],
+    "outputs": [{"item_id": "<uuid>", "quantity": 1}],
+    "tool": {"item_id": "<uuid>", "mode": "required"},
+    "costs": [{"currency_id": "<uuid>", "amount": 5}],
+    "conditions": []
+  }
+}
+```
+
+This is illustrative, not a frozen schema. The final format must define whether
+a recipe can have multiple alternative input sets, how tools are selected when
+multiple matching instances exist, and how costs and tool durability are
+represented. Runtime crafting does not mutate recipe definitions. Execution
+must validate all requirements and commit input consumption, tool changes,
+costs and outputs atomically; a failed craft leaves all affected runtime data
+unchanged. Successful crafting publishes a typed completion notification.
+
 ## Event and trigger definitions (Phase 14.3–14.5)
 
 Event definitions contain stable IDs, ordered typed action definitions,

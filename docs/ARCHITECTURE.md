@@ -530,19 +530,88 @@ No-op updates and duplicate delivery must not duplicate quest progress, rewards
 or one-shot trigger effects. Define which pending delayed executions and runtime
 trigger/event states are persisted at save boundaries.
 
+### Character experience and level progression (Phase 14.7)
+
+Progression is character-owned gameplay state. A character's experience, current
+level and any progression-specific counters must remain attached to that
+character when player control changes, when the character becomes AI-controlled,
+or when multiplayer participants join or leave. A game may configure the
+experience curve, level cap, award rules and level-up rewards; these are
+project definitions, not constants embedded in the engine.
+
+Experience awards enter through a stable progression API and may originate
+from quests, combat, exploration, interactions, events or other systems. The
+progression system validates and applies awards, resolves level thresholds in
+a deterministic order, applies each level reward exactly once, and publishes
+typed notifications for experience changes, level changes and reward grants.
+It does not depend on quests or the event interpreter. Quest rewards and event
+actions call the progression API through registered interfaces.
+
+### Skill trees, abilities, spells and effects (Phase 14.8)
+
+Skill-tree, ability, spell and effect definitions are immutable project data.
+Character runtime state separately records unlocked nodes, ranks, learned
+abilities/spells and currently active effects. Unlocking a node validates its
+prerequisites and costs, applies its defined unlocks once, and publishes a
+typed notification. Tree definitions must be validated for missing references,
+invalid costs and prerequisite cycles.
+
+A spell is a reusable ability definition with explicit requirements, targeting,
+costs and results. It may be learned permanently (for example, through a quest
+reward or skill node) or granted for temporary use. Spell use must use the same
+validated action/result boundary as other object-use and ability operations,
+so spells can be used offensively, as weapon-like actions, or to affect world
+objects without a separate hardcoded execution path for each spell.
+
+An active effect is runtime state created from an effect definition. Effects
+may be beneficial or harmful, immediate or periodic, timed or indefinite, and
+may define stacking, refresh, dispel and expiration rules. Scheduled ticks and
+expiration must be deterministic and have an explicit save/load policy. Effect
+application, ticking, modification and removal publish typed notifications;
+subscribers may request events/triggers through the notification boundary.
+The effect system never calls the event interpreter directly. Learned permanent
+abilities and active temporary effects are separate collections and lifecycles.
+
+Use a shared effect/result contract where practical for spells, usable items,
+weapons and object interactions. An operation reports a structured outcome and
+may apply stat changes, damage, healing, status effects, inventory/world
+changes, resource costs or typed notifications. Owning systems remain
+responsible for validating and applying their own state changes.
+
+### Crafting and object combination (Phase 14.9)
+
+Crafting recipes are immutable, data-driven definitions. A recipe describes
+input item definitions and quantities, output item definitions and quantities,
+optional tool requirements, optional resource/currency costs, and any
+additional conditions. Tool rules distinguish a tool that must merely be
+present from one that is consumed or has durability changed.
+
+Crafting is an atomic inventory/wallet transaction. The crafting service first
+validates the recipe, inputs, tool and costs, then commits all consumption and
+outputs together. If any validation or commit precondition fails, no input,
+tool,
+currency or output state is partially changed. Successful crafts publish a
+typed completion notification that quests, events, UI and other systems may
+observe. Recipe definitions never contain executable C++.
+
 ### Dependency and persistence rules
 
-- Reputation depends on shared identifiers, definitions, runtime state and
-  validation; it does not depend on quests or events.
-- Quests may query reputation through a read-only requirement interface and
-  apply rewards through registered reward handlers; they do not depend on events.
-- Events depend on stable public interfaces for reputation, quests, inventory,
-  characters, world state and presentation/audio commands.
+- Reputation, progression, skill trees, abilities, effects and crafting own
+  their respective domain state and expose stable public APIs; none depends on
+  the event interpreter.
+- Quests may query reputation and progression through read-only requirement
+  interfaces and apply rewards through registered reward handlers; they do not
+  depend on events.
+- Events depend on stable public interfaces for reputation, progression,
+  skills/effects, quests, inventory, crafting, characters, world state and
+  presentation/audio commands.
 - Triggers consume typed notifications and dispatch event references; they do
-  not own quest or reputation state.
-- Save data stores mutable reputation and quest state, including runtime-created
-  quest content, objective progress and reward-claim state. Runtime trigger
-  state and pending delayed event executions follow an explicit persistence
-  policy. Immutable project definitions remain separate from save data.
+  not own the state of the gameplay systems that publish those notifications.
+- Save data stores mutable reputation, character progression, unlocked skills,
+  learned abilities, active effect state, crafting-related inventory/wallet
+  state and quest state, including runtime-created quest content, objective
+  progress and reward-claim state. Runtime trigger state, scheduled effect
+  ticks and pending delayed event executions follow explicit persistence
+  policies. Immutable project definitions remain separate from save data.
 - UI, dialogue, logging and future systems can independently subscribe to
   notifications; they need not route behaviour through events.

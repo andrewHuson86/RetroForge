@@ -569,6 +569,57 @@ must have explicit ownership and persistence rules.
 Prevent accidental infinite event loops and duplicate side effects. Queue
 notification-driven work with deterministic ordering and bounded execution.
 Events must never execute arbitrary C++ code from project data.
+
+
+Character progression, abilities and crafting are planned extensions of these
+systems. They must remain data-driven and reusable across game genres.
+
+Character experience and levels must support:
+•	Independent progression for each character, not just the currently controlled player.
+•	Configurable experience awards from quests, combat, exploration, interactions and other game events.
+•	Game-defined level thresholds, maximum-level rules and level-up rewards.
+•	Rewards that can modify statistics, grant abilities, unlock skill nodes or grant items/currency.
+•	Level and experience notifications usable by UI, quests, events and triggers.
+•	Save/load of each character's current experience and level, with deterministic threshold handling.
+
+Skill trees and abilities must support:
+•	Multiple game-defined trees, branches, prerequisites, ranks and unlock costs.
+•	Character-specific learned/unlocked nodes, separate from reusable tree definitions.
+•	Unlocks that grant passive modifiers, active abilities or spells.
+•	Prerequisites based on levels, statistics, other nodes, quests, items or game-defined conditions.
+•	Validation against cycles, missing references, impossible prerequisites and invalid costs.
+
+Spells and reusable effects must support both permanent and temporary acquisition.
+A spell may be granted permanently by a quest, reward or skill-tree node, or be
+made available temporarily by an item, event or timed effect. A spell may be
+used as an attack, weapon-like action, targeted ability or interaction with a
+world object. Spell definitions describe targeting, use requirements, costs,
+results and notifications; using a spell must not require a unique hardcoded
+engine path for each spell.
+
+Temporary effects may be beneficial or harmful and may apply immediately, over
+time, or at defined intervals. Effects must support duration, stacking and
+refresh rules, removal/expiration behaviour, and periodic or scheduled actions
+where configured. Effects may publish typed notifications and request events or
+triggers, including when applied, changed, periodically processed or expired.
+Permanent learned abilities and temporary active effects are distinct runtime
+concepts: removing an effect must not accidentally remove a permanently learned
+ability.
+
+Object use and spells should share reusable result/effect contracts where
+practical. An object can apply effects, cause damage, alter world state, create
+an entity, consume resources or dispatch a defined event. Results must be
+validated and reported consistently to callers and notification subscribers.
+
+Crafting must support data-driven recipes that combine two or more input objects
+into one or more outputs. A recipe may optionally require a tool, consume that
+tool or merely require it to be present, and charge configurable costs such as
+currency or other resources. Recipe validation and execution must be atomic:
+all inputs and costs are checked before consumption, and a failed craft leaves
+the inventory and wallet unchanged. Recipes must define quantities, output
+quantities, tool rules, costs and any required conditions without embedding
+executable C++ in project data.
+
 ________________________________________
 PART IV — CHARACTERS AND MULTIPLAYER
 18. Character system
@@ -592,6 +643,14 @@ A character may be:
 •	Following another character.
 •	Staying at a location.
 The engine must not assume that the first character is always controlled by player one or that every character is permanently assigned to a human.
+
+Each character may also own independent progression state, including experience,
+level, learned skill-tree nodes, permanently learned abilities/spells and active
+temporary effects. These values belong to the character, not to the player
+input device or control assignment. Character definitions and skill/spell
+catalogues are reusable project data; progression, unlocks and active effects
+are mutable playthrough state.
+
 19. Multiplayer and companion control
 The project configuration must have two possible player requirements:
 Single-player required: The game can be completed with one human player. It may still support a second human player.
@@ -2716,17 +2775,19 @@ Demonstrations
 ________________________________________
 PART XVI — LONG-TERM EXPANSION
 36. Features intentionally deferred
-The following should not delay the first usable release:
+The following remain outside the first usable release. Some are now explicitly
+planned as later roadmap work (including Phase 14.7–14.9); their inclusion here
+means they are deferred from the initial release, not unplanned or abandoned:
 •	Advanced enemy AI.
 •	Pathfinding.
 •	Turn-based combat.
 •	Real-time combat variations.
-•	Advanced RPG statistics.
-•	Skill trees.
-•	Quest management.
+•	Advanced RPG statistics and character progression beyond the initial statistics foundation.
+•	Skill trees, abilities and spell/effect systems.
+•	Quest management and advanced quest tooling.
 •	Shop systems.
-•	Crafting.
-•	Status effects.
+•	Crafting and object-combination systems.
+•	Advanced status-effect behaviour.
 •	Procedural map generation.
 •	Weather systems.
 •	Day/night cycles.

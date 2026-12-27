@@ -34,7 +34,8 @@ The preferred method is a normal Git branch with committed changes pushed to
 GitHub. A ZIP is a fallback, not the default.
 
 1. Start from the latest `main`. Create a clearly named task branch, for example
-   `phase-8-3-advanced-movement`. Never work directly on `main`.
+   `phase-8-3-advanced-movement`, using only letters, digits and hyphens. Never
+   work directly on `main`.
 2. If the agent has a local repository checkout and Git access, make the changes
    in that checkout, run the checks the environment supports, commit the work,
    and push the task branch.
@@ -49,15 +50,44 @@ GitHub. A ZIP is a fallback, not the default.
    ZIP as the fallback. Do not claim a remote branch exists unless it was
    actually created and pushed.
 6. Do not create a ZIP when the owner can fetch the task branch directly.
-7. Regardless of delivery method, include the exact PowerShell instructions
-   needed for the owner to obtain the changes, configure, build, test, launch
-   the runtime, and report results. Adapt the commands to the actual delivery
-   method; do not give ZIP extraction steps when no ZIP is supplied.
-   For a patch or ZIP, also include creating the branch from `main`, applying
-   or unpacking it, committing and pushing.
+7. Name a patch or ZIP exactly after its branch: `<branch>.patch` (made with
+   `git format-patch`) or `<branch>.zip`. A first delivery applies to `main`. A
+   later fix on the same branch contains only the changes since the last one.
+   Prefer a patch; a ZIP cannot delete files.
 8. Do not overwrite unrelated local changes. If the working tree is not clean,
    inspect and preserve existing changes. Stop only if they conflict with the
    task or make safe progress unclear.
+
+## The owner's test script
+
+The owner keeps `genericStepRunPowershell.ps1` in the repository root. Git ignores
+it, so it cannot be read from the repository. From a clean tree it:
+
+1. Updates `main`, then switches to `<branch>` (local or on `origin`), or creates
+   it from `main`.
+2. Applies `<branch>.patch` or `<branch>.zip` from Downloads, if present, and
+   renames the file so it is not applied twice.
+3. Configures with the `windows-msvc` preset, then builds and tests Debug and
+   Release, stopping at the first failure.
+4. Shows `docs/MANUALTESTS.md`, launches the Release runtime and asks whether to
+   continue.
+5. Pushes the branch.
+
+It does not open a pull request or merge. In the reply, give only the invocation:
+
+```powershell
+.\genericStepRunPowershell.ps1 <branch>
+```
+
+Add other PowerShell commands only for what the script cannot do, such as a
+Debug runtime check or a new dependency. If a task changes the presets, paths or
+steps above, say so and give the change the script needs.
+
+## Manual tests
+
+A change that adds or alters behaviour that can be checked in
+`retroforge_runtime.exe` must update `docs/MANUALTESTS.md` in the same delivery.
+Describe what to do and what should happen. Keep earlier checks that still apply.
 
 ## Validation and handoff
 
@@ -67,9 +97,8 @@ GitHub. A ZIP is a fallback, not the default.
   Windows validation. Do not describe CI as a local Windows/MSVC test.
 - Do not imply that CI ran locally or that the agent accessed the owner's
   Windows/MSVC environment or runtime GUI.
-- When Windows or manual runtime validation is relevant, give concise,
-  copyable instructions for the checks that remain, including the runtime
-  location and task-specific manual checks when known. Do not invent paths.
+- Say which Windows and manual checks remain. Put manual runtime checks in
+  `docs/MANUALTESTS.md` rather than repeating them in the reply.
 - Keep fixes for validation feedback on the same task branch unless there is a
   concrete reason the owner requests otherwise.
 - Before delivery, update `docs/STATUS.md` (keep it short) and append to

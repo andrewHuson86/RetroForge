@@ -778,3 +778,13 @@ CTest passed, 229/229. CTest also passed 229/229 under ASan/UBSan (leak
 detection off).
 
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.
+
+## 2026-12-27 — Test script process
+
+**Branch:** process-test-script
+
+**Implemented:** Described the owner's test script, patch naming and manual test
+upkeep in `AGENTS.md`; moved `MANUALTESTS.md` to `docs/` and tidied it, adding
+the animation check.
+
+**Validation:** documentation only; no build or CTest run.

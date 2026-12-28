@@ -396,7 +396,8 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
     const bool reputation = category >= C::reputation_value_changed &&
                             category <= C::reputation_threshold_crossed;
     const bool quest = category >= C::quest_available && category <= C::quest_abandoned;
-    const bool progression = category >= C::experience_gained;
+    const bool progression =
+        category >= C::experience_gained && category <= C::progression_reward_granted;
     const auto is = [name](std::string_view field) { return name == field; };
     const auto any = [category](std::initializer_list<C> list) {
         for (const C entry : list) {
@@ -404,7 +405,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         }
         return false;
     };
-    if (category > C::progression_reward_granted) return std::nullopt;
+    if (category > C::ability_learned) return std::nullopt;
     if (is("actor_id") && category != C::timer_expired && category != C::variable_changed) {
         return ValueType::id;
     }
@@ -433,6 +434,16 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         if (is("objective_id") && any({C::quest_progressed, C::quest_objective_completed})) {
             return ValueType::text;
         }
+        return std::nullopt;
+    }
+    if (category == C::skill_node_learned) {
+        if (is("tree_id")) return ValueType::id;
+        if (is("node_id")) return ValueType::text;
+        if (is("rank")) return ValueType::integer;
+        return std::nullopt;
+    }
+    if (category == C::ability_learned) {
+        if (is("ability_id")) return ValueType::id;
         return std::nullopt;
     }
     if (progression) {
@@ -481,6 +492,7 @@ ActionSchemas standard_action_schemas() {
     const auto sound = asset(AssetKind::audio);
     const auto animation = asset(AssetKind::animation);
     const auto reputation = asset(AssetKind::reputation_definition);
+    const auto ability = asset(AssetKind::ability_definition);
 
     return {
         {"message.show", {{{"text", text}}, {}}},
@@ -503,6 +515,7 @@ ActionSchemas standard_action_schemas() {
         {"experience.award",
          {{{"amount", optional(integer)}, {"rule", optional(text)}, {"delivery", optional(id)}},
           {}}},
+        {"ability.grant", {{{"ability", ability}}, {}}},
         {"quest.offer", {{{"quest", quest}}, T::id}},
         {"quest.activate", {{{"instance", id}}, {}}},
         {"quest.progress",
@@ -539,7 +552,7 @@ Result<void> validate_event_data(const EventData& data, const ActionSchemas& sch
 }
 
 Result<void> validate_trigger_data(const TriggerData& data) {
-    if (data.category > TriggerCategory::progression_reward_granted ||
+    if (data.category > TriggerCategory::ability_learned ||
         data.policy > TriggerPolicy::repeatable ||
         data.persistence > TriggerPersistence::session ||
         data.event.scope > DefinitionScope::runtime) {

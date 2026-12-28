@@ -150,3 +150,7 @@
 ## 0.1.0 — Phase 14.7 character progression
 - Added data-driven experience, levels and once-only level rewards per character,
   with notifications, triggers, quest and event integration, and save/restore.
+
+## 0.1.0 — Phase 14.8a abilities and skill trees
+- Added ability and skill tree definitions and per-character learning, with skill
+  point costs, notifications, triggers, an event action, rewards and save/restore.

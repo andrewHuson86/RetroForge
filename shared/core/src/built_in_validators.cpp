@@ -38,6 +38,8 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::event_definition:
     case AssetKind::trigger_definition:
     case AssetKind::progression_definition:
+    case AssetKind::ability_definition:
+    case AssetKind::skill_tree_definition:
         return true;
     case AssetKind::unknown:
         return false;

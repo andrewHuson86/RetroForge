@@ -152,6 +152,18 @@ Done ProgressionStore::award_rule(const AssetId& character, const std::string& r
     return award(character, amount->second, rule, delivery);
 }
 
+Done ProgressionStore::spend_skill_points(const AssetId& character, std::int64_t amount) {
+    const auto found = states_.find(character);
+    if (found == states_.end()) {
+        return event_reject("progression.unknown", "The character has no progression.");
+    }
+    if (amount <= 0 || amount > found->second.skill_points) {
+        return event_reject("progression.points", "The skill points cannot be spent.");
+    }
+    found->second.skill_points -= amount;
+    return Done::success();
+}
+
 Done ProgressionStore::claim_rewards(const AssetId& character) {
     if (!find(character)) {
         return event_reject("progression.unknown", "The character has no progression.");

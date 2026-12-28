@@ -463,3 +463,22 @@ state of one playthrough, keyed by character instance ID.
   `set_progression_action_handlers` handles `experience.award`, which takes
   exactly one of `amount` or `rule`.
 - `load` publishes and grants nothing, and fails while a reward is being granted.
+
+## Abilities and skill trees (Phase 14.8a)
+
+`core::AbilityDefinition` and `core::SkillTreeDefinition` are immutable;
+`engine::SkillStore` owns what each character has learned.
+
+- `learn_node` learns one rank and spends its cost with
+  `ProgressionStore::spend_skill_points`. `can_learn_node` checks without change.
+- Node `conditions` are answered by the condition handler; without one they fail.
+- `grant_ability` learns an ability directly. All learning is permanent.
+- Notifications: `SkillNodeLearned`, `AbilityLearned` (first time only). Trigger
+  categories: `skill_node_learned`, `ability_learned`.
+- `set_ability_reward_handler` adds the level and quest reward type `ability`,
+  with the ability as `target`. `set_skill_action_handlers` handles
+  `ability.grant`.
+- An ability granted by a level reward is published before that award's
+  progression notifications.
+- Save the skill document with the progression document, or points and ranks
+  disagree.

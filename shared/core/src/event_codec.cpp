@@ -35,7 +35,8 @@ constexpr const char* category_names[] = {
     "reputation_value_changed", "reputation_level_changed", "reputation_threshold_crossed",
     "quest_available", "quest_activated", "quest_progressed", "quest_objective_completed",
     "quest_step_completed", "quest_completed", "quest_failed", "quest_abandoned",
-    "experience_gained", "level_changed", "progression_reward_granted"};
+    "experience_gained", "level_changed", "progression_reward_granted",
+    "skill_node_learned", "ability_learned"};
 constexpr const char* policy_names[] = {"once", "repeatable"};
 constexpr const char* persistence_names[] = {"saved", "session"};
 constexpr const char* scope_names[] = {"asset", "runtime"};

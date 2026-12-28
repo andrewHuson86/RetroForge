@@ -514,6 +514,16 @@ progression need no migration: add each character to the store.
 
 ## Skill trees and learned abilities (Phase 14.8)
 
+Implemented in 14.8a: an `ability_definition` asset adds
+`"ability": {"activation": "passive" | "activated"}`. A `skill_tree_definition`
+adds `skill_tree` with `branches` (names) and `nodes`: `id`, `branch`,
+`max_rank`, `cost` (skill points per rank), `level`, `prerequisites`
+(`node`, `rank`), `conditions` (game-defined names) and optional `ability`.
+`SkillStore` saves `{"format_version": 1, "skills": {"characters": [...]}}`;
+each character has `character_id`, `trees` (`tree_id`, `ranks`) and `abilities`
+(IDs granted directly). Loading rejects unknown nodes and ranks above the
+maximum. The rest of this section describes the planned design.
+
 Skill-tree definitions are immutable project data. They contain a stable tree
 ID, named branches/nodes, node prerequisites, unlock costs, rank limits and
 unlock results. Node IDs are stable and unique within their tree. Prerequisites

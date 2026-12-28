@@ -395,7 +395,8 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
     using C = TriggerCategory;
     const bool reputation = category >= C::reputation_value_changed &&
                             category <= C::reputation_threshold_crossed;
-    const bool quest = category >= C::quest_available;
+    const bool quest = category >= C::quest_available && category <= C::quest_abandoned;
+    const bool progression = category >= C::experience_gained;
     const auto is = [name](std::string_view field) { return name == field; };
     const auto any = [category](std::initializer_list<C> list) {
         for (const C entry : list) {
@@ -403,7 +404,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         }
         return false;
     };
-    if (category > C::quest_abandoned) return std::nullopt;
+    if (category > C::progression_reward_granted) return std::nullopt;
     if (is("actor_id") && category != C::timer_expired && category != C::variable_changed) {
         return ValueType::id;
     }
@@ -432,6 +433,18 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         if (is("objective_id") && any({C::quest_progressed, C::quest_objective_completed})) {
             return ValueType::text;
         }
+        return std::nullopt;
+    }
+    if (progression) {
+        if (is("definition_id")) return ValueType::id;
+        if (category == C::progression_reward_granted) {
+            if (is("target_id")) return ValueType::id;
+            if (is("reward_id") || is("type") || is("key")) return ValueType::text;
+            if (is("level") || is("amount") || is("before") || is("after")) return ValueType::integer;
+            return std::nullopt;
+        }
+        if (is("before") || is("after")) return ValueType::integer;
+        if (is("source") && category == C::experience_gained) return ValueType::text;
         return std::nullopt;
     }
     if (is("source_id") &&
@@ -487,6 +500,9 @@ ActionSchemas standard_action_schemas() {
         {"statistic.change", {{{"statistic", text}, {"amount", integer}}, {}}},
         {"movement.set", {{{"capability", text}, {"enabled", boolean}}, {}}},
         {"reputation.change", {{{"target", reputation}, {"amount", integer}}, {}}},
+        {"experience.award",
+         {{{"amount", optional(integer)}, {"rule", optional(text)}, {"delivery", optional(id)}},
+          {}}},
         {"quest.offer", {{{"quest", quest}}, T::id}},
         {"quest.activate", {{{"instance", id}}, {}}},
         {"quest.progress",
@@ -523,7 +539,7 @@ Result<void> validate_event_data(const EventData& data, const ActionSchemas& sch
 }
 
 Result<void> validate_trigger_data(const TriggerData& data) {
-    if (data.category > TriggerCategory::quest_abandoned ||
+    if (data.category > TriggerCategory::progression_reward_granted ||
         data.policy > TriggerPolicy::repeatable ||
         data.persistence > TriggerPersistence::session ||
         data.event.scope > DefinitionScope::runtime) {

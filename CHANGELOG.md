@@ -146,3 +146,7 @@
 - Added event execution with delays, conditions, variables, chaining,
   cancellation, limits, completion reports and a registry of action handlers.
 - `trigger.create` gained an optional `event` parameter.
+
+## 0.1.0 — Phase 14.7 character progression
+- Added data-driven experience, levels and once-only level rewards per character,
+  with notifications, triggers, quest and event integration, and save/restore.

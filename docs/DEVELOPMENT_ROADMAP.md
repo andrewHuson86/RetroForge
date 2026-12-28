@@ -27,7 +27,7 @@ Detailed design and original prompts are in `README.md`.
 | 14.4 | Event interpreter and extensible action handlers | Done |
 | 14.5 | Trigger matching, lifecycle and dispatch | Done |
 | 14.6 | Reputation/quest/event integration and persistence | Done |
-| 14.7 | Character experience and level progression | |
+| 14.7 | Character experience and level progression | Done |
 | 14.8 | Skill trees, abilities, spells and spell effects | |
 | 14.9 | Crafting and object combination | |
 | 15 | Controllers, rebinding and multiplayer | |

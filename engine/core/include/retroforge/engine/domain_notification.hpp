@@ -2,6 +2,7 @@
 
 #include <retroforge/core/event_definition.hpp>
 #include <retroforge/core/identifiers.hpp>
+#include <retroforge/core/progression_definition.hpp>
 #include <retroforge/core/quest_definition.hpp>
 
 #include <cstdint>
@@ -79,6 +80,39 @@ struct QuestAbandoned {
     QuestRef quest;
 };
 
+// The character whose progression changed.
+struct ProgressionRef {
+    core::AssetId character_id{};
+    core::AssetId definition_id{};
+};
+
+struct ExperienceGained {
+    ProgressionRef progression;
+    std::int64_t before{};
+    std::int64_t after{};
+    std::string source; // Named by whoever awarded it; may be empty.
+};
+
+// One notification even when several levels were gained.
+struct LevelChanged {
+    ProgressionRef progression;
+    std::uint32_t before{};
+    std::uint32_t after{};
+};
+
+// The rewarded value before and after the grant: skill points, units held,
+// currency balance, statistic or reputation. A custom handler decides.
+struct RewardChange {
+    std::int64_t before{};
+    std::int64_t after{};
+};
+
+struct ProgressionRewardGranted {
+    ProgressionRef progression;
+    core::LevelReward reward;
+    RewardChange change;
+};
+
 // Something that happened in any other system: areas, interactions, containers,
 // items, entities, locations, timers, dialogue, events, the game, maps and
 // variables. fields holds the category's payload fields other than "actor_id";
@@ -93,6 +127,7 @@ using DomainNotification =
     std::variant<ReputationValueChanged, ReputationLevelChanged, ReputationThresholdCrossed,
                  QuestAvailable, QuestActivated, QuestProgressed, QuestObjectiveCompleted,
                  QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned,
+                 ExperienceGained, LevelChanged, ProgressionRewardGranted,
                  GameplayNotification>;
 
 // Receives notifications from gameplay systems.

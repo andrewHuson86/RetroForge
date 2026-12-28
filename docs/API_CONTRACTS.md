@@ -442,3 +442,24 @@ Gameplay systems do not depend on the interpreter. Handlers call each system
 through its public API. Trigger dispatch is driven by typed notifications and
 does not mutate reputation or quest state. Runtime-created event/trigger content
 has explicit owner and save/restore semantics.
+
+## Character progression (Phase 14.7)
+
+`core::ProgressionDefinition` is immutable; `engine::ProgressionStore` owns the
+state of one playthrough, keyed by character instance ID.
+
+- `add` enrols a character. `award` and `award_rule` are the only ways to gain
+  experience; amounts must be positive. A delivery ID counts once per character.
+- Reaching levels grants their rewards once, in level then definition order. A
+  failed reward does not undo the award; `claim_rewards` retries it.
+- Handlers return the value before and after, must be all or nothing and must
+  not throw. `set_standard_level_reward_handlers` registers item, currency,
+  statistic and reputation handlers. `skill_points` is built in.
+- Notifications, after the change and its rewards: `ExperienceGained`,
+  `LevelChanged` (one per award), `ProgressionRewardGranted`. Trigger
+  categories: `experience_gained`, `level_changed`,
+  `progression_reward_granted`.
+- `set_experience_reward_handler` adds the quest reward type `experience`.
+  `set_progression_action_handlers` handles `experience.award`, which takes
+  exactly one of `amount` or `rule`.
+- `load` publishes and grants nothing, and fails while a reward is being granted.

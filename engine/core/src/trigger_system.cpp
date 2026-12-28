@@ -58,7 +58,41 @@ Facts quest_facts(TriggerCategory category, const QuestRef& quest) {
     return facts;
 }
 
+Facts progression_facts(TriggerCategory category, const ProgressionRef& progression) {
+    return {category,
+            progression.character_id,
+            {{"definition_id", progression.definition_id}},
+            {},
+            {}};
+}
+
 struct Describe {
+    Facts operator()(const ExperienceGained& n) const {
+        auto facts = progression_facts(TriggerCategory::experience_gained, n.progression);
+        facts.payload["before"] = n.before;
+        facts.payload["after"] = n.after;
+        facts.payload["source"] = n.source;
+        return facts;
+    }
+    Facts operator()(const LevelChanged& n) const {
+        auto facts = progression_facts(TriggerCategory::level_changed, n.progression);
+        facts.payload["before"] = static_cast<std::int64_t>(n.before);
+        facts.payload["after"] = static_cast<std::int64_t>(n.after);
+        return facts;
+    }
+    Facts operator()(const ProgressionRewardGranted& n) const {
+        auto facts =
+            progression_facts(TriggerCategory::progression_reward_granted, n.progression);
+        facts.payload["reward_id"] = n.reward.id;
+        facts.payload["type"] = n.reward.type;
+        facts.payload["key"] = n.reward.key;
+        facts.payload["level"] = static_cast<std::int64_t>(n.reward.level);
+        facts.payload["amount"] = n.reward.amount;
+        facts.payload["before"] = n.change.before;
+        facts.payload["after"] = n.change.after;
+        if (!n.reward.target.is_null()) facts.payload["target_id"] = n.reward.target;
+        return facts;
+    }
     Facts operator()(const ReputationValueChanged& n) const {
         return reputation_facts(TriggerCategory::reputation_value_changed, n.change);
     }
@@ -122,7 +156,7 @@ struct Describe {
 // Whether a game's notification only has fields its category carries.
 bool well_formed(const GameplayNotification& notification) {
     const auto category = notification.category;
-    // Every reputation and quest category follows this one in the enum.
+    // Every reputation, quest and progression category follows this one.
     if (category >= TriggerCategory::reputation_value_changed) return false;
     return std::all_of(
         notification.fields.begin(), notification.fields.end(), [&](const auto& field) {

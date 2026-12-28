@@ -475,32 +475,42 @@ from other versions.
 
 ## Character progression definitions and runtime state (Phase 14.7)
 
-Progression configuration is reusable project data; a character's current
-experience and level are mutable save data. The final implementation should
-provide a versioned progression definition containing the experience award
-rules, level thresholds or curve, maximum-level policy, and level-up rewards.
-Thresholds must be ordered and unambiguous. Reward definitions use typed
-reward payloads and stable references; they must not contain executable code.
+A `progression_definition` asset adds a `progression` object to the common
+asset document:
 
-Character save data extends the existing character runtime document with
-progression state. A conceptual shape is:
+```json
+{
+  "thresholds": [100, 250, 500],
+  "overflow": "discard",
+  "awards": {"defeat.wolf": 40},
+  "rewards": [{"id": "points2", "level": 2, "type": "skill_points", "amount": 1}]
+}
+```
+
+- `thresholds` are the total experience for levels 2 onward, positive and
+  strictly ascending. The maximum level is their count plus one.
+- `overflow` is `discard` (stop at the last threshold) or `keep`.
+- A reward may also have `target` (asset ID) and `key`. IDs are unique.
+  `skill_points`, `item`, `currency`, `statistic` and `reputation` are checked;
+  other types are left to their handler.
+
+`ProgressionStore` saves its own document, keyed by character instance ID. It is
+not part of the character document; save them together.
 
 ```json
 {
   "format_version": 1,
-  "progression": {
-    "experience": 425,
-    "level": 4,
-    "claimed_level_rewards": [2, 3, 4]
-  }
+  "progression": {"characters": [{
+    "character_id": "...", "definition_id": "...", "experience": 425,
+    "skill_points": 3, "claimed_rewards": ["points2"], "deliveries": []
+  }]}
 }
 ```
 
-The example illustrates the separation only; it is not a frozen schema.
-Experience and level must be validated against the referenced progression
-rules. Loading must not re-award level rewards. The implementation must define
-whether level is derived from experience or stored as a checked cached value,
-and must specify overflow, maximum-level and migration behaviour.
+The level is derived from experience, never stored. Changing thresholds can
+therefore change a saved character's level. Claimed rewards are not granted
+again; rewards that become due are granted by `claim_rewards`. Saves without
+progression need no migration: add each character to the store.
 
 ## Skill trees and learned abilities (Phase 14.8)
 

@@ -921,3 +921,23 @@ does not use progression, so `MANUALTESTS.md` is unchanged.
 a game must save both together. No level requirement for quests or event
 conditions. `ability` rewards need a handler (14.8). Delivery IDs are kept
 indefinitely.
+
+## 2026-12-28 — Phase 14.8a abilities and skill trees
+
+**Branch:** phase-14-8a-skill-trees
+
+**Implemented:** ability and skill tree assets with validation and JSON codecs;
+`SkillStore` with skill point spending and save/restore; `skill_node_learned`
+and `ability_learned` notifications; `ability.grant` action and `ability` reward
+handlers; `tests/unit/test_skills.cpp`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 291/291 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use skills, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** effects and spells are not implemented. Node requirements other
+than level and other nodes use a game condition handler; the only built-in cost
+is skill points. Skills, progression and character are saved separately.

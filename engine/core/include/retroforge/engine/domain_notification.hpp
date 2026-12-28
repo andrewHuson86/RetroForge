@@ -113,6 +113,20 @@ struct ProgressionRewardGranted {
     RewardChange change;
 };
 
+// One notification for each rank learned.
+struct SkillNodeLearned {
+    core::AssetId character_id{};
+    core::AssetId tree_id{};
+    std::string node_id;
+    std::uint32_t rank{};
+};
+
+// Published when a character gains an ability it did not have.
+struct AbilityLearned {
+    core::AssetId character_id{};
+    core::AssetId ability_id{};
+};
+
 // Something that happened in any other system: areas, interactions, containers,
 // items, entities, locations, timers, dialogue, events, the game, maps and
 // variables. fields holds the category's payload fields other than "actor_id";
@@ -128,7 +142,7 @@ using DomainNotification =
                  QuestAvailable, QuestActivated, QuestProgressed, QuestObjectiveCompleted,
                  QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned,
                  ExperienceGained, LevelChanged, ProgressionRewardGranted,
-                 GameplayNotification>;
+                 SkillNodeLearned, AbilityLearned, GameplayNotification>;
 
 // Receives notifications from gameplay systems.
 class IDomainNotificationSink {

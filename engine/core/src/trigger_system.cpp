@@ -93,6 +93,22 @@ struct Describe {
         if (!n.reward.target.is_null()) facts.payload["target_id"] = n.reward.target;
         return facts;
     }
+    Facts operator()(const SkillNodeLearned& n) const {
+        return {TriggerCategory::skill_node_learned,
+                n.character_id,
+                {{"tree_id", n.tree_id},
+                 {"node_id", n.node_id},
+                 {"rank", static_cast<std::int64_t>(n.rank)}},
+                {},
+                {}};
+    }
+    Facts operator()(const AbilityLearned& n) const {
+        return {TriggerCategory::ability_learned,
+                n.character_id,
+                {{"ability_id", n.ability_id}},
+                {},
+                {}};
+    }
     Facts operator()(const ReputationValueChanged& n) const {
         return reputation_facts(TriggerCategory::reputation_value_changed, n.change);
     }

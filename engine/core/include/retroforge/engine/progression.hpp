@@ -68,6 +68,10 @@ public:
     [[nodiscard]] core::Result<void> award_rule(const core::AssetId& character,
                                                 const std::string& rule,
                                                 const core::AssetId& delivery = {});
+    // Takes points from the character; fails if there are not enough. Publishes
+    // nothing.
+    [[nodiscard]] core::Result<void> spend_skill_points(const core::AssetId& character,
+                                                        std::int64_t amount);
     // Grants unclaimed rewards of reached levels; returns the first failure.
     [[nodiscard]] core::Result<void> claim_rewards(const core::AssetId& character);
 

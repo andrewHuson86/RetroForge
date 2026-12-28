@@ -128,6 +128,10 @@ public:
     void cancel_all(); // Also drops waiting notifications.
 
     [[nodiscard]] std::size_t execution_count() const noexcept { return executions_.size(); }
+    // No execution or notification is waiting, so saving now loses no event work.
+    [[nodiscard]] bool idle() const noexcept {
+        return executions_.empty() && notifications_.empty();
+    }
     // Notifications dropped because the queue was full.
     [[nodiscard]] std::size_t dropped_notifications() const noexcept { return dropped_; }
 

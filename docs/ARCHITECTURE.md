@@ -553,6 +553,23 @@ Delays count from the update that reaches them; leftover time is not carried.
 - Publishers other than reputation and quests share `GameplayNotification`. The
   game publishes it; no system is wired to it yet.
 
+### Gameplay integration (Phase 14.6)
+
+Dependencies stay one-way: triggers use the interpreter, the interpreter uses
+quests and reputation, and quests read reputation. The lower systems only know
+the notification sink.
+
+- Data advances quest objectives with a trigger whose event runs `quest.report`
+  (or game code calls `QuestLog::report`).
+- After each successful handler action the interpreter refreshes the actor's
+  quests, so item and reputation objectives follow. Game code that changes that
+  state itself still calls `QuestLog::refresh`.
+- Save boundary: executions and waiting notifications are not saved. Save when
+  `EventInterpreter::idle()` is true; saving otherwise discards that work, and a
+  one-shot trigger that queued it stays spent.
+- Restore by loading reputation, quests and trigger state into the systems.
+  Loading publishes nothing.
+
 ### Character experience and level progression (Phase 14.7)
 
 Progression is character-owned gameplay state. A character's experience, current

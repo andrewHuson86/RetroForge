@@ -622,6 +622,8 @@ an `event` or `trigger` object:
 - `trigger.create` takes an optional `event` ID. It replaces the nested
   trigger's target with that runtime event; write any non-null placeholder UUID
   with scope `runtime` in the document.
+- `quest.report` takes `type` (text), and optionally `target` (id), `key`
+  (text), `count` (integer) and `delivery` (id).
 - Unknown members are rejected.
 
 Standalone forms are `{"format_version": 1, "event": {...}}`, the same with
@@ -653,7 +655,9 @@ Save data stores
 runtime trigger enablement/one-shot state and runtime-created definitions that
 must survive reload. Delayed event execution state must either be serialized
 with deterministic continuation semantics or be resolved by an explicit
-save-boundary policy; it must never be silently lost.
+save-boundary policy; it must never be silently lost. The policy is that
+executions and waiting notifications are not saved, and a game saves when
+`EventInterpreter::idle()` is true.
 
 ## Trigger state (Phase 14.5)
 

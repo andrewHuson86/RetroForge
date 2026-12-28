@@ -532,6 +532,24 @@ No-op updates and duplicate delivery must not duplicate quest progress, rewards
 or one-shot trigger effects. Define which pending delayed executions and runtime
 trigger/event states are persisted at save boundaries.
 
+### Event interpreter (Phase 14.4)
+
+`EventInterpreter` (engine) queues work in `start` and `publish` and runs it only
+in `update`, in start order, each execution until it ends or reaches a delay.
+Delays count from the update that reaches them; leftover time is not carried.
+
+- Quest, reputation, variable, runtime definition, `event.start` and trigger
+  actions are built in. `set_character_action_handlers` covers items, inventory
+  limits, statistics and movement. The game registers the rest.
+- A failed action ends its execution; earlier actions are not rolled back.
+- A notification is turned into event requests by a router (the trigger system,
+  14.5). Work caused by an execution is one level deeper; `EventLimits` bounds
+  depth, queue sizes and actions per update.
+- `reentry` applies per event, not per actor. Removing an event leaves running
+  executions their copy.
+- Runtime definitions are saved and restored; executions, pending
+  notifications and overrides of trigger assets are not.
+
 ### Character experience and level progression (Phase 14.7)
 
 Progression is character-owned gameplay state. A character's experience, current

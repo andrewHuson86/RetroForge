@@ -842,3 +842,24 @@ does not use events, so `MANUALTESTS.md` is unchanged.
 
 **Limitations:** nested quest content references, step/objective IDs in
 conditions and payload fields of `trigger.create` triggers are not checked.
+
+## 2026-12-27 — Phase 14.4 event interpreter
+
+**Branch:** phase-14-4-event-interpreter
+
+**Implemented:** `EventInterpreter`, built-in quest, reputation, variable,
+runtime definition and trigger actions, character action handlers, limits,
+cancellation, completion reports and headless tests. `trigger.create` gained an
+optional `event` parameter so it can target a runtime event.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 262/262 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use events, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** no built-in handler for messages, dialogue, game or world
+state, entities, doors, map change, audio or animation (they fail with
+`event.no_handler` until the game registers one). Executions and trigger asset
+overrides are not saved. Failed events are not rolled back.

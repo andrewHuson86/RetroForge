@@ -502,7 +502,7 @@ ActionSchemas standard_action_schemas() {
         {"event.create", {{{"event", {T::event}}}, T::id}},
         {"event.remove", {{{"event", id}}, {}}},
         {"event.start", {{{"event", id}, {"runtime", optional(boolean)}}, {}}},
-        {"trigger.create", {{{"trigger", {T::trigger}}}, T::id}},
+        {"trigger.create", {{{"trigger", {T::trigger}}, {"event", optional(id)}}, T::id}},
         {"trigger.enable", {{{"trigger", id}}, {}}},
         {"trigger.disable", {{{"trigger", id}}, {}}},
         {"trigger.remove", {{{"trigger", id}}, {}}},

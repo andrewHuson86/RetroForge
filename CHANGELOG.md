@@ -141,3 +141,8 @@
 ## 0.1.0 — Phase 14.3 event and trigger data model
 - Added event and trigger definitions, composable conditions, typed actions,
   runtime-owned definitions, versioned codecs and validation. No execution yet.
+
+## 0.1.0 — Phase 14.4 event interpreter
+- Added event execution with delays, conditions, variables, chaining,
+  cancellation, limits, completion reports and a registry of action handlers.
+- `trigger.create` gained an optional `event` parameter.

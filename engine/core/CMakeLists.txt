@@ -28,6 +28,7 @@ add_library(retroforge_engine STATIC
     src/quest.cpp
     src/event_interpreter.cpp
     src/event_actions.cpp
+    src/trigger_system.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

@@ -863,3 +863,21 @@ does not use events, so `MANUALTESTS.md` is unchanged.
 state, entities, doors, map change, audio or animation (they fail with
 `event.no_handler` until the game registers one). Executions and trigger asset
 overrides are not saved. Failed events are not rolled back.
+
+## 2026-12-27 — Phase 14.5 trigger system
+
+**Branch:** phase-14-5-trigger-system
+
+**Implemented:** `TriggerSystem`, `GameplayNotification`, event completion
+notifications, trigger ownership and persistence, tile interaction dispatch and
+headless tests. `trigger.create` gained optional `owner` and `step`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 272/272 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use triggers, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** the game must publish gameplay notifications (no area, timer,
+container or item adapters). Executions and waiting notifications are not saved.

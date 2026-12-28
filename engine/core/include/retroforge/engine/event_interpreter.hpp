@@ -31,6 +31,8 @@ struct EventRequest {
     core::EventRef event;
     core::AssetId actor{};
     EventPayload payload;
+    // Called by the router's caller if the request queued no execution.
+    std::function<void()> rejected{};
 };
 
 using ExecutionId = std::uint64_t;
@@ -101,6 +103,21 @@ public:
     // Queues the event. Empty if its "skip" policy dropped it.
     [[nodiscard]] core::Result<std::optional<ExecutionId>> start(EventRequest request);
     void publish(const DomainNotification& notification) override;
+
+    // Whether a condition without event variables holds now.
+    [[nodiscard]] core::Result<bool> check(const core::Condition& condition,
+                                           const core::AssetId& actor,
+                                           const EventPayload& payload) const;
+
+    // Adds a runtime trigger. It needs an owner and an unused ID.
+    [[nodiscard]] core::Result<void> add_runtime_trigger(core::RuntimeTrigger trigger);
+    // False if there is no such runtime trigger.
+    bool remove_runtime_trigger(const core::AssetId& id);
+    // A runtime trigger or a trigger asset.
+    [[nodiscard]] core::Result<void> set_trigger_enabled(const core::AssetId& id, bool enabled);
+    [[nodiscard]] const std::map<core::AssetId, bool>& trigger_overrides() const noexcept {
+        return trigger_overrides_;
+    }
 
     // Advances delays by elapsed, then routes notifications and runs ready
     // executions. Fails if called from a handler, router or listener.

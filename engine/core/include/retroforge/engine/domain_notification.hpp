@@ -1,9 +1,11 @@
 #pragma once
 
+#include <retroforge/core/event_definition.hpp>
 #include <retroforge/core/identifiers.hpp>
 #include <retroforge/core/quest_definition.hpp>
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <variant>
 
@@ -77,10 +79,21 @@ struct QuestAbandoned {
     QuestRef quest;
 };
 
+// Something that happened in any other system: areas, interactions, containers,
+// items, entities, locations, timers, dialogue, events, the game, maps and
+// variables. fields holds the category's payload fields other than "actor_id";
+// see core::payload_field. Reputation and quest changes use the types above.
+struct GameplayNotification {
+    core::TriggerCategory category{core::TriggerCategory::game_started};
+    core::AssetId actor_id{}; // Null if nobody did it.
+    std::map<std::string, core::EventValue> fields;
+};
+
 using DomainNotification =
     std::variant<ReputationValueChanged, ReputationLevelChanged, ReputationThresholdCrossed,
                  QuestAvailable, QuestActivated, QuestProgressed, QuestObjectiveCompleted,
-                 QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned>;
+                 QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned,
+                 GameplayNotification>;
 
 // Receives notifications from gameplay systems.
 class IDomainNotificationSink {

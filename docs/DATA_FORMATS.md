@@ -619,6 +619,9 @@ an `event` or `trigger` object:
 - An action may have `condition`, `delay_ms` and `store` (variable receiving
   its result). An event has 1 to 256 actions.
 - Triggers may filter by `actor`, `source` and `match`.
+- `trigger.create` takes an optional `event` ID. It replaces the nested
+  trigger's target with that runtime event; write any non-null placeholder UUID
+  with scope `runtime` in the document.
 - Unknown members are rejected.
 
 Standalone forms are `{"format_version": 1, "event": {...}}`, the same with

@@ -76,6 +76,32 @@ void EventInterpreter::add_builtins() {
                                          argument<std::string>(call, "objective"),
                                          static_cast<std::uint64_t>(amount)));
     };
+    handlers_["quest.report"] = [this](const ActionCall& call) {
+        // The signal objective types of core::QuestObjectiveType.
+        using Type = core::QuestObjectiveType;
+        const std::map<std::string, Type> types{{"entity_defeat", Type::entity_defeat},
+                                                {"interaction", Type::interaction},
+                                                {"dialogue", Type::dialogue},
+                                                {"location", Type::location},
+                                                {"container", Type::container}};
+        const auto type = types.find(argument<std::string>(call, "type"));
+        if (type == types.end()) return bad_parameter();
+        QuestSignal signal;
+        signal.type = type->second;
+        if (call.parameters.contains("target")) {
+            signal.target = argument<AssetId>(call, "target");
+        }
+        if (call.parameters.contains("key")) signal.key = argument<std::string>(call, "key");
+        if (call.parameters.contains("count")) {
+            const auto count = argument<std::int64_t>(call, "count");
+            if (count <= 0) return bad_parameter();
+            signal.count = static_cast<std::uint64_t>(count);
+        }
+        if (call.parameters.contains("delivery")) {
+            signal.delivery_id = argument<AssetId>(call, "delivery");
+        }
+        return no_value(quests_.report(call.actor, signal));
+    };
     handlers_["quest.create"] = [this](const ActionCall& call) {
         auto data = core::parse_quest_data(argument<Document>(call, "quest").json);
         if (!data) return ActionResult::failure(data.error());

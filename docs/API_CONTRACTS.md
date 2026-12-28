@@ -403,6 +403,17 @@ for content owned by a playthrough (never registered as assets).
 - `interact_with_tile` turns a tile interaction into `object_interacted`
   (`key` the action, `source_id` the tile definition).
 
+## Gameplay integration (Phase 14.6)
+
+- `quest.report` calls `QuestLog::report` for the actor. `type` is
+  `entity_defeat`, `interaction`, `dialogue`, `location` or `container`;
+  `target`, `key`, `count` (positive) and `delivery` are optional. Without
+  `delivery`, every run counts.
+- Every successful handler action is followed by `QuestLog::refresh` for its
+  actor.
+- `EventInterpreter::idle` is true when no execution or notification waits. It is
+  the save boundary that loses no event work.
+
 ## Domain notifications, events and triggers (Phase 14.3–14.6)
 
 The notification contract is typed and engine-owned. Publishers report completed

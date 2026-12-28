@@ -881,3 +881,22 @@ does not use triggers, so `MANUALTESTS.md` is unchanged.
 
 **Limitations:** the game must publish gameplay notifications (no area, timer,
 container or item adapters). Executions and waiting notifications are not saved.
+
+## 2026-12-28 — Phase 14.6 gameplay integration
+
+**Branch:** phase-14-6-integration
+
+**Implemented:** `quest.report` action, quest refresh after handler actions,
+`EventInterpreter::idle()` for the save boundary, seven integration tests and
+docs. Roadmap marks 14.4–14.6 done; Phase 14 continues with 14.7–14.9.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 279/279 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use these systems, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** executions and waiting notifications are not saved. Game code
+publishes gameplay notifications and refreshes quests after its own state
+changes. The runtime is not wired to events or triggers.

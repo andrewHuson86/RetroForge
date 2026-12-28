@@ -24,9 +24,9 @@ Detailed design and original prompts are in `README.md`.
 | 14.1 | Reputation definitions, runtime values and notifications | Done |
 | 14.2 | Quest definitions, progression and runtime-created quests/steps | Done |
 | 14.3 | Event/trigger data model, conditions and validation | Done |
-| 14.4 | Event interpreter and extensible action handlers | |
-| 14.5 | Trigger matching, lifecycle and dispatch | |
-| 14.6 | Reputation/quest/event integration and persistence | |
+| 14.4 | Event interpreter and extensible action handlers | Done |
+| 14.5 | Trigger matching, lifecycle and dispatch | Done |
+| 14.6 | Reputation/quest/event integration and persistence | Done |
 | 14.7 | Character experience and level progression | |
 | 14.8 | Skill trees, abilities, spells and spell effects | |
 | 14.9 | Crafting and object combination | |

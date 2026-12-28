@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 14.6 (`docs/prompts/phase-14-6.md`)
+- **Current task:** Phase 14.7 (`docs/prompts/phase-14-7.md`)
 - **State:** not started
-- **Last completed:** Phase 14.5 trigger system (Debug, Release and ASan/UBSan CTest 272/272 with GCC 13.3 on Ubuntu 24.04; Windows not run by the agent)
+- **Last completed:** Phase 14.6 integration (Debug, Release and ASan/UBSan CTest 279/279 with GCC 13.3 on Ubuntu 24.04; Windows not run by the agent)
 
 ## Known issues
 - No `LICENSE` file yet (owner's decision).

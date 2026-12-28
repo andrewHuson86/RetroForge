@@ -458,6 +458,8 @@ Done EventInterpreter::perform(Execution& execution, const core::EventAction& ac
     }
     const ActionResult result = found->second(call);
     if (!result) return Done::failure(result.error());
+    // The action may have changed state that quest objectives are checked from.
+    if (!call.actor.is_null()) quests_.refresh(call.actor);
     if (!action.store.empty()) {
         const auto type = execution.data->variables.at(action.store).initial.type;
         if (!result.value() || !holds(*result.value(), type)) {

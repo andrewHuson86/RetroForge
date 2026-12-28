@@ -468,8 +468,8 @@ container again on `unlocked` makes `open_container` fail after the key is used.
 - A listener that closes a container stops collection, including from `opened`.
 - Interaction and receiver callbacks are copied before the call, so they may
   replace themselves.
-- `TileData::interaction` waits for Phase 14 trigger matching (14.5). Tiles are
-  not entities, so `InteractionSystem` cannot target them as it is.
+- `TileData::interaction` is dispatched by `interact_with_tile` (14.5). Tiles are
+  not entities, so `InteractionSystem` does not target them.
 
 
 ## Phase 14 — Reputation, quests, events and triggers
@@ -547,8 +547,11 @@ Delays count from the update that reaches them; leftover time is not carried.
   depth, queue sizes and actions per update.
 - `reentry` applies per event, not per actor. Removing an event leaves running
   executions their copy.
-- Runtime definitions are saved and restored; executions, pending
-  notifications and overrides of trigger assets are not.
+- Runtime definitions are saved and restored; executions and pending
+  notifications are not. `TriggerSystem` saves trigger state, including
+  overrides of saved trigger assets (14.5).
+- Publishers other than reputation and quests share `GameplayNotification`. The
+  game publishes it; no system is wired to it yet.
 
 ### Character experience and level progression (Phase 14.7)
 

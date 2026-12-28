@@ -382,6 +382,27 @@ for content owned by a playthrough (never registered as assets).
   IDs named by conditions, and payload fields of triggers created by
   `trigger.create`.
 
+## Trigger system (Phase 14.5)
+
+`engine/trigger_system.hpp`. `TriggerSystem` is the interpreter's router.
+
+- Publish `GameplayNotification` to the interpreter for areas, interactions,
+  containers, items, entities, locations, timers, dialogue, game start, map load
+  and variables. `fields` uses the names of `payload_field`; a malformed
+  notification is refused. Reputation and quest categories only come from their
+  typed notifications. The interpreter publishes `event_completed` itself.
+- Filters and conditions are tested in `update`. Asset triggers fire in ID order,
+  then runtime triggers in creation order.
+- A one-shot trigger is spent when its event is queued. If the queue refuses or
+  skips it, it is not spent. A later cancel or failure does not restore it.
+- `add`, `remove`, `remove_owned` and `set_enabled` manage triggers.
+  `trigger.create` takes optional `owner` and `step`. Runtime triggers owned by a
+  quest or step are removed after its ending notification is matched.
+- `serialize` holds spent and enabled state of `saved` triggers and persistent
+  runtime definitions. `load` replaces them and cancels all executions.
+- `interact_with_tile` turns a tile interaction into `object_interacted`
+  (`key` the action, `source_id` the tile definition).
+
 ## Domain notifications, events and triggers (Phase 14.3–14.6)
 
 The notification contract is typed and engine-owned. Publishers report completed

@@ -654,3 +654,9 @@ runtime trigger enablement/one-shot state and runtime-created definitions that
 must survive reload. Delayed event execution state must either be serialized
 with deterministic continuation semantics or be resolved by an explicit
 save-boundary policy; it must never be silently lost.
+
+## Trigger state (Phase 14.5)
+
+`TriggerSystem::serialize` writes `format_version` 1, `spent` (trigger IDs),
+`enabled` (trigger ID to boolean, for trigger assets) and `definitions` (a
+runtime definitions document).

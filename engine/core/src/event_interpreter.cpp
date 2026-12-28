@@ -188,7 +188,9 @@ void EventInterpreter::route() {
         for (auto& request : router_(pending.notification)) {
             const auto ref = request.event;
             const auto actor = request.actor;
+            const auto rejected = std::move(request.rejected);
             const auto started = enqueue(std::move(request), pending.depth);
+            if (rejected && (!started || !started.value())) rejected();
             if (!started && listener_) {
                 listener_({0, ref, actor, EventStatus::failed, {}, started.error()});
             }
@@ -205,6 +207,14 @@ void EventInterpreter::finish(ExecutionId id, EventStatus status, std::optional<
                              status, std::move(action), std::move(error)};
     const auto depth = found->second.depth;
     executions_.erase(found);
+    if (router_ && status == EventStatus::completed) {
+        const auto previous = depth_;
+        depth_ = depth + 1;
+        publish(GameplayNotification{core::TriggerCategory::event_completed,
+                                     report.actor,
+                                     {{"event_id", report.event.id}}});
+        depth_ = previous;
+    }
     if (listener_) {
         const auto previous = depth_;
         depth_ = depth + 1;
@@ -456,6 +466,15 @@ Done EventInterpreter::perform(Execution& execution, const core::EventAction& ac
         execution.variables[action.store] = *result.value();
     }
     return Done::success();
+}
+
+core::Result<bool> EventInterpreter::check(const core::Condition& condition,
+                                           const core::AssetId& actor,
+                                           const EventPayload& payload) const {
+    Execution execution;
+    execution.actor = actor;
+    execution.payload = payload;
+    return test(execution, condition);
 }
 
 Done EventInterpreter::load_runtime_definitions(core::RuntimeDefinitions data) {

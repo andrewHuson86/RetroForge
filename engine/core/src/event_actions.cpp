@@ -147,43 +147,69 @@ void EventInterpreter::add_builtins() {
     };
 
     // The optional "event" replaces the document's target with a runtime event,
-    // whose ID a document cannot know in advance.
-    handlers_["trigger.create"] = [this, add, id_of](const ActionCall& call) {
+    // whose ID a document cannot know in advance. "owner" and "step" tie the
+    // trigger to a quest instance or step.
+    handlers_["trigger.create"] = [this, id_of](const ActionCall& call) {
         auto data = core::parse_trigger_data(argument<Document>(call, "trigger").json);
         if (!data) return ActionResult::failure(data.error());
         if (call.parameters.contains("event")) {
             data.value().event = {core::DefinitionScope::runtime, id_of(call, "event")};
         }
-        return add(core::RuntimeTrigger{{}, current_->owner, std::move(data.value())},
-                   &core::RuntimeDefinitions::triggers, runtime_);
+        core::RuntimeOwner owner = current_->owner;
+        if (call.parameters.contains("owner")) owner = {id_of(call, "owner"), {}};
+        if (call.parameters.contains("step")) {
+            owner.step = argument<std::string>(call, "step");
+        }
+        const auto id = AssetId::generate();
+        if (!id) return ActionResult::failure(id.error());
+        const auto added =
+            add_runtime_trigger({id.value(), std::move(owner), std::move(data.value())});
+        return added ? ActionResult::success(EventValue(id.value()))
+                     : ActionResult::failure(added.error());
     };
     const auto set_enabled = [this, id_of](bool enabled) {
         return [this, id_of, enabled](const ActionCall& call) {
-            const auto id = id_of(call, "trigger");
-            const auto found = find_by_id(runtime_.triggers, id);
-            if (found != runtime_.triggers.end()) {
-                found->data.enabled = enabled;
-                return no_value(Done::success());
-            }
-            const auto asset = registry_.find(id);
-            if (!asset || asset.value()->kind() != core::AssetKind::trigger_definition) {
-                return no_value(event_reject("event.unknown_trigger", "There is no such trigger."));
-            }
-            trigger_overrides_[id] = enabled;
-            return no_value(Done::success());
+            return no_value(set_trigger_enabled(id_of(call, "trigger"), enabled));
         };
     };
     handlers_["trigger.enable"] = set_enabled(true);
     handlers_["trigger.disable"] = set_enabled(false);
     handlers_["trigger.remove"] = [this, id_of](const ActionCall& call) {
-        const auto found = find_by_id(runtime_.triggers, id_of(call, "trigger"));
-        if (found == runtime_.triggers.end()) {
+        if (!remove_runtime_trigger(id_of(call, "trigger"))) {
             return no_value(
                 event_reject("event.unknown_trigger", "Only runtime triggers can be removed."));
         }
-        runtime_.triggers.erase(found);
         return no_value(Done::success());
     };
+}
+
+Done EventInterpreter::add_runtime_trigger(core::RuntimeTrigger trigger) {
+    auto next = runtime_;
+    next.triggers.push_back(std::move(trigger));
+    const auto valid = core::validate_runtime_definitions(next, schemas_, registry_);
+    if (valid) runtime_ = std::move(next);
+    return valid;
+}
+
+bool EventInterpreter::remove_runtime_trigger(const AssetId& id) {
+    const auto found = find_by_id(runtime_.triggers, id);
+    if (found == runtime_.triggers.end()) return false;
+    runtime_.triggers.erase(found);
+    return true;
+}
+
+Done EventInterpreter::set_trigger_enabled(const AssetId& id, bool enabled) {
+    const auto found = find_by_id(runtime_.triggers, id);
+    if (found != runtime_.triggers.end()) {
+        found->data.enabled = enabled;
+        return Done::success();
+    }
+    const auto asset = registry_.find(id);
+    if (!asset || asset.value()->kind() != core::AssetKind::trigger_definition) {
+        return event_reject("event.unknown_trigger", "There is no such trigger.");
+    }
+    trigger_overrides_[id] = enabled;
+    return Done::success();
 }
 
 void set_character_action_handlers(

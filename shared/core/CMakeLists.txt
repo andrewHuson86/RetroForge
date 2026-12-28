@@ -21,6 +21,7 @@ add_library(retroforge_core STATIC
     src/container_definition.cpp
     src/reputation_definition.cpp
     src/quest_definition.cpp
+    src/progression_definition.cpp
     src/event_definition.cpp
     src/event_codec.cpp
 )

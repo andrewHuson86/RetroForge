@@ -131,7 +131,7 @@ enum class TriggerCategory : std::uint8_t {
     game_started, map_loaded, variable_changed, reputation_value_changed,
     reputation_level_changed, reputation_threshold_crossed, quest_available, quest_activated,
     quest_progressed, quest_objective_completed, quest_step_completed, quest_completed,
-    quest_failed, quest_abandoned
+    quest_failed, quest_abandoned, experience_gained, level_changed, progression_reward_granted
 };
 
 // The type of a payload field, or nothing if the category does not carry it.

@@ -584,8 +584,9 @@ from quests, combat, exploration, interactions, events or other systems. The
 progression system validates and applies awards, resolves level thresholds in
 a deterministic order, applies each level reward exactly once, and publishes
 typed notifications for experience changes, level changes and reward grants.
-It does not depend on quests or the event interpreter. Quest rewards and event
-actions call the progression API through registered interfaces.
+`ProgressionStore` does not call the event interpreter; it publishes to the
+notification sink. Quest rewards and event actions call it through registered
+handlers.
 
 ### Skill trees, abilities, spells and effects (Phase 14.8)
 

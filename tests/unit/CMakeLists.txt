@@ -38,6 +38,7 @@ add_executable(retroforge_tests
     test_container.cpp
     test_reputation.cpp
     test_quest.cpp
+    test_progression.cpp
     test_trigger_system.cpp
     test_event_definition.cpp
     test_event_interpreter.cpp

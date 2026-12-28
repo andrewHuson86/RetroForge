@@ -900,3 +900,24 @@ does not use these systems, so `MANUALTESTS.md` is unchanged.
 **Limitations:** executions and waiting notifications are not saved. Game code
 publishes gameplay notifications and refreshes quests after its own state
 changes. The runtime is not wired to events or triggers.
+
+## 2026-12-28 — Phase 14.7 character progression
+
+**Branch:** phase-14-7-progression
+
+**Implemented:** progression definition asset (thresholds, overflow, named
+awards, level rewards) with validation and JSON codec; `ProgressionStore`;
+experience, level and reward notifications and trigger categories; quest
+`experience` reward and `experience.award` action; `tests/unit/test_progression.cpp`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 287/287 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use progression, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** progression is a separate save document from the character, so
+a game must save both together. No level requirement for quests or event
+conditions. `ability` rewards need a handler (14.8). Delivery IDs are kept
+indefinitely.

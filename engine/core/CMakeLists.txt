@@ -26,6 +26,7 @@ add_library(retroforge_engine STATIC
     src/container.cpp
     src/reputation.cpp
     src/quest.cpp
+    src/progression.cpp
     src/event_interpreter.cpp
     src/event_actions.cpp
     src/trigger_system.cpp

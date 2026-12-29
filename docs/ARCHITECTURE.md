@@ -656,3 +656,12 @@ observe. Recipe definitions never contain executable C++.
   policies. Immutable project definitions remain separate from save data.
 - UI, dialogue, logging and future systems can independently subscribe to
   notifications; they need not route behaviour through events.
+
+## Effects (Phase 14.8b)
+
+- `EffectStore` is separate from `SkillStore`, so ending an effect cannot remove
+  a learned ability.
+- Statistic modifiers are queried, not written to the character, so nothing has
+  to be reverted on removal or load.
+- Time is integer milliseconds and advances from one due event to the next, so
+  results do not depend on frame length.

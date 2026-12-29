@@ -66,7 +66,41 @@ Facts progression_facts(TriggerCategory category, const ProgressionRef& progress
             {}};
 }
 
+Facts effect_facts(TriggerCategory category, const EffectRef& effect) {
+    Facts facts{category, effect.target_id, {{"effect_id", effect.effect_id}}, {}, {}};
+    if (!effect.source_id.is_null()) facts.payload["source_id"] = effect.source_id;
+    return facts;
+}
+
+Facts effect_facts(TriggerCategory category, const EffectRef& effect, std::uint32_t stacks) {
+    auto facts = effect_facts(category, effect);
+    facts.payload["stacks"] = static_cast<std::int64_t>(stacks);
+    return facts;
+}
+
 struct Describe {
+    Facts operator()(const EffectApplied& n) const {
+        return effect_facts(TriggerCategory::effect_applied, n.effect, n.stacks);
+    }
+    Facts operator()(const EffectChanged& n) const {
+        auto facts = effect_facts(TriggerCategory::effect_changed, n.effect);
+        facts.payload["before"] = static_cast<std::int64_t>(n.before);
+        facts.payload["after"] = static_cast<std::int64_t>(n.after);
+        return facts;
+    }
+    Facts operator()(const EffectTicked& n) const {
+        return effect_facts(TriggerCategory::effect_ticked, n.effect, n.stacks);
+    }
+    Facts operator()(const EffectExpired& n) const {
+        return effect_facts(TriggerCategory::effect_expired, n.effect, n.stacks);
+    }
+    Facts operator()(const EffectRemoved& n) const {
+        auto facts = effect_facts(TriggerCategory::effect_removed, n.effect, n.stacks);
+        facts.payload["reason"] = std::string(n.reason == EffectEnd::dispelled  ? "dispelled"
+                                              : n.reason == EffectEnd::replaced ? "replaced"
+                                                                                : "removed");
+        return facts;
+    }
     Facts operator()(const ExperienceGained& n) const {
         auto facts = progression_facts(TriggerCategory::experience_gained, n.progression);
         facts.payload["before"] = n.before;

@@ -405,7 +405,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         }
         return false;
     };
-    if (category > C::ability_learned) return std::nullopt;
+    if (category > C::effect_removed) return std::nullopt;
     if (is("actor_id") && category != C::timer_expired && category != C::variable_changed) {
         return ValueType::id;
     }
@@ -444,6 +444,16 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
     }
     if (category == C::ability_learned) {
         if (is("ability_id")) return ValueType::id;
+        return std::nullopt;
+    }
+    if (category >= C::effect_applied) {
+        if (is("effect_id") || is("source_id")) return ValueType::id;
+        if (category == C::effect_changed) {
+            if (is("before") || is("after")) return ValueType::integer;
+        } else if (is("stacks")) {
+            return ValueType::integer;
+        }
+        if (is("reason") && category == C::effect_removed) return ValueType::text;
         return std::nullopt;
     }
     if (progression) {
@@ -552,7 +562,7 @@ Result<void> validate_event_data(const EventData& data, const ActionSchemas& sch
 }
 
 Result<void> validate_trigger_data(const TriggerData& data) {
-    if (data.category > TriggerCategory::ability_learned ||
+    if (data.category > TriggerCategory::effect_removed ||
         data.policy > TriggerPolicy::repeatable ||
         data.persistence > TriggerPersistence::session ||
         data.event.scope > DefinitionScope::runtime) {

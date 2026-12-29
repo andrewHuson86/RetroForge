@@ -127,6 +127,39 @@ struct AbilityLearned {
     core::AssetId ability_id{};
 };
 
+// The effect a notification is about.
+struct EffectRef {
+    core::AssetId target_id{};
+    core::AssetId source_id{}; // Null if nobody applied it.
+    core::AssetId effect_id{};
+};
+
+struct EffectApplied {
+    EffectRef effect;
+    std::uint32_t stacks{};
+};
+// Applied again: stacked or refreshed.
+struct EffectChanged {
+    EffectRef effect;
+    std::uint32_t before{};
+    std::uint32_t after{};
+};
+struct EffectTicked {
+    EffectRef effect;
+    std::uint32_t stacks{};
+};
+struct EffectExpired {
+    EffectRef effect;
+    std::uint32_t stacks{};
+};
+enum class EffectEnd : std::uint8_t { expired, removed, dispelled, replaced };
+// Ended before expiring.
+struct EffectRemoved {
+    EffectRef effect;
+    std::uint32_t stacks{};
+    EffectEnd reason{EffectEnd::removed};
+};
+
 // Something that happened in any other system: areas, interactions, containers,
 // items, entities, locations, timers, dialogue, events, the game, maps and
 // variables. fields holds the category's payload fields other than "actor_id";
@@ -142,7 +175,8 @@ using DomainNotification =
                  QuestAvailable, QuestActivated, QuestProgressed, QuestObjectiveCompleted,
                  QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned,
                  ExperienceGained, LevelChanged, ProgressionRewardGranted,
-                 SkillNodeLearned, AbilityLearned, GameplayNotification>;
+                 SkillNodeLearned, AbilityLearned, GameplayNotification,
+                 EffectApplied, EffectChanged, EffectTicked, EffectExpired, EffectRemoved>;
 
 // Receives notifications from gameplay systems.
 class IDomainNotificationSink {

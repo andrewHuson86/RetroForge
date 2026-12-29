@@ -524,6 +524,29 @@ each character has `character_id`, `trees` (`tree_id`, `ranks`) and `abilities`
 (IDs granted directly). Loading rejects unknown nodes and ranks above the
 maximum. The rest of this section describes the planned design.
 
+### Effects (implemented in 14.8b)
+
+An `effect_definition` asset adds:
+
+```json
+"effect": {
+  "timing": "periodic", "polarity": "harmful", "stacking": "stack",
+  "duration_ms": 3000, "interval_ms": 1000, "max_stacks": 2,
+  "dispellable": true, "group": "", "modifiers": {"strength": -1},
+  "actions": [{"phase": "tick", "type": "health", "name": "", "amount": -5}]
+}
+```
+
+- `timing` is `immediate`, `timed` or `periodic`; `polarity` is `beneficial` or
+  `harmful`; `stacking` is `stack`, `refresh`, `replace` or `reject`; `phase` is
+  `apply`, `tick`, `expire` or `remove`.
+- `duration_ms` 0 lasts until removed. Intervals are at least 100 ms. Only
+  `stack` allows `max_stacks` above 1.
+
+`EffectStore` saves `{"format_version": 1, "effects": {"next_sequence": n,
+"active": [...]}}`. Each entry has `target_id`, `effect_id`, `source_id`,
+`stacks`, `remaining_ms`, `next_tick_ms` and `sequence`. Loading runs no actions.
+
 Skill-tree definitions are immutable project data. They contain a stable tree
 ID, named branches/nodes, node prerequisites, unlock costs, rank limits and
 unlock results. Node IDs are stable and unique within their tree. Prerequisites

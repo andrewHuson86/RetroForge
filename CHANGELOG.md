@@ -154,3 +154,7 @@
 ## 0.1.0 — Phase 14.8a abilities and skill trees
 - Added ability and skill tree definitions and per-character learning, with skill
   point costs, notifications, triggers, an event action, rewards and save/restore.
+
+## 0.1.0 — Phase 14.8b timed and periodic effects
+- Added reusable effect definitions and a runtime effect store with stacking,
+  dispelling, expiry, notifications and save/restore.

@@ -619,6 +619,13 @@ may apply stat changes, damage, healing, status effects, inventory/world
 changes, resource costs or typed notifications. Owning systems remain
 responsible for validating and applying their own state changes.
 
+Spells (14.8c): permanent access is the spell's ability in `SkillStore`;
+`SpellStore` holds only temporary grants and cooldowns. A cast is validated in
+full, then pays, then acts, and a rejected cast changes nothing. A failure while
+acting is returned without a refund. The game measures distance, checks that a
+target exists, answers conditions and handles object interactions. Usable items
+do not use this contract yet.
+
 ### Crafting and object combination (Phase 14.9)
 
 Crafting recipes are immutable, data-driven definitions. A recipe describes

@@ -961,3 +961,24 @@ does not use effects, so `MANUALTESTS.md` is unchanged.
 **Limitations:** the chain limit covers applications made directly by handlers
 and sinks, not loops through deferred events. `Character::statistics()` does not
 include effect modifiers. Effects are saved separately from the character.
+
+## 2026-12-29 — Phase 14.8c spells
+
+**Branch:** phase-14-8c-spells
+
+**Implemented:** `spell_definition` asset, validation and JSON codec; `SpellStore`
+with permanent and temporary access, targeting, range, conditions, health and
+item costs, charges, cooldowns, character and object use and save/restore;
+`EffectStore::can_apply`; `tests/unit/test_spells.cpp`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 306/306 each.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. The runtime
+does not use spells, so `MANUALTESTS.md` is unchanged.
+
+**Limitations:** usable items, temporary-access actions and rewards, currency
+costs and skill node requirements and costs move to 14.8d. A failure after
+payment is not refunded. The game measures distance, confirms targets and answers
+conditions.

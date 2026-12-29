@@ -120,7 +120,7 @@ void EffectStore::end(const AssetId& target, const AssetId& effect, EffectEnd re
     }
 }
 
-Done EffectStore::apply(const AssetId& target, const AssetId& effect, const AssetId& source) {
+Done EffectStore::can_apply(const AssetId& target, const AssetId& effect) const {
     if (target.is_null()) return event_reject("effects.target", "The target must not be null.");
     if (depth_ >= max_chain) {
         return event_reject("effects.recursion", "Effects applied each other too many times.");
@@ -128,14 +128,29 @@ Done EffectStore::apply(const AssetId& target, const AssetId& effect, const Asse
     const auto found = core::find_effect_definition(registry_, effect);
     if (!found) return Done::failure(found.error());
     if (const auto valid = found.value()->validate(); !valid) return valid;
-    const auto& definition = found.value();
-    const auto& data = definition->data();
+    const auto& data = found.value()->data();
     for (const auto& action : data.actions) {
         const auto handler = handlers_.find(action.type);
         if (handler == handlers_.end() || !handler->second) {
             return event_reject("effects.handler", "An effect action has no handler.");
         }
     }
+    if (data.stacking == EffectStacking::reject && data.timing != EffectTiming::immediate) {
+        for (const auto& state : active(target)) {
+            if (state.effect_id == effect) {
+                return event_reject("effects.active", "The target already has the effect.");
+            }
+        }
+    }
+    return Done::success();
+}
+
+Done EffectStore::apply(const AssetId& target, const AssetId& effect, const AssetId& source) {
+    if (const auto usable = can_apply(target, effect); !usable) return usable;
+    const auto found = core::find_effect_definition(registry_, effect);
+    if (!found) return Done::failure(found.error());
+    const auto& definition = found.value();
+    const auto& data = definition->data();
     const EffectRef ref{target, source, effect};
     if (data.timing == EffectTiming::immediate) {
         run_actions(target, *definition, EffectPhase::apply, 1);
@@ -144,9 +159,6 @@ Done EffectStore::apply(const AssetId& target, const AssetId& effect, const Asse
     }
 
     if (auto* held = find(target, effect)) {
-        if (data.stacking == EffectStacking::reject) {
-            return event_reject("effects.active", "The target already has the effect.");
-        }
         if (data.stacking != EffectStacking::replace) {
             const auto before = held->state.stacks;
             held->state.source_id = source;

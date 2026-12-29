@@ -63,6 +63,9 @@ public:
     [[nodiscard]] core::Result<void> apply(const core::AssetId& target,
                                            const core::AssetId& effect,
                                            const core::AssetId& source = {});
+    // Success if apply would accept the effect now. Changes nothing.
+    [[nodiscard]] core::Result<void> can_apply(const core::AssetId& target,
+                                               const core::AssetId& effect) const;
     // Removes one effect, dispellable or not.
     [[nodiscard]] core::Result<void> remove(const core::AssetId& target,
                                             const core::AssetId& effect);

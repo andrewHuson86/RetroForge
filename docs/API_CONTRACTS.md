@@ -482,3 +482,24 @@ state of one playthrough, keyed by character instance ID.
   progression notifications.
 - Save the skill document with the progression document, or points and ranks
   disagree.
+
+## Effects (Phase 14.8b)
+
+`engine::EffectStore` owns the active effects of targets, by instance ID. It does
+not touch learned abilities or call the event interpreter.
+
+- A target has one instance of an effect. `stacking` decides what applying it
+  again does. A non-empty `group` replaces other effects of that group.
+- `remove` and `remove_all` end any effect; `dispel` only dispellable ones.
+- Actions are carried out by handlers registered per type;
+  `set_health_effect_handler` adds `health`. A failing handler is reported, and
+  the effect and time still advance.
+- `apply` actions run for a new instance or an added stack; `tick` and `expire`
+  actions on those events; `remove` actions when ended early. Amounts are per
+  stack. `modifiers` sums statistic modifiers; the game adds them to statistics.
+- `update` runs in time order, then by target ID and application order; a tick
+  precedes an expiry. At most 60 000 ms per call.
+- State changes before deliveries. A chain of applications from deliveries stops
+  at 8 (`effects.recursion`). `update`, `serialize` and `load` fail meanwhile.
+- Notifications and trigger categories: applied, changed, ticked, expired and
+  removed (`reason`: `removed`, `dispelled`, `replaced`).

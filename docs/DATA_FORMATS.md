@@ -547,6 +547,30 @@ An `effect_definition` asset adds:
 "active": [...]}}`. Each entry has `target_id`, `effect_id`, `source_id`,
 `stacks`, `remaining_ms`, `next_tick_ms` and `sequence`. Loading runs no actions.
 
+### Spells (implemented in 14.8c)
+
+A `spell_definition` asset adds:
+
+```json
+"spell": {
+  "ability_id": "<id>", "target": "character", "range": 50,
+  "cooldown_ms": 1000, "health_cost": 2,
+  "item_costs": [{"item_id": "<id>", "quantity": 2}],
+  "conditions": [], "effect_ids": ["<id>"], "interaction": ""
+}
+```
+
+- `target` is `self`, `character` or `object`. Object spells name an
+  `interaction` and no effects; the others list effects and no interaction.
+- `ability_id` is an activated ability. Having it is permanent access.
+- `range` 0 is unlimited. Self spells have none.
+
+`SpellStore` saves `{"format_version": 1, "spells": {"grants": [...],
+"cooldowns": [...]}}`. Grants have `caster_id`, `spell_id`, `source_id`,
+`remaining_ms` (0 until revoked) and `charges` (0 unlimited); cooldowns have
+`caster_id`, `spell_id` and `remaining_ms`. Permanent access is saved with the
+skills, not here.
+
 Skill-tree definitions are immutable project data. They contain a stable tree
 ID, named branches/nodes, node prerequisites, unlock costs, rank limits and
 unlock results. Node IDs are stable and unique within their tree. Prerequisites

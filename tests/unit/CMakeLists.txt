@@ -41,6 +41,7 @@ add_executable(retroforge_tests
     test_progression.cpp
     test_skills.cpp
     test_effects.cpp
+    test_spells.cpp
     test_trigger_system.cpp
     test_event_definition.cpp
     test_event_interpreter.cpp

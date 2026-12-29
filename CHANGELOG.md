@@ -158,3 +158,8 @@
 ## 0.1.0 — Phase 14.8b timed and periodic effects
 - Added reusable effect definitions and a runtime effect store with stacking,
   dispelling, expiry, notifications and save/restore.
+
+## 0.1.0 — Phase 14.8c spells
+- Added spell definitions and a runtime spell store with permanent and temporary
+  access, targeting, range, conditions, health and item costs, charges,
+  cooldowns, character effects, world-object interactions and save/restore.

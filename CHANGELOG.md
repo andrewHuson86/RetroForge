@@ -172,3 +172,7 @@
 ## 0.1.0 — Phase 14.9 crafting
 - Added recipe definitions and atomic crafting with tools, costs, requirements,
   capacity limits and notifications. Phase 14 is closed.
+
+## 0.1.0 — Phase 15.1 input abstraction
+- Added gamepad support, input contexts, reassignable player profiles and device
+  routing.

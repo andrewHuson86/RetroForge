@@ -23,6 +23,16 @@ Checks that need a window. Automated tests are run separately with CTest.
   when moving diagonally.
 - Hold a movement key, Alt+Tab away, release it and return. No movement remains.
 
+## Gamepad
+- With a controller plugged in before start, and again plugging it in while
+  running, the console says it connected. The d-pad and left stick move the
+  sprite; slight stick drift does not. The keyboard keeps working.
+- Unplug while holding a direction. The sprite stops and the console says it
+  disconnected. Plug it in again and it moves the sprite again.
+- Hold a direction, Alt+Tab away, release it and return. No movement remains.
+- With two controllers, both move the sprite.
+
 ## Closing
+- The controller's Back (View) button closes the window.
 - Escape closes the window.
 - The window's close button closes it too.

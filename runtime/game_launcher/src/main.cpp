@@ -3,7 +3,7 @@
 #include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
-#include <retroforge/engine/input.hpp>
+#include <retroforge/engine/input_system.hpp>
 #include <retroforge/engine/movement.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/resource_manager.hpp>
@@ -121,16 +121,22 @@ int main()
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
-              << " - pixel-art renderer ready. Move with WASD or arrows; F11 toggles fullscreen; Escape or close to exit.\n";
+              << " - pixel-art renderer ready. Move with WASD, arrows or a gamepad; F11 toggles fullscreen; Escape, gamepad Back or close to exit.\n";
 
+    namespace engine = retroforge::engine;
     bool runtime_failed = false;
     using retroforge::engine::Action;
     using retroforge::engine::WindowEventType;
 
-    retroforge::engine::InputState input;
+    // One input player owns the keyboard and every gamepad.
+    retroforge::engine::InputSystem input;
+    const auto player_one = input.add_player();
+    if (const auto assigned = input.assign(retroforge::engine::keyboard_device, player_one); !assigned) {
+        std::cerr << assigned.error().message << '\n';
+        return 1;
+    }
     retroforge::engine::FixedStepClock clock;
     auto previous = std::chrono::steady_clock::now();
-    namespace engine = retroforge::engine;
     engine::EntityManager entities;
     engine::ComponentManager components{entities};
     engine::CollisionSystem collisions{entities, components};
@@ -181,11 +187,26 @@ int main()
                     std::cerr << toggled.error().message << '\n';
                 }
             } else if (event.type == WindowEventType::key_pressed) {
-                input.key_down(event.key);
+                input.control_down(engine::keyboard_device, engine::Control::of(event.key));
             } else if (event.type == WindowEventType::key_released) {
-                input.key_up(event.key);
+                input.control_up(engine::keyboard_device, engine::Control::of(event.key));
             } else if (event.type == WindowEventType::focus_lost) {
                 input.release_all();
+            } else if (event.type == WindowEventType::gamepad_connected) {
+                input.connect(event.device);
+                if (const auto assigned = input.assign(event.device, player_one); !assigned) {
+                    std::cerr << assigned.error().message << '\n';
+                }
+                std::cout << "Gamepad connected.\n";
+            } else if (event.type == WindowEventType::gamepad_disconnected) {
+                input.disconnect(event.device);
+                std::cout << "Gamepad disconnected.\n";
+            } else if (event.type == WindowEventType::gamepad_button_pressed) {
+                input.control_down(event.device, engine::Control::of(event.button));
+            } else if (event.type == WindowEventType::gamepad_button_released) {
+                input.control_up(event.device, engine::Control::of(event.button));
+            } else if (event.type == WindowEventType::gamepad_axis_moved) {
+                input.axis_moved(event.device, event.axis, event.axis_value);
             }
         }
         if (!window.is_open()) {
@@ -195,14 +216,15 @@ int main()
         const auto now = std::chrono::steady_clock::now();
         const int steps = clock.advance(now - previous);
         previous = now;
+        const auto& actions = *input.actions(player_one);
         for (int step = 0; step < steps; ++step) {
-            if (input.pressed(Action::cancel)) {
+            if (actions.pressed(Action::cancel)) {
                 window.request_close();
             }
-            const int dx = static_cast<int>(input.held(Action::move_right)) -
-                           static_cast<int>(input.held(Action::move_left));
-            const int dy = static_cast<int>(input.held(Action::move_down)) -
-                           static_cast<int>(input.held(Action::move_up));
+            const int dx = static_cast<int>(actions.held(Action::move_right)) -
+                           static_cast<int>(actions.held(Action::move_left));
+            const int dy = static_cast<int>(actions.held(Action::move_down)) -
+                           static_cast<int>(actions.held(Action::move_up));
             components.find<engine::MovementComponent>(hero)->command = {
                 {static_cast<float>(dx), static_cast<float>(dy)}};
             movement.step(clock.step());

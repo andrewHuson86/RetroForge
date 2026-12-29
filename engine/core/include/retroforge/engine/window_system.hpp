@@ -27,7 +27,12 @@ enum class WindowEventType {
     resized,
     key_pressed,
     key_released,
-    focus_lost
+    focus_lost,
+    gamepad_connected,
+    gamepad_disconnected,
+    gamepad_button_pressed,
+    gamepad_button_released,
+    gamepad_axis_moved
 };
 
 struct WindowEvent {
@@ -35,6 +40,11 @@ struct WindowEvent {
     int width{};
     int height{};
     Key key{Key::unknown};
+    // Set for gamepad events. axis_value is in [-1, 1].
+    DeviceId device{};
+    GamepadButton button{GamepadButton::count};
+    GamepadAxis axis{GamepadAxis::count};
+    float axis_value{};
 };
 
 class WindowSystem {
@@ -74,6 +84,7 @@ private:
     int width_{};
     int height_{};
     bool initialized_{};
+    bool gamepads_initialized_{};
     bool open_{};
     bool fullscreen_{};
 };

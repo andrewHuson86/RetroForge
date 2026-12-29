@@ -160,7 +160,14 @@ coordinates or stretch pixels non-uniformly.
 key positions (scancodes) to `Key` values and reports focus loss. `InputState`
 maps keys to actions and has no SDL dependency. `FixedStepClock` turns elapsed
 time into fixed 60 Hz steps. Rendering still happens once per loop iteration,
-without interpolation. Controllers, rebinding and players belong to Phase 15.
+without interpolation.
+
+## Phase 15.1 — Input abstraction
+
+`InputState` maps device controls to actions through bindings. `InputProfile`
+holds a player's bindings per context, and `InputSystem` routes devices to
+players. None of them uses SDL or knows about characters; only `WindowSystem`
+translates SDL events. Human players and character assignment are Phase 15.2.
 
 ## Phase 5.1 — Resource manager
 

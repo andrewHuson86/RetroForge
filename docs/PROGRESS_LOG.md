@@ -1021,3 +1021,32 @@ is unchanged.
 
 **Limitations:** a failure while acting is not refunded. A skill payment can fail
 partway if an inventory listener spends another required cost.
+
+## 2026-12-29 — Phase 14.9 crafting and Phase 14 review
+
+**Branch:** phase-14-9-crafting
+
+**Implemented:** recipe definitions, validators and JSON codec;
+`CraftingService` with `query` and atomic `craft`; `item_crafted` and
+`crafting_failed` notifications and trigger categories; `report_crafting`;
+`tests/unit/test_crafting.cpp` and a trigger test.
+
+**Phase 14 review** (headless; 14.1–14.7 by test names and earlier log entries,
+not a new line-by-line code review; 14.8 as recorded under 14.8d):
+
+- 14.1–14.7 checkpoints have corresponding tests, and they pass.
+- 14.9 checkpoint is covered by the new tests.
+- Open: the 14.8 gaps and unlimited deferred effect loops. In 14.9: no alternate
+  outcomes, equipped tools are not searched, and there is no event action that
+  crafts.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 321/321 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running that binary directly, all
+tests in one process, had one failure: an `SDL_SetHint` for the dummy video
+driver returned false. It passes under CTest.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions on this
+work at commit time. The runtime does not use crafting, so `MANUALTESTS.md` is
+unchanged.

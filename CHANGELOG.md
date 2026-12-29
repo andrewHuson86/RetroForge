@@ -168,3 +168,7 @@
 - Added item use with a result and checks shared with spells, temporary spell
   access from items, rewards and `spell.grant`, spell currency costs, and skill
   node requirements and item and currency costs. Phase 14.8 is closed.
+
+## 0.1.0 — Phase 14.9 crafting
+- Added recipe definitions and atomic crafting with tools, costs, requirements,
+  capacity limits and notifications. Phase 14 is closed.

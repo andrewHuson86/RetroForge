@@ -101,6 +101,16 @@ struct Describe {
                                                                                 : "removed");
         return facts;
     }
+    Facts operator()(const ItemCrafted& n) const {
+        return {TriggerCategory::item_crafted, n.crafter_id, {{"recipe_id", n.recipe_id}}, {}, {}};
+    }
+    Facts operator()(const CraftingFailed& n) const {
+        return {TriggerCategory::crafting_failed,
+                n.crafter_id,
+                {{"recipe_id", n.recipe_id}, {"reason", n.reason}},
+                {},
+                {}};
+    }
     Facts operator()(const ExperienceGained& n) const {
         auto facts = progression_facts(TriggerCategory::experience_gained, n.progression);
         facts.payload["before"] = n.before;

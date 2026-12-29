@@ -113,7 +113,8 @@ public:
     [[nodiscard]] core::Result<void> load(std::string_view serialized);
 
 private:
-    friend class Equipment; // Moves units in and out atomically.
+    friend class Equipment;       // Moves units in and out atomically.
+    friend class CraftingService; // Changes several inventories atomically.
 
     using Stacks = std::vector<ItemInstance>;
 

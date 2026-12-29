@@ -31,6 +31,7 @@ add_library(retroforge_engine STATIC
     src/effects.cpp
     src/spells.cpp
     src/item_use.cpp
+    src/crafting.cpp
     src/event_interpreter.cpp
     src/event_actions.cpp
     src/trigger_system.cpp

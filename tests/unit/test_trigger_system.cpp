@@ -342,3 +342,17 @@ TEST_CASE("Tile interactions dispatch as object_interacted", "[trigger]") {
     game.add(trigger);
     CHECK(game.send(used.value()) == Marks{1});
 }
+
+TEST_CASE("Crafting notifications fire triggers", "[trigger][crafting]") {
+    Game game;
+    auto made = game.trigger(C::item_crafted, 1);
+    made.match.emplace("recipe_id", core::literal(make_id(220)));
+    game.add(made);
+    auto failed = game.trigger(C::crafting_failed, 2);
+    failed.match.emplace("reason", core::literal(std::string("crafting.missing")));
+    game.add(failed);
+    CHECK(game.send(engine::ItemCrafted{game.actor, make_id(220)}) == Marks{1});
+    CHECK(game.send(engine::CraftingFailed{game.actor, make_id(220), "crafting.missing"}) ==
+          Marks{2});
+    CHECK(game.errors.empty());
+}

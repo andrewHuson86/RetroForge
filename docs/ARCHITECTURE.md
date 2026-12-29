@@ -635,19 +635,19 @@ currency costs from a game-provided payer. Weapons do not use this contract.
 
 ### Crafting and object combination (Phase 14.9)
 
-Crafting recipes are immutable, data-driven definitions. A recipe describes
-input item definitions and quantities, output item definitions and quantities,
-optional tool requirements, optional resource/currency costs, and any
-additional conditions. Tool rules distinguish a tool that must merely be
-present from one that is consumed or has durability changed.
+`RecipeDefinition` is immutable project data. `CraftingService` takes a request
+naming the recipe, crafter, source inventories, output inventory and wallet.
+`query` reports shortfalls and changes nothing. Both `query` and `craft` build
+the resulting stacks and balances on copies and check every limit; `craft` then
+commits all inventories and the wallet before any inventory listener or the sink
+runs. The service is a friend of `Inventory` and `Wallet` for this.
 
-Crafting is an atomic inventory/wallet transaction. The crafting service first
-validates the recipe, inputs, tool and costs, then commits all consumption and
-outputs together. If any validation or commit precondition fails, no input,
-tool,
-currency or output state is partially changed. Successful crafts publish a
-typed completion notification that quests, events, UI and other systems may
-observe. Recipe definitions never contain executable C++.
+Tools are searched in the sources in order. A damaged tool is the most worn
+stack that can bear the loss, and stays at zero durability. Equipped items are
+not searched. Conditions, requirements and abilities are answered by handlers
+(`set_quest_requirements`, `set_skill_abilities`). `item_crafted` and
+`crafting_failed` reach triggers; `report_crafting` reports a craft to quests.
+There are no alternate or random outcomes and no crafting save state.
 
 ### Dependency and persistence rules
 

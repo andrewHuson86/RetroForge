@@ -43,6 +43,7 @@ add_executable(retroforge_tests
     test_effects.cpp
     test_spells.cpp
     test_use.cpp
+    test_crafting.cpp
     test_trigger_system.cpp
     test_event_definition.cpp
     test_event_interpreter.cpp

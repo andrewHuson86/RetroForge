@@ -647,35 +647,27 @@ claim that those codecs already exist.
 
 ## Crafting recipe definitions (Phase 14.9)
 
-A crafting recipe is immutable project data with a stable ID. It describes one
-or more required input item definitions and quantities, one or more output
-item definitions and quantities, optional tool requirements, optional costs
-(such as currency or other resources), and optional typed conditions. Tool
-requirements must state whether the tool is only required to be present,
-consumed, or modified (for example, durability loss). Item and currency
-references use stable IDs and are validated before a project is built.
-
-A conceptual recipe payload is:
+A `recipe_definition` asset is the common document with a `recipe` object:
 
 ```json
-{
-  "recipe": {
-    "inputs": [{"item_id": "<uuid>", "quantity": 2}],
-    "outputs": [{"item_id": "<uuid>", "quantity": 1}],
-    "tool": {"item_id": "<uuid>", "mode": "required"},
-    "costs": [{"currency_id": "<uuid>", "amount": 5}],
-    "conditions": []
-  }
+"recipe": {
+  "description": "An axe",
+  "inputs": [{"item_id": "<uuid>", "quantity": 2}],
+  "outputs": [{"item_id": "<uuid>", "quantity": 1}],
+  "tools": [{"item_id": "<uuid>", "mode": "damaged", "durability_loss": 4}],
+  "item_costs": [{"item_id": "<uuid>", "quantity": 1}],
+  "currency_costs": [{"currency_id": "<uuid>", "amount": 5}],
+  "ability_ids": ["<uuid>"],
+  "requirements": [{"type": "world", "key": "forge_lit"}],
+  "conditions": ["at_forge"]
 }
 ```
 
-This is illustrative, not a frozen schema. The final format must define whether
-a recipe can have multiple alternative input sets, how tools are selected when
-multiple matching instances exist, and how costs and tool durability are
-represented. Runtime crafting does not mutate recipe definitions. Execution
-must validate all requirements and commit input consumption, tool changes,
-costs and outputs atomically; a failed craft leaves all affected runtime data
-unchanged. Successful crafting publishes a typed completion notification.
+`mode` is `retained`, `consumed` or `damaged`; only `damaged` has a positive
+`durability_loss`, and its item needs durability. Inputs total at least two
+units and there is at least one output. An item is at most one of an input, a
+tool or an item cost; an output may repeat any of them. Repeated IDs are
+rejected. `requirements` use the quest requirement form.
 
 ## Event and trigger definitions (Phase 14.3–14.5)
 

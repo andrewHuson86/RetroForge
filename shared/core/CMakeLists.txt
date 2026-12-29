@@ -25,6 +25,7 @@ add_library(retroforge_core STATIC
     src/skill_definition.cpp
     src/effect_definition.cpp
     src/spell_definition.cpp
+    src/recipe_definition.cpp
     src/event_definition.cpp
     src/event_codec.cpp
 )

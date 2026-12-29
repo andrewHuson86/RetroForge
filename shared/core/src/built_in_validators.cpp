@@ -42,6 +42,7 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::skill_tree_definition:
     case AssetKind::effect_definition:
     case AssetKind::spell_definition:
+    case AssetKind::recipe_definition:
         return true;
     case AssetKind::unknown:
         return false;

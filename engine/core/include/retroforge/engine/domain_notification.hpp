@@ -160,6 +160,16 @@ struct EffectRemoved {
     EffectEnd reason{EffectEnd::removed};
 };
 
+struct ItemCrafted {
+    core::AssetId crafter_id{};
+    core::AssetId recipe_id{};
+};
+struct CraftingFailed {
+    core::AssetId crafter_id{};
+    core::AssetId recipe_id{};
+    std::string reason; // An error code, such as "crafting.missing".
+};
+
 // Something that happened in any other system: areas, interactions, containers,
 // items, entities, locations, timers, dialogue, events, the game, maps and
 // variables. fields holds the category's payload fields other than "actor_id";
@@ -176,7 +186,7 @@ using DomainNotification =
                  QuestStepCompleted, QuestCompleted, QuestFailed, QuestAbandoned,
                  ExperienceGained, LevelChanged, ProgressionRewardGranted,
                  SkillNodeLearned, AbilityLearned, GameplayNotification,
-                 EffectApplied, EffectChanged, EffectTicked, EffectExpired, EffectRemoved>;
+                 EffectApplied, EffectChanged, EffectTicked, EffectExpired, EffectRemoved, ItemCrafted, CraftingFailed>;
 
 // Receives notifications from gameplay systems.
 class IDomainNotificationSink {

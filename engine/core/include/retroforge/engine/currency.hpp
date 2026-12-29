@@ -68,6 +68,8 @@ public:
     [[nodiscard]] core::Result<void> load(std::string_view serialized);
 
 private:
+    friend class CraftingService; // Takes several currencies atomically.
+
     using Amounts = std::map<core::AssetId, std::uint64_t>;
 
     [[nodiscard]] core::Result<void> check(const core::AssetId& currency_id, std::uint64_t amount,

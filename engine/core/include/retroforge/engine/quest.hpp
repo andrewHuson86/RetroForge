@@ -102,6 +102,12 @@ public:
     // Replaces any handler for the type; an empty handler removes it.
     void set_reward_handler(const std::string& type, QuestRewardHandler handler);
 
+    // Whether the owner meets every requirement now.
+    [[nodiscard]] bool meets(const core::AssetId& owner,
+                             const std::vector<core::QuestRequirement>& requirements) const {
+        return met(owner, requirements);
+    }
+
     // Whether offer would succeed.
     [[nodiscard]] core::Result<bool> is_available(const core::AssetId& owner,
                                                   const core::AssetId& definition_id) const;

@@ -1,6 +1,7 @@
 #include <retroforge/core/spell_definition.hpp>
 
 #include <retroforge/core/asset_registry.hpp>
+#include <retroforge/core/currency_definition.hpp>
 #include <retroforge/core/item_definition.hpp>
 #include <retroforge/core/json_asset_definition_codec.hpp>
 #include <retroforge/core/skill_definition.hpp>
@@ -78,6 +79,19 @@ bool read_spell(const Json& object, SpellData& data) {
             }
         }
     }
+    if (object.contains("currency_costs")) {
+        if (!object["currency_costs"].is_array()) return false;
+        for (const auto& entry : object["currency_costs"]) {
+            AssetId currency;
+            if (!entry.is_object() || !entry.contains("currency_id") ||
+                !read_id(entry["currency_id"], currency) || !entry.contains("amount") ||
+                !entry["amount"].is_number_unsigned() ||
+                !data.currency_costs.emplace(currency, entry["amount"].get<std::uint64_t>())
+                     .second) {
+                return false;
+            }
+        }
+    }
     if (object.contains("conditions")) {
         if (!object["conditions"].is_array()) return false;
         for (const auto& entry : object["conditions"]) {
@@ -126,6 +140,9 @@ Result<void> SpellDefinition::validate() const {
         if (item.is_null() || quantity == 0 || quantity > max_spell_cost) {
             return reject("An item cost is invalid.");
         }
+    }
+    for (const auto& [currency, amount] : data_.currency_costs) {
+        if (currency.is_null() || amount == 0) return reject("A currency cost is invalid.");
     }
     std::set<std::string> conditions;
     for (const auto& condition : data_.conditions) {
@@ -179,6 +196,10 @@ Result<void> check_spell_references(const SpellData& data, const AssetRegistry& 
         const auto found = find_item_definition(registry, item);
         if (!found) return Done::failure(found.error());
     }
+    for (const auto& [currency, amount] : data.currency_costs) {
+        const auto found = find_currency_definition(registry, currency);
+        if (!found) return Done::failure(found.error());
+    }
     return Done::success();
 }
 
@@ -220,6 +241,10 @@ Result<std::string> JsonSpellDefinitionCodec::serialize(const AssetDefinition& d
     for (const auto& [item, quantity] : data.item_costs) {
         costs.push_back({{"item_id", item.to_string()}, {"quantity", quantity}});
     }
+    Json money = Json::array();
+    for (const auto& [currency, amount] : data.currency_costs) {
+        money.push_back({{"currency_id", currency.to_string()}, {"amount", amount}});
+    }
     Json effects = Json::array();
     for (const auto& effect : data.effects) effects.push_back(effect.to_string());
     Json document = Json::parse(envelope.value());
@@ -230,6 +255,7 @@ Result<std::string> JsonSpellDefinitionCodec::serialize(const AssetDefinition& d
         {"cooldown_ms", data.cooldown_ms},
         {"health_cost", data.health_cost},
         {"item_costs", std::move(costs)},
+        {"currency_costs", std::move(money)},
         {"conditions", data.conditions},
         {"effect_ids", std::move(effects)},
         {"interaction", data.interaction}};

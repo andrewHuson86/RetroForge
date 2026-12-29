@@ -30,6 +30,7 @@ add_library(retroforge_engine STATIC
     src/skills.cpp
     src/effects.cpp
     src/spells.cpp
+    src/item_use.cpp
     src/event_interpreter.cpp
     src/event_actions.cpp
     src/trigger_system.cpp

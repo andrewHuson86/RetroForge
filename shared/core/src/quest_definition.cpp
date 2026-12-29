@@ -9,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "requirement_json.hpp"
+
 namespace retroforge::core {
 namespace {
 
@@ -43,23 +45,9 @@ bool ordered(const std::optional<std::int64_t>& low, const std::optional<std::in
     return !low || !high || *low <= *high;
 }
 
-bool valid_requirement(const QuestRequirement& need) {
-    if (!known(need.type, requirement_names) || !known(need.status, status_names) ||
-        !ordered(need.minimum, need.maximum)) {
-        return false;
-    }
-    switch (need.type) {
-    case QuestRequirementType::quest_status: return !need.target.is_null();
-    case QuestRequirementType::item:
-        return !need.target.is_null() && need.minimum && *need.minimum > 0;
-    case QuestRequirementType::statistic:
-        return !blank(need.key) && (need.minimum || need.maximum);
-    case QuestRequirementType::reputation:
-        return !need.target.is_null() && (need.minimum || need.maximum || need.level);
-    case QuestRequirementType::world: return !blank(need.key);
-    }
-    return false;
-}
+using detail::read_requirement;
+using detail::valid_requirement;
+using detail::write_requirements;
 
 bool valid_objective(const QuestObjective& objective) {
     if (blank(objective.id) || !known(objective.type, objective_names) ||
@@ -85,6 +73,10 @@ bool valid_reward(const QuestReward& reward) {
                reward.amount <= std::numeric_limits<std::uint32_t>::max();
     }
     if (reward.type == "currency") return !reward.target.is_null() && reward.amount > 0;
+    if (reward.type == "spell_timed" || reward.type == "spell_charges") {
+        return !reward.target.is_null() && reward.amount > 0 &&
+               reward.amount <= std::numeric_limits<std::uint32_t>::max();
+    }
     if (reward.type == "statistic") return !blank(reward.key) && reward.amount != 0;
     if (reward.type == "reputation") return !reward.target.is_null() && reward.amount != 0;
     return true;
@@ -101,17 +93,6 @@ void put_common(Json& object, const AssetId& target, const std::string& key,
     if (maximum) object["maximum"] = *maximum;
     if (level) object["level"] = *level;
     object["status"] = status_names[static_cast<std::size_t>(status)];
-}
-
-Json write_requirements(const std::vector<QuestRequirement>& requirements) {
-    Json array = Json::array();
-    for (const auto& need : requirements) {
-        Json object = {{"type", requirement_names[static_cast<std::size_t>(need.type)]}};
-        put_common(object, need.target, need.key, need.minimum, need.maximum, need.level,
-                   need.status);
-        array.push_back(std::move(object));
-    }
-    return array;
 }
 
 Json write_data(const QuestData& data) {
@@ -251,11 +232,6 @@ bool read_common(const Json& object, Target& output) {
            read_name(object, "status", status_names, output.status);
 }
 
-bool read_requirement(const Json& object, QuestRequirement& need) {
-    return object.contains("type") && read_name(object, "type", requirement_names, need.type) &&
-           read_common(object, need);
-}
-
 bool read_objective(const Json& object, QuestObjective& objective) {
     return read(object, "id", objective.id) &&
            read(object, "description", objective.description) && object.contains("type") &&
@@ -292,6 +268,44 @@ bool read_data(const Json& object, QuestData& data) {
 }
 
 } // namespace
+
+namespace detail {
+
+bool valid_requirement(const QuestRequirement& need) {
+    if (!known(need.type, requirement_names) || !known(need.status, status_names) ||
+        !ordered(need.minimum, need.maximum)) {
+        return false;
+    }
+    switch (need.type) {
+    case QuestRequirementType::quest_status: return !need.target.is_null();
+    case QuestRequirementType::item:
+        return !need.target.is_null() && need.minimum && *need.minimum > 0;
+    case QuestRequirementType::statistic:
+        return !blank(need.key) && (need.minimum || need.maximum);
+    case QuestRequirementType::reputation:
+        return !need.target.is_null() && (need.minimum || need.maximum || need.level);
+    case QuestRequirementType::world: return !blank(need.key);
+    }
+    return false;
+}
+
+Json write_requirements(const std::vector<QuestRequirement>& requirements) {
+    Json array = Json::array();
+    for (const auto& need : requirements) {
+        Json object = {{"type", requirement_names[static_cast<std::size_t>(need.type)]}};
+        put_common(object, need.target, need.key, need.minimum, need.maximum, need.level,
+                   need.status);
+        array.push_back(std::move(object));
+    }
+    return array;
+}
+
+bool read_requirement(const Json& object, QuestRequirement& need) {
+    return object.contains("type") && read_name(object, "type", requirement_names, need.type) &&
+           read_common(object, need);
+}
+
+} // namespace detail
 
 Result<void> validate_quest_data(const QuestData& data) {
     for (const auto& need : data.requirements) {

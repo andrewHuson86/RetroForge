@@ -14,6 +14,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace retroforge::engine {
 
@@ -27,6 +28,12 @@ struct SkillState {
 // Answers a node's condition. It must not throw.
 using SkillConditionHandler =
     std::function<bool(const core::AssetId& character, const std::string& condition)>;
+
+// Whether the character meets a node's requirements. It must not throw.
+using SkillRequirementHandler = std::function<bool(
+    const core::AssetId& character, const std::vector<core::QuestRequirement>& requirements)>;
+// The character and wallet that pay a node's item and currency costs.
+using SkillPayerHandler = std::function<QuestRewardTarget(const core::AssetId& character)>;
 
 // Learned skills and abilities of the characters in one playthrough, by
 // character instance ID. All learning is permanent. A failed operation changes
@@ -44,11 +51,21 @@ public:
     // Without a handler, no condition is met.
     void set_condition_handler(SkillConditionHandler handler) { condition_ = std::move(handler); }
 
+    // Without a handler, no requirement is met. See set_quest_requirements.
+    void set_requirement_handler(SkillRequirementHandler handler) {
+        requirements_ = std::move(handler);
+    }
+    // Needed to learn nodes with item or currency costs.
+    void set_payer_handler(SkillPayerHandler handler) { payer_ = std::move(handler); }
+
     // Success if the next rank of the node could be learned now.
     [[nodiscard]] core::Result<void> can_learn_node(const core::AssetId& character,
                                                     const core::AssetId& tree,
                                                     const std::string& node) const;
-    // Learns the next rank and spends its skill points.
+    // Learns the next rank and spends its skill points, items and currency. An
+    // inventory listener must not spend the other costs during payment; a
+    // failure there is returned without a refund. Fails if called during a
+    // payment.
     [[nodiscard]] core::Result<void> learn_node(const core::AssetId& character,
                                                 const core::AssetId& tree,
                                                 const std::string& node);
@@ -75,10 +92,17 @@ private:
     ProgressionStore& progression_;
     IDomainNotificationSink* sink_{};
     SkillConditionHandler condition_;
+    SkillRequirementHandler requirements_;
+    SkillPayerHandler payer_;
+    bool paying_{};
     std::map<core::AssetId, SkillState> states_;
     std::deque<DomainNotification> pending_;
     bool flushing_{};
 };
+
+// Answers node requirements as quests answer theirs. The log must outlive the
+// skill store.
+void set_quest_requirements(SkillStore& skills, const QuestLog& log);
 
 // Level rewards, quest rewards and the "ability.grant" action of type "ability"
 // grant the target ability. The skill store must outlive the others.

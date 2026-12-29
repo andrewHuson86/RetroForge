@@ -522,7 +522,11 @@ adds `skill_tree` with `branches` (names) and `nodes`: `id`, `branch`,
 `SkillStore` saves `{"format_version": 1, "skills": {"characters": [...]}}`;
 each character has `character_id`, `trees` (`tree_id`, `ranks`) and `abilities`
 (IDs granted directly). Loading rejects unknown nodes and ranks above the
-maximum. The rest of this section describes the planned design.
+maximum. The later paragraphs on skill trees describe the planned design.
+
+Added in 14.8d, all optional per node: `requirements` (the quest requirement
+form), `item_costs` (`item_id`, `quantity`) and `currency_costs`
+(`currency_id`, `amount` in base units). Costs are paid for each rank.
 
 ### Effects (implemented in 14.8b)
 
@@ -570,6 +574,26 @@ A `spell_definition` asset adds:
 `remaining_ms` (0 until revoked) and `charges` (0 unlimited); cooldowns have
 `caster_id`, `spell_id` and `remaining_ms`. Permanent access is saved with the
 skills, not here.
+
+### Shared use and item use (implemented in 14.8d)
+
+A spell may also have `currency_costs` (`currency_id`, `amount`). A usable item
+may add:
+
+```json
+"use": {
+  "target": "self", "range": 0, "conditions": [], "effect_ids": ["<id>"],
+  "spells": [{"spell_id": "<id>", "duration_ms": 0, "charges": 2}],
+  "interaction": ""
+}
+```
+
+All fields are required. `self` and `character` uses need effects or spells;
+`object` uses need an interaction only. `consumable` takes one unit per use.
+
+Level and quest rewards of type `spell_timed` or `spell_charges` take the spell
+as `target` and milliseconds or casts as `amount`. The `spell.grant` action takes
+`spell` and optional `duration_ms`, `charges` and `source`.
 
 Skill-tree definitions are immutable project data. They contain a stable tree
 ID, named branches/nodes, node prerequisites, unlock costs, rank limits and

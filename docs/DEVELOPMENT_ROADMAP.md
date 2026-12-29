@@ -28,7 +28,7 @@ Detailed design and original prompts are in `README.md`.
 | 14.5 | Trigger matching, lifecycle and dispatch | Done |
 | 14.6 | Reputation/quest/event integration and persistence | Done |
 | 14.7 | Character experience and level progression | Done |
-| 14.8 | Skill trees, abilities, spells and spell effects | |
+| 14.8 | Skill trees, abilities, spells and spell effects | Done |
 | 14.9 | Crafting and object combination | |
 | 15 | Controllers, rebinding and multiplayer | |
 | 16 | UI and menus | |

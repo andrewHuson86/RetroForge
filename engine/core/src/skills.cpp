@@ -82,6 +82,12 @@ Done SkillStore::can_learn_node(const AssetId& character, const AssetId& tree_id
             return event_reject("skills.condition", "A condition of the node is not met.");
         }
     }
+    if (!node->requirements.empty()) {
+        const auto requirements = requirements_; // It may replace itself.
+        if (!requirements || !requirements(character, node->requirements)) {
+            return event_reject("skills.requirement", "A requirement of the node is not met.");
+        }
+    }
     const auto* progression = progression_.find(character);
     if (!progression) {
         return event_reject("skills.unknown", "The character has no progression.");
@@ -102,17 +108,49 @@ Done SkillStore::can_learn_node(const AssetId& character, const AssetId& tree_id
     if (progression->skill_points < static_cast<std::int64_t>(node->cost)) {
         return event_reject("skills.points", "Not enough skill points.");
     }
+    if (!node->item_costs.empty() || !node->currency_costs.empty()) {
+        const auto payer = payer_ ? payer_(character) : QuestRewardTarget{};
+        const auto unpaid = [] {
+            return event_reject("skills.cost", "The character cannot pay the cost.");
+        };
+        for (const auto& [item, quantity] : node->item_costs) {
+            if (!payer.character || payer.character->inventory().count(item) < quantity) {
+                return unpaid();
+            }
+        }
+        for (const auto& [currency, amount] : node->currency_costs) {
+            if (!payer.wallet || payer.wallet->balance(currency) < amount) return unpaid();
+        }
+    }
     return Done::success();
 }
 
 Done SkillStore::learn_node(const AssetId& character, const AssetId& tree_id,
                             const std::string& node_id) {
+    if (paying_) return event_reject("skills.busy", "A node is being paid for.");
     if (const auto allowed = can_learn_node(character, tree_id, node_id); !allowed) {
         return allowed;
     }
     const auto tree = usable(registry_, tree_id);
     const auto* node = tree.value()->node(node_id);
     const bool had = has_ability(character, node->ability);
+    if (!node->item_costs.empty() || !node->currency_costs.empty()) {
+        const auto payer = payer_ ? payer_(character) : QuestRewardTarget{};
+        paying_ = true;
+        Done paid = Done::success();
+        for (const auto& [item, quantity] : node->item_costs) {
+            if (!paid) break;
+            paid = payer.character ? payer.character->inventory().remove_item(item, quantity)
+                                   : event_reject("skills.cost", "The payer is gone.");
+        }
+        for (const auto& [currency, amount] : node->currency_costs) {
+            if (!paid) break;
+            paid = payer.wallet ? payer.wallet->remove(currency, amount)
+                                : event_reject("skills.cost", "The payer is gone.");
+        }
+        paying_ = false;
+        if (!paid) return paid;
+    }
     if (node->cost > 0) {
         if (const auto spent = progression_.spend_skill_points(character, node->cost); !spent) {
             return spent;
@@ -226,6 +264,12 @@ Done SkillStore::load(std::string_view serialized) {
     }
     states_.swap(states);
     return Done::success();
+}
+
+void set_quest_requirements(SkillStore& skills, const QuestLog& log) {
+    skills.set_requirement_handler([&log](const auto& character, const auto& requirements) {
+        return log.meets(character, requirements);
+    });
 }
 
 void set_ability_reward_handler(ProgressionStore& progression, SkillStore& skills) {

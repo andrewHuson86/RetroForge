@@ -623,8 +623,15 @@ Spells (14.8c): permanent access is the spell's ability in `SkillStore`;
 `SpellStore` holds only temporary grants and cooldowns. A cast is validated in
 full, then pays, then acts, and a rejected cast changes nothing. A failure while
 acting is returned without a refund. The game measures distance, checks that a
-target exists, answers conditions and handles object interactions. Usable items
-do not use this contract yet.
+target exists, answers conditions and handles object interactions.
+
+Shared use (14.8d): spells and usable items return `UseResult` and validate
+target, range, conditions, effects and object interactions through one internal
+check. `ItemUser` uses held items and has no saved state. Events
+(`spell.grant`), rewards (`spell_timed`, `spell_charges`) and items lend spells
+through `SpellStore`. Spell currency costs come from a game-provided wallet.
+Skill nodes reuse quest requirements (answered by `QuestLog`) and take item and
+currency costs from a game-provided payer. Weapons do not use this contract.
 
 ### Crafting and object combination (Phase 14.9)
 

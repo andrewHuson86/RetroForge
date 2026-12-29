@@ -37,6 +37,10 @@ bool valid_reward(const LevelReward& reward) {
         return !reward.target.is_null() && reward.amount > 0 &&
                reward.amount <= std::numeric_limits<std::uint32_t>::max();
     }
+    if (reward.type == "spell_timed" || reward.type == "spell_charges") {
+        return !reward.target.is_null() && reward.amount > 0 &&
+               reward.amount <= std::numeric_limits<std::uint32_t>::max();
+    }
     if (reward.type == "statistic") return !blank(reward.key) && reward.amount != 0;
     if (reward.type == "reputation") return !reward.target.is_null() && reward.amount != 0;
     return true; // The registered handler decides.
@@ -170,6 +174,9 @@ Result<void> check_progression_references(const ProgressionData& data,
         if (reward.type == "item") kind = AssetKind::item_definition;
         if (reward.type == "currency") kind = AssetKind::currency_definition;
         if (reward.type == "reputation") kind = AssetKind::reputation_definition;
+        if (reward.type == "spell_timed" || reward.type == "spell_charges") {
+            kind = AssetKind::spell_definition;
+        }
         if (kind == AssetKind::unknown) continue;
         const auto asset = registry.find(reward.target);
         if (!asset || asset.value()->kind() != kind) {

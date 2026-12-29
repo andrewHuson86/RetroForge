@@ -503,3 +503,19 @@ not touch learned abilities or call the event interpreter.
   at 8 (`effects.recursion`). `update`, `serialize` and `load` fail meanwhile.
 - Notifications and trigger categories: applied, changed, ticked, expired and
   removed (`reason`: `removed`, `dispelled`, `replaced`).
+
+## Shared use and costs (Phase 14.8d)
+
+- `SpellStore::cast` and `ItemUser::use` return `UseResult`. A rejected use
+  changes nothing; a failure while acting is returned without a refund. Error
+  codes start with `spells.` or `items.`.
+- `ItemUser` needs its own condition and object handlers. It publishes
+  `item_used` (`item_id`, `quantity`) after success.
+- A grant replaces the grant of that spell from the same source. Items use their
+  definition ID as the source; rewards use the spell ID.
+- `SpellStore::set_wallet_handler` supplies the wallet for currency costs.
+- `set_quest_requirements` answers node requirements from a `QuestLog`;
+  `SkillStore::set_payer_handler` supplies who pays item and currency costs.
+  Without them such nodes cannot be learned.
+- `set_spell_reward_handlers` and `set_spell_action_handlers` add the rewards
+  and `spell.grant`.

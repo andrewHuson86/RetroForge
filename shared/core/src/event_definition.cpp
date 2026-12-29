@@ -503,6 +503,7 @@ ActionSchemas standard_action_schemas() {
     const auto animation = asset(AssetKind::animation);
     const auto reputation = asset(AssetKind::reputation_definition);
     const auto ability = asset(AssetKind::ability_definition);
+    const auto spell = asset(AssetKind::spell_definition);
 
     return {
         {"message.show", {{{"text", text}}, {}}},
@@ -526,6 +527,9 @@ ActionSchemas standard_action_schemas() {
          {{{"amount", optional(integer)}, {"rule", optional(text)}, {"delivery", optional(id)}},
           {}}},
         {"ability.grant", {{{"ability", ability}}, {}}},
+        {"spell.grant",
+         {{{"spell", spell}, {"duration_ms", optional(integer)}, {"charges", optional(integer)},
+           {"source", optional(id)}}, {}}},
         {"quest.offer", {{{"quest", quest}}, T::id}},
         {"quest.activate", {{{"instance", id}}, {}}},
         {"quest.progress",

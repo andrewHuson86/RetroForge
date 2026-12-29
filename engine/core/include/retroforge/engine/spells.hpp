@@ -3,8 +3,10 @@
 #include <retroforge/core/asset_registry.hpp>
 #include <retroforge/core/spell_definition.hpp>
 #include <retroforge/engine/character.hpp>
+#include <retroforge/engine/currency.hpp>
 #include <retroforge/engine/effects.hpp>
 #include <retroforge/engine/skills.hpp>
+#include <retroforge/engine/use.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -27,20 +29,11 @@ struct SpellRequest {
     std::uint32_t distance{}; // Measured by the game, in range units.
 };
 
-// What a successful cast did.
-struct SpellResult {
-    core::AssetId spell{};
-    core::AssetId caster{};
-    core::AssetId target{};
-    core::AssetId source{}; // Of the temporary access used; null if permanent.
-};
-
-// Answers a spell's condition. It must not throw.
-using SpellConditionHandler =
-    std::function<bool(const core::AssetId& caster, const std::string& condition)>;
-// Checks or performs an interaction with a world object. It must not throw.
-using SpellObjectHandler = std::function<core::Result<void>(
-    const SpellResult& use, const std::string& interaction)>;
+using SpellResult = UseResult;
+using SpellConditionHandler = UseConditionHandler;
+using SpellObjectHandler = UseObjectHandler;
+// The wallet paying a caster's currency costs; null if they have none.
+using SpellWalletHandler = std::function<Wallet*(const core::AssetId& caster)>;
 
 // Spell access, cooldowns and casting in one playthrough. Permanent access is
 // the spell's ability in the skill store and is not held here. The registry and
@@ -59,6 +52,9 @@ public:
         check_object_ = std::move(check);
         perform_object_ = std::move(perform);
     }
+
+    // Needed to cast spells with currency costs.
+    void set_wallet_handler(SpellWalletHandler handler) { wallet_ = std::move(handler); }
 
     // Replaces any grant of the spell by the same source.
     [[nodiscard]] core::Result<void> grant_temporary(const core::AssetId& caster,
@@ -106,9 +102,19 @@ private:
     SpellConditionHandler condition_;
     SpellObjectHandler check_object_;
     SpellObjectHandler perform_object_;
+    SpellWalletHandler wallet_;
     std::map<Key, Grants> grants_;
     std::map<Key, std::uint32_t> cooldowns_;
     bool casting_{};
 };
+
+// Quest and level rewards of types "spell_timed" (amount in milliseconds) and
+// "spell_charges" (amount in casts) grant temporary access to the target spell,
+// with the spell as the source, so a later reward replaces an earlier one. The
+// "spell.grant" action grants it to the actor; without a source, the spell is
+// the source. The spell store must outlive the others.
+void set_spell_reward_handlers(QuestLog& log, SpellStore& spells);
+void set_spell_reward_handlers(ProgressionStore& progression, SpellStore& spells);
+void set_spell_action_handlers(EventInterpreter& events, SpellStore& spells);
 
 } // namespace retroforge::engine

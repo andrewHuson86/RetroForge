@@ -1,6 +1,9 @@
 #include <retroforge/core/skill_definition.hpp>
 
 #include <retroforge/core/asset_registry.hpp>
+#include <retroforge/core/currency_definition.hpp>
+#include <retroforge/core/item_definition.hpp>
+#include <retroforge/core/reputation_definition.hpp>
 #include <retroforge/core/json_asset_definition_codec.hpp>
 #include <retroforge/core/progression_definition.hpp>
 
@@ -10,6 +13,8 @@
 #include <set>
 
 #include <nlohmann/json.hpp>
+
+#include "requirement_json.hpp"
 
 namespace retroforge::core {
 namespace {
@@ -77,6 +82,45 @@ bool read_text(const Json& object, const char* key, std::string& output) {
     return true;
 }
 
+// Each entry is {"<id_key>": ..., "<count_key>": positive integer}.
+template <typename Count>
+bool read_costs(const Json& node, const char* key, const char* id_key, const char* count_key,
+                std::map<AssetId, Count>& output) {
+    const auto list = node.find(key);
+    if (list == node.end()) return true;
+    if (!list->is_array()) return false;
+    for (const auto& entry : *list) {
+        std::string text;
+        if (!entry.is_object() || !read_text(entry, id_key, text) || !entry.contains(count_key) ||
+            !entry[count_key].is_number_unsigned() ||
+            entry[count_key].template get<std::uint64_t>() > std::numeric_limits<Count>::max()) {
+            return false;
+        }
+        const auto id = AssetId::parse(text);
+        if (!id ||
+            !output.emplace(id.value(), entry[count_key].template get<Count>()).second) {
+            return false;
+        }
+    }
+    return true;
+}
+
+template <typename Count>
+Json write_costs(const std::map<AssetId, Count>& costs, const char* id_key,
+                 const char* count_key) {
+    Json list = Json::array();
+    for (const auto& [id, count] : costs) {
+        list.push_back({{id_key, id.to_string()}, {count_key, count}});
+    }
+    return list;
+}
+
+template <typename Count> bool valid_costs(const std::map<AssetId, Count>& costs) {
+    return std::all_of(costs.begin(), costs.end(), [](const auto& cost) {
+        return !cost.first.is_null() && cost.second > 0;
+    });
+}
+
 bool read_tree(const Json& object, SkillTreeData& data) {
     if (!object.is_object() || !object.contains("branches") || !object["branches"].is_array() ||
         !object.contains("nodes") || !object["nodes"].is_array()) {
@@ -118,6 +162,18 @@ bool read_tree(const Json& object, SkillTreeData& data) {
             const auto id = AssetId::parse(text);
             if (!id) return false;
             node.ability = id.value();
+        }
+        if (entry.contains("requirements")) {
+            if (!entry["requirements"].is_array()) return false;
+            for (const auto& value : entry["requirements"]) {
+                QuestRequirement need;
+                if (!value.is_object() || !detail::read_requirement(value, need)) return false;
+                node.requirements.push_back(std::move(need));
+            }
+        }
+        if (!read_costs(entry, "item_costs", "item_id", "quantity", node.item_costs) ||
+            !read_costs(entry, "currency_costs", "currency_id", "amount", node.currency_costs)) {
+            return false;
         }
         data.nodes.push_back(std::move(node));
     }
@@ -198,7 +254,10 @@ Result<void> SkillTreeDefinition::validate() const {
             entry.max_rank == 0 || entry.level == 0 ||
             std::find(data_.branches.begin(), data_.branches.end(), entry.branch) ==
                 data_.branches.end() ||
-            !unique_names(entry.conditions)) {
+            !unique_names(entry.conditions) || !valid_costs(entry.item_costs) ||
+            !valid_costs(entry.currency_costs) ||
+            !std::all_of(entry.requirements.begin(), entry.requirements.end(),
+                         detail::valid_requirement)) {
             return reject("invalid_skill_node", "A skill node is invalid.");
         }
     }
@@ -243,6 +302,30 @@ Result<void> check_skill_tree_references(const SkillTreeData& data,
     for (const auto& node : data.nodes) {
         if (node.level > reachable) {
             return reject("unreachable_level", "No progression reaches a node's level.");
+        }
+        const Error broken{ErrorCategory::invalid_argument, "invalid_reference",
+                           "A node requirement or cost target is missing."};
+        for (const auto& need : node.requirements) {
+            if (need.type == QuestRequirementType::quest_status &&
+                !find_quest_definition(registry, need.target)) {
+                return Result<void>::failure(broken);
+            }
+            if (need.type == QuestRequirementType::item &&
+                !find_item_definition(registry, need.target)) {
+                return Result<void>::failure(broken);
+            }
+            if (need.type == QuestRequirementType::reputation &&
+                !find_reputation_definition(registry, need.target)) {
+                return Result<void>::failure(broken);
+            }
+        }
+        for (const auto& [item, quantity] : node.item_costs) {
+            if (!find_item_definition(registry, item)) return Result<void>::failure(broken);
+        }
+        for (const auto& [currency, amount] : node.currency_costs) {
+            if (!find_currency_definition(registry, currency)) {
+                return Result<void>::failure(broken);
+            }
         }
         if (node.ability.is_null()) continue;
         const auto ability = find_ability_definition(registry, node.ability);
@@ -340,6 +423,9 @@ Result<std::string> JsonSkillTreeDefinitionCodec::serialize(
                       {"level", node.level},
                       {"prerequisites", std::move(prerequisites)},
                       {"conditions", node.conditions}};
+        entry["requirements"] = detail::write_requirements(node.requirements);
+        entry["item_costs"] = write_costs(node.item_costs, "item_id", "quantity");
+        entry["currency_costs"] = write_costs(node.currency_costs, "currency_id", "amount");
         if (!node.ability.is_null()) entry["ability"] = node.ability.to_string();
         nodes.push_back(std::move(entry));
     }

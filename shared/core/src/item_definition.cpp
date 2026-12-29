@@ -1,11 +1,14 @@
 #include <retroforge/core/item_definition.hpp>
 
 #include <retroforge/core/asset_registry.hpp>
+#include <retroforge/core/effect_definition.hpp>
+#include <retroforge/core/spell_definition.hpp>
 #include <retroforge/core/json_asset_definition_codec.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <set>
 
 #include "property_json.hpp"
 
@@ -58,7 +61,96 @@ bool read_string(const Json& object, const char* key, std::string& output) {
     return true;
 }
 
+constexpr const char* use_targets[] = {"self", "character", "object"};
+
+bool read_id(const Json& object, const char* key, AssetId& output) {
+    std::string text;
+    if (!read_string(object, key, text)) return false;
+    const auto id = AssetId::parse(text);
+    if (!id) return false;
+    output = id.value();
+    return true;
+}
+
+bool read_use(const Json& object, ItemUseData& use) {
+    std::string target;
+    if (!object.is_object() || !read_string(object, "target", target) ||
+        !read_u32(object, "range", use.range) || !object.contains("conditions") ||
+        !object["conditions"].is_array() || !object.contains("effect_ids") ||
+        !object["effect_ids"].is_array() || !object.contains("spells") ||
+        !object["spells"].is_array() || !read_string(object, "interaction", use.interaction)) {
+        return false;
+    }
+    std::size_t index = 0;
+    while (index < std::size(use_targets) && target != use_targets[index]) ++index;
+    if (index == std::size(use_targets)) return false;
+    use.target = static_cast<UseTarget>(index);
+    for (const auto& entry : object["conditions"]) {
+        if (!entry.is_string()) return false;
+        use.conditions.push_back(entry.get<std::string>());
+    }
+    for (const auto& entry : object["effect_ids"]) {
+        if (!entry.is_string()) return false;
+        const auto id = AssetId::parse(entry.get<std::string>());
+        if (!id) return false;
+        use.effects.push_back(id.value());
+    }
+    for (const auto& entry : object["spells"]) {
+        ItemSpellGrant grant;
+        if (!entry.is_object() || !read_id(entry, "spell_id", grant.spell) ||
+            !read_u32(entry, "duration_ms", grant.duration_ms) ||
+            !read_u32(entry, "charges", grant.charges)) {
+            return false;
+        }
+        use.spells.push_back(grant);
+    }
+    return true;
+}
+
+Json write_use(const ItemUseData& use) {
+    Json effects = Json::array();
+    for (const auto& effect : use.effects) effects.push_back(effect.to_string());
+    Json spells = Json::array();
+    for (const auto& grant : use.spells) {
+        spells.push_back({{"spell_id", grant.spell.to_string()},
+                          {"duration_ms", grant.duration_ms},
+                          {"charges", grant.charges}});
+    }
+    return {{"target", use_targets[static_cast<std::size_t>(use.target)]},
+            {"range", use.range},
+            {"conditions", use.conditions},
+            {"effect_ids", std::move(effects)},
+            {"spells", std::move(spells)},
+            {"interaction", use.interaction}};
+}
+
+bool valid_use(const ItemUseData& use) {
+    if (static_cast<std::size_t>(use.target) >= std::size(use_targets)) return false;
+    std::set<std::string> conditions;
+    for (const auto& condition : use.conditions) {
+        if (blank(condition) || !conditions.insert(condition).second) return false;
+    }
+    std::set<AssetId> effects;
+    for (const auto& effect : use.effects) {
+        if (effect.is_null() || !effects.insert(effect).second) return false;
+    }
+    std::set<AssetId> spells;
+    for (const auto& grant : use.spells) {
+        if (grant.spell.is_null() || !spells.insert(grant.spell).second) return false;
+    }
+    if (use.target == UseTarget::self && use.range != 0) return false;
+    if (use.target == UseTarget::object) {
+        return !blank(use.interaction) && use.effects.empty() && use.spells.empty();
+    }
+    return use.interaction.empty() && !(use.effects.empty() && use.spells.empty());
+}
+
 bool read_data(const Json& item, ItemData& data) {
+    if (item.contains("use")) {
+        ItemUseData use;
+        if (!read_use(item["use"], use)) return false;
+        data.use = std::move(use);
+    }
     return read_string(item, "category", data.category) &&
            read_u32(item, "value", data.value) && read_u32(item, "weight", data.weight) &&
            read_u32(item, "stack_limit", data.stack_limit) &&
@@ -108,6 +200,10 @@ Result<void> ItemDefinition::validate() const {
     if (data_.max_durability != 0 && data_.stack_limit != 1) {
         return reject("invalid_item_durability", "An item with durability cannot stack.");
     }
+    if (data_.use && (!data_.usable || !valid_use(*data_.use))) {
+        return reject("invalid_item_use",
+                      "Only a usable item may define a use, and the use must be complete.");
+    }
     for (const auto& [name, value] : data_.properties) {
         const auto* number = std::get_if<double>(&value);
         if (blank(name) || (number && !std::isfinite(*number))) {
@@ -146,6 +242,19 @@ ValidationResult ItemDefinitionValidator::validate(const AssetDefinition& asset)
     return result;
 }
 
+Result<void> check_item_use_references(const ItemData& data, const AssetRegistry& registry) {
+    if (!data.use) return Result<void>::success();
+    for (const auto& effect : data.use->effects) {
+        const auto found = find_effect_definition(registry, effect);
+        if (!found) return Result<void>::failure(found.error());
+    }
+    for (const auto& grant : data.use->spells) {
+        const auto found = find_spell_definition(registry, grant.spell);
+        if (!found) return Result<void>::failure(found.error());
+    }
+    return Result<void>::success();
+}
+
 ValidationResult ItemReferenceValidator::validate(const AssetRegistry& registry) const {
     ValidationResult result;
     auto assets = registry.enumerate();
@@ -154,6 +263,17 @@ ValidationResult ItemReferenceValidator::validate(const AssetRegistry& registry)
     });
     for (const auto& asset : assets) {
         if (asset->kind() != AssetKind::item_definition) continue;
+        const auto* item = dynamic_cast<const ItemDefinition*>(asset.get());
+        if (item != nullptr && item->validate()) {
+            if (const auto found = check_item_use_references(item->data(), registry); !found) {
+                ValidationMessage message;
+                message.code = "project.item.invalid_use_reference";
+                message.message = found.error().message;
+                message.asset_id = asset->id();
+                message.object_type = "ItemDefinition";
+                result.add(std::move(message));
+            }
+        }
         for (const auto& entry : asset->metadata().dependencies) {
             if (entry.role != item_icon_role && entry.role != item_sprite_role) continue;
             const auto target = registry.find(entry.asset_id);
@@ -201,6 +321,7 @@ Result<std::string> JsonItemDefinitionCodec::serialize(
                                  {"equipment", data.equipment},
                                  {"quest_item", data.quest_item},
                                  {"properties", write_properties(data.properties)}};
+    if (data.use) document["asset"]["item"]["use"] = write_use(*data.use);
     try {
         return Result<std::string>::success(document.dump(2));
     } catch (const nlohmann::json::exception&) {

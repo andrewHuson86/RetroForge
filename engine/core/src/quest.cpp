@@ -208,7 +208,7 @@ bool QuestLog::met(const core::AssetId& owner,
         case QuestRequirementType::quest_status:
             return has_quest(owner, need.target, need.status);
         case QuestRequirementType::item:
-            return context_.item_count(owner, need.target) >=
+            return need.minimum && context_.item_count(owner, need.target) >=
                    static_cast<std::uint64_t>(*need.minimum);
         case QuestRequirementType::statistic: {
             const auto value = context_.statistic(owner, need.key);

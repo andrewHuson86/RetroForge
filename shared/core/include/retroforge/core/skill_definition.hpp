@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -8,6 +9,7 @@
 #include <vector>
 
 #include <retroforge/core/asset_model.hpp>
+#include <retroforge/core/quest_definition.hpp>
 #include <retroforge/core/validation.hpp>
 
 namespace retroforge::core {
@@ -51,6 +53,9 @@ struct SkillNode {
     std::vector<SkillPrerequisite> prerequisites; // All are needed.
     std::vector<std::string> conditions;          // Decided by the game.
     AssetId ability{}; // Learned with the first rank; null for none.
+    std::vector<QuestRequirement> requirements;  // All are needed for each rank.
+    std::map<AssetId, std::uint32_t> item_costs; // Taken for each rank.
+    std::map<AssetId, std::uint64_t> currency_costs; // In base units, for each rank.
 
     friend bool operator==(const SkillNode&, const SkillNode&) = default;
 };
@@ -83,7 +88,7 @@ private:
 [[nodiscard]] Result<std::shared_ptr<const SkillTreeDefinition>> find_skill_tree_definition(
     const AssetRegistry& registry, const AssetId& id);
 
-// Checks node abilities, and that some progression definition of the project
+// Checks node abilities, requirement and cost targets, and that some progression definition of the project
 // reaches every level a node needs.
 [[nodiscard]] Result<void> check_skill_tree_references(const SkillTreeData& data,
                                                        const AssetRegistry& registry);

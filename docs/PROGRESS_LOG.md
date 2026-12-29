@@ -982,3 +982,42 @@ does not use spells, so `MANUALTESTS.md` is unchanged.
 costs and skill node requirements and costs move to 14.8d. A failure after
 payment is not refunded. The game measures distance, confirms targets and answers
 conditions.
+
+## 2026-12-29 — Phase 14.8d shared use contract and 14.8 close
+
+**Branch:** phase-14-8d-shared-use
+
+**Implemented:** `UseResult` and one validation check for spells and items;
+`ItemUser` with item use data, spell grants and `item_used`; `spell.grant`,
+`spell_timed` and `spell_charges`; spell currency costs; skill node requirements
+and item and currency costs; `tests/unit/test_use.cpp`.
+
+**14.8 checkpoint review** (by test names and code, headless):
+
+- Tree validation of prerequisites, branches, ranks, costs, references and
+  cycles: met (`test_skills`, `test_use`).
+- Independent learning from one tree: met.
+- Permanent and temporary access, and their persistence: met (`test_spells`).
+- Targeting, costs, requirements and results; attacks and world objects: met.
+- Immediate, timed and periodic effects; stacking and removal: met
+  (`test_effects`).
+- Effect notifications activate triggers: met. Recursion is limited for direct
+  chains only; loops through deferred events are **not** limited.
+- Save/restore of learned abilities and active effects: met.
+- Tests of the above: met.
+
+Gaps outside the checkpoint: effect modifiers are not included in
+`Character::statistics()` or requirements, effects do not change capabilities,
+and weapons do not use the shared use contract.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 312/312 each. The ASan/UBSan run
+built the `retroforge_tests` target only.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions on this
+work at commit time. The runtime does not use these systems, so `MANUALTESTS.md`
+is unchanged.
+
+**Limitations:** a failure while acting is not refunded. A skill payment can fail
+partway if an inventory listener spends another required cost.

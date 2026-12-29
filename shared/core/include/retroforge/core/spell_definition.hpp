@@ -9,17 +9,14 @@
 #include <vector>
 
 #include <retroforge/core/asset_model.hpp>
+#include <retroforge/core/use_definition.hpp>
 #include <retroforge/core/validation.hpp>
 
 namespace retroforge::core {
 
 class AssetRegistry;
 
-enum class SpellTarget : std::uint8_t {
-    self,      // The caster.
-    character, // A character, the caster included; attacks use this.
-    object     // A world object.
-};
+using SpellTarget = UseTarget;
 
 inline constexpr std::uint32_t max_spell_cost = 1'000'000;
 
@@ -30,6 +27,7 @@ struct SpellData {
     std::uint32_t cooldown_ms{};
     std::uint32_t health_cost{}; // The caster must survive paying it.
     std::map<AssetId, std::uint32_t> item_costs; // Taken from the caster.
+    std::map<AssetId, std::uint64_t> currency_costs; // In base units, from their wallet.
     std::vector<std::string> conditions;         // Decided by the game.
     std::vector<AssetId> effects; // Applied in order to a character target.
     std::string interaction;      // What is done to an object target.

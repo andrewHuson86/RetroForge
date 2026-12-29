@@ -163,3 +163,8 @@
 - Added spell definitions and a runtime spell store with permanent and temporary
   access, targeting, range, conditions, health and item costs, charges,
   cooldowns, character effects, world-object interactions and save/restore.
+
+## 0.1.0 — Phase 14.8d shared use
+- Added item use with a result and checks shared with spells, temporary spell
+  access from items, rewards and `spell.grant`, spell currency costs, and skill
+  node requirements and item and currency costs. Phase 14.8 is closed.

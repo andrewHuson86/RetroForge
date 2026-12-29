@@ -1,6 +1,7 @@
 #include <retroforge/engine/spells.hpp>
 
 #include "event_internal.hpp"
+#include "use_internal.hpp"
 
 #include <limits>
 
@@ -115,14 +116,15 @@ Done SpellStore::can_cast(const Character& caster, const SpellRequest& request) 
         return event_reject("spells.cooldown", "The spell is cooling down.");
     }
     const AssetId target = data.target == SpellTarget::self ? id : request.target;
-    if (target.is_null()) return event_reject("spells.target", "The spell needs a target.");
-    if (data.range > 0 && target != id && request.distance > data.range) {
-        return event_reject("spells.range", "The target is out of range.");
-    }
-    for (const auto& condition : data.conditions) {
-        if (!condition_ || !condition_(id, condition)) {
-            return event_reject("spells.requirement", "A requirement is not met.");
-        }
+    // Also changes nothing; first, as its handlers may change the costs below.
+    if (const auto usable = detail::check_use(
+            "spells",
+            {data.target, data.range, request.distance, data.conditions, data.effects,
+             data.interaction},
+            {request.spell, id, target, {}}, effects_, condition_, check_object_,
+            perform_object_);
+        !usable) {
+        return usable;
     }
     if (data.health_cost > 0 && caster.health() <= data.health_cost) {
         return event_reject("spells.cost", "The caster cannot pay the cost.");
@@ -132,14 +134,13 @@ Done SpellStore::can_cast(const Character& caster, const SpellRequest& request) 
             return event_reject("spells.cost", "The caster cannot pay the cost.");
         }
     }
-    for (const auto& effect : data.effects) {
-        if (const auto usable = effects_.can_apply(target, effect); !usable) return usable;
-    }
-    if (data.target == SpellTarget::object) {
-        if (!check_object_ || !perform_object_) {
-            return event_reject("spells.handler", "Object spells have no handler.");
+    if (!data.currency_costs.empty()) {
+        const Wallet* wallet = wallet_ ? wallet_(id) : nullptr;
+        for (const auto& [currency, amount] : data.currency_costs) {
+            if (!wallet || wallet->balance(currency) < amount) {
+                return event_reject("spells.cost", "The caster cannot pay the cost.");
+            }
         }
-        return check_object_({request.spell, id, target, {}}, data.interaction);
     }
     return Done::success();
 }
@@ -184,6 +185,13 @@ Cast SpellStore::cast(Character& caster, const SpellRequest& request) {
     if (data.health_cost > 0) note(caster.set_health(caster.health() - data.health_cost));
     for (const auto& [item, quantity] : data.item_costs) {
         note(caster.inventory().remove_item(item, quantity));
+    }
+    if (!data.currency_costs.empty()) {
+        Wallet* wallet = wallet_ ? wallet_(id) : nullptr;
+        for (const auto& [currency, amount] : data.currency_costs) {
+            note(wallet ? wallet->remove(currency, amount)
+                        : event_reject("spells.cost", "The wallet is gone."));
+        }
     }
     if (data.target == SpellTarget::object) {
         const auto perform = perform_object_; // It may replace itself.
@@ -287,6 +295,63 @@ Done SpellStore::load(std::string_view serialized) {
     grants_.swap(grants);
     cooldowns_.swap(cooldowns);
     return Done::success();
+}
+
+namespace {
+
+Done grant_reward(SpellStore& spells, const AssetId& caster, const std::string& type,
+                  const AssetId& spell, std::int64_t amount) {
+    if (amount <= 0 || amount > std::numeric_limits<std::uint32_t>::max()) {
+        return event_reject("spells.grant", "The reward amount is out of range.");
+    }
+    SpellGrant grant;
+    (type == "spell_timed" ? grant.remaining_ms : grant.charges) =
+        static_cast<std::uint32_t>(amount);
+    return spells.grant_temporary(caster, spell, spell, grant);
+}
+
+} // namespace
+
+void set_spell_reward_handlers(QuestLog& log, SpellStore& spells) {
+    for (const char* type : {"spell_timed", "spell_charges"}) {
+        log.set_reward_handler(type, [&spells](const auto& owner, const auto& reward) {
+            return grant_reward(spells, owner, reward.type, reward.target, reward.amount);
+        });
+    }
+}
+
+void set_spell_reward_handlers(ProgressionStore& progression, SpellStore& spells) {
+    for (const char* type : {"spell_timed", "spell_charges"}) {
+        progression.set_reward_handler(type, [&spells](const auto& character, const auto& reward) {
+            const auto granted =
+                grant_reward(spells, character, reward.type, reward.target, reward.amount);
+            return granted ? core::Result<RewardChange>::success({0, reward.amount})
+                           : core::Result<RewardChange>::failure(granted.error());
+        });
+    }
+}
+
+void set_spell_action_handlers(EventInterpreter& events, SpellStore& spells) {
+    // An action that already has a handler keeps it.
+    static_cast<void>(events.set_handler("spell.grant", [&spells](const ActionCall& call) {
+        SpellGrant grant;
+        const auto read = [&call](const char* name, std::uint32_t& output) {
+            if (!call.parameters.contains(name)) return true;
+            const auto value = detail::argument<std::int64_t>(call, name);
+            if (value < 0 || value > std::numeric_limits<std::uint32_t>::max()) return false;
+            output = static_cast<std::uint32_t>(value);
+            return true;
+        };
+        if (!read("duration_ms", grant.remaining_ms) || !read("charges", grant.charges)) {
+            return detail::no_value(
+                event_reject("spells.grant", "The duration or charges are out of range."));
+        }
+        const auto& spell = detail::argument<AssetId>(call, "spell");
+        const auto source = call.parameters.contains("source")
+                                ? detail::argument<AssetId>(call, "source")
+                                : spell;
+        return detail::no_value(spells.grant_temporary(call.actor, spell, source, grant));
+    }));
 }
 
 } // namespace retroforge::engine

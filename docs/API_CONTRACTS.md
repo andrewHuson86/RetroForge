@@ -146,7 +146,16 @@
 - `set_fullscreen` requests borderless desktop fullscreen and fails before
   initialization. `is_fullscreen` follows requests and SDL fullscreen events.
 - `poll_events` reports `key_pressed`, `key_released` (bound keys only, no
-  repeats) and `focus_lost`. Call `InputState::release_all` on focus loss.
+  repeats) and `focus_lost`. Call `release_all` on focus loss.
+- `poll_events` opens and closes gamepads and reports their connection, buttons
+  and axes. A window still initializes if SDL cannot start gamepad support.
+- A control is bound to one action per `InputContext`. Changing bindings,
+  profile or context releases held actions; a control that stays down counts
+  again only after it is released.
+- `InputSystem` ignores unassigned devices. A device has at most one player; a
+  player can have several. A disconnection releases what the device held, and
+  the next new gamepad goes to the first player that lost one.
+- Players are input slots, not characters.
 - `pressed` and `released` persist until `end_step`. Call it once after each
   simulation step, not once per rendered frame.
 - `FixedStepClock::advance` returns 0 to `max_steps_per_frame` steps and drops

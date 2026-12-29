@@ -1050,3 +1050,23 @@ driver returned false. It passes under CTest.
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions on this
 work at commit time. The runtime does not use crafting, so `MANUALTESTS.md` is
 unchanged.
+
+## 2026-12-29 — Phase 15.1 input abstraction
+
+**Branch:** phase-15-1-input
+
+**Implemented:** gamepad buttons and sticks, `InputContext`, `InputProfile` with
+reassignment, `InputSystem` device routing and disconnection, gamepad events in
+`WindowSystem`, more keys, and gamepad use in the runtime.
+`InputState::key_down` is no longer `noexcept`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 328/328 each. The ASan/UBSan run
+built the `retroforge_tests` target only. The Release runtime started with the
+dummy video driver and was stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, a physical controller, interactive runtime checks,
+GitHub Actions on this work at commit time.
+
+**Limitations:** input profiles are not saved to disk.

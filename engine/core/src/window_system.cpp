@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -58,7 +59,60 @@ Key translate_scancode(SDL_Scancode scancode) noexcept
     case SDL_SCANCODE_RETURN: return Key::enter;
     case SDL_SCANCODE_ESCAPE: return Key::escape;
     case SDL_SCANCODE_F11: return Key::f11;
+    case SDL_SCANCODE_B: return Key::b;
+    case SDL_SCANCODE_C: return Key::c;
+    case SDL_SCANCODE_E: return Key::e;
+    case SDL_SCANCODE_F: return Key::f;
+    case SDL_SCANCODE_G: return Key::g;
+    case SDL_SCANCODE_H: return Key::h;
+    case SDL_SCANCODE_I: return Key::i;
+    case SDL_SCANCODE_J: return Key::j;
+    case SDL_SCANCODE_K: return Key::k;
+    case SDL_SCANCODE_L: return Key::l;
+    case SDL_SCANCODE_M: return Key::m;
+    case SDL_SCANCODE_N: return Key::n;
+    case SDL_SCANCODE_O: return Key::o;
+    case SDL_SCANCODE_P: return Key::p;
+    case SDL_SCANCODE_Q: return Key::q;
+    case SDL_SCANCODE_R: return Key::r;
+    case SDL_SCANCODE_T: return Key::t;
+    case SDL_SCANCODE_U: return Key::u;
+    case SDL_SCANCODE_V: return Key::v;
+    case SDL_SCANCODE_X: return Key::x;
+    case SDL_SCANCODE_Y: return Key::y;
+    case SDL_SCANCODE_Z: return Key::z;
+    case SDL_SCANCODE_TAB: return Key::tab;
     default: return Key::unknown;
+    }
+}
+
+GamepadButton translate_button(Uint8 button) noexcept
+{
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_SOUTH: return GamepadButton::south;
+    case SDL_GAMEPAD_BUTTON_EAST: return GamepadButton::east;
+    case SDL_GAMEPAD_BUTTON_WEST: return GamepadButton::west;
+    case SDL_GAMEPAD_BUTTON_NORTH: return GamepadButton::north;
+    case SDL_GAMEPAD_BUTTON_BACK: return GamepadButton::back;
+    case SDL_GAMEPAD_BUTTON_START: return GamepadButton::start;
+    case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return GamepadButton::left_shoulder;
+    case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return GamepadButton::right_shoulder;
+    case SDL_GAMEPAD_BUTTON_DPAD_UP: return GamepadButton::dpad_up;
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN: return GamepadButton::dpad_down;
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT: return GamepadButton::dpad_left;
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: return GamepadButton::dpad_right;
+    default: return GamepadButton::count;
+    }
+}
+
+GamepadAxis translate_axis(Uint8 axis) noexcept
+{
+    switch (axis) {
+    case SDL_GAMEPAD_AXIS_LEFTX: return GamepadAxis::left_x;
+    case SDL_GAMEPAD_AXIS_LEFTY: return GamepadAxis::left_y;
+    case SDL_GAMEPAD_AXIS_RIGHTX: return GamepadAxis::right_x;
+    case SDL_GAMEPAD_AXIS_RIGHTY: return GamepadAxis::right_y;
+    default: return GamepadAxis::count;
     }
 }
 
@@ -113,6 +167,9 @@ core::Result<void> WindowSystem::initialize(const WindowConfig& config)
         return core::Result<void>::failure(error);
     }
 
+    // Controllers are optional: the window still works from the keyboard.
+    gamepads_initialized_ = SDL_InitSubSystem(SDL_INIT_GAMEPAD);
+
     window_id_ = SDL_GetWindowID(window_);
     width_ = config.width;
     height_ = config.height;
@@ -134,6 +191,10 @@ void WindowSystem::shutdown() noexcept
     if (window_ != nullptr) {
         SDL_DestroyWindow(window_);
         window_ = nullptr;
+    }
+    if (gamepads_initialized_) {
+        SDL_QuitSubSystem(SDL_INIT_GAMEPAD); // Also closes open gamepads.
+        gamepads_initialized_ = false;
     }
     if (initialized_) {
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -194,6 +255,36 @@ std::vector<WindowEvent> WindowSystem::poll_events()
         } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST &&
                    event.window.windowID == window_id_) {
             events.push_back({WindowEventType::focus_lost, width_, height_, Key::unknown});
+        } else if (event.type == SDL_EVENT_GAMEPAD_ADDED) {
+            // A gamepad sends button and axis events only while it is open.
+            if (SDL_OpenGamepad(event.gdevice.which) != nullptr) {
+                events.push_back({WindowEventType::gamepad_connected, width_, height_,
+                                  Key::unknown, event.gdevice.which});
+            }
+        } else if (event.type == SDL_EVENT_GAMEPAD_REMOVED) {
+            if (SDL_Gamepad* gamepad = SDL_GetGamepadFromID(event.gdevice.which)) {
+                SDL_CloseGamepad(gamepad);
+                events.push_back({WindowEventType::gamepad_disconnected, width_, height_,
+                                  Key::unknown, event.gdevice.which});
+            }
+        } else if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ||
+                   event.type == SDL_EVENT_GAMEPAD_BUTTON_UP) {
+            const auto button = translate_button(event.gbutton.button);
+            if (button != GamepadButton::count) {
+                const auto type = event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN
+                    ? WindowEventType::gamepad_button_pressed
+                    : WindowEventType::gamepad_button_released;
+                events.push_back({type, width_, height_, Key::unknown,
+                                  event.gbutton.which, button});
+            }
+        } else if (event.type == SDL_EVENT_GAMEPAD_AXIS_MOTION) {
+            const auto axis = translate_axis(event.gaxis.axis);
+            if (axis != GamepadAxis::count) {
+                const float value = std::max(-1.0F, event.gaxis.value / 32767.0F);
+                events.push_back({WindowEventType::gamepad_axis_moved, width_, height_,
+                                  Key::unknown, event.gaxis.which, GamepadButton::count,
+                                  axis, value});
+            }
         }
     }
 

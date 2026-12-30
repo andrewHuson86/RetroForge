@@ -1,24 +1,18 @@
 # Parallel Documentation Workstream
 
-This directory contains documentation-only work that can proceed alongside the active
-RetroForge engine milestone without changing the engine's development status or task
-sequence.
+This directory contains documentation-only work that can proceed alongside active RetroForge engine development without changing the engine's status or task sequence.
 
-## Documents
+## Start a pass
 
-- [Workstream process](parallel-documentation-work.md): scope, safeguards, branch rules,
-  evidence requirements, and review process.
-- [Documentation opportunities](documentation-opportunities.md): initial repository
-  review and candidate documentation deliverables.
-- [Agent task prompt](parallel-documentation-agent-prompt.md): a reusable, bounded
-  prompt for carrying out this work.
+Use this short command in a new AI coding-agent chat:
 
-## Isolation rules
+> Continue the RetroForge parallel documentation workstream. Read the workstream process and task log, then only the documentation relevant to the next task. Complete one pending task, verifying details against source/tests as needed. Keep all changes inside `docs/ai/docs/`; do not modify engine files, status, progress, roadmap, or active phase prompts. Update the task log, validate the changes, and prepare a separate branch and PR for my review. Do not merge.
 
-This workstream is separate from the active engine task. It must not modify
-`docs/STATUS.md`, `docs/PROGRESS_LOG.md`, the active task prompt, or roadmap completion
-states. Work is delivered on a separate branch for independent review.
+## Workstream documents
 
-These documents are planning and documentation guidance. They do not change engine
-architecture, declare planned functionality implemented, or authorize creation of
-placeholder source directories.
+- [Workstream process](parallel-documentation-work.md): isolation rules and the repeatable one-task-per-pass cycle.
+- [Task log and queue](documentation-task-log.md): task status, review state, and next-task handoff.
+- [Documentation opportunities](documentation-opportunities.md): repository audit and candidate topics.
+- [Detailed agent guidance](parallel-documentation-agent-prompt.md): evidence, scope, and validation requirements.
+
+The task log is the handoff source between chats. A new pass should start from the latest `main` only after the previous workstream PR has been merged by the owner.

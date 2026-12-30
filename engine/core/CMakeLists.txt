@@ -4,6 +4,7 @@ add_library(retroforge_engine STATIC
     src/frame_clock.cpp
     src/input.cpp
     src/input_system.cpp
+    src/player_manager.cpp
     src/pixel_art_renderer.cpp
     src/resource_manager.cpp
     src/sprite.cpp

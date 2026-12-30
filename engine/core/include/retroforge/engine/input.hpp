@@ -31,6 +31,7 @@ enum class GamepadAxis { left_x, left_y, right_x, right_y, count };
 enum class Action {
     move_up, move_down, move_left, move_right,
     confirm, cancel,
+    switch_character,
     count
 };
 

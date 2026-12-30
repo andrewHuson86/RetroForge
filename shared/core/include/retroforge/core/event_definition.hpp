@@ -186,6 +186,12 @@ using ActionSchemas = std::map<std::string, ActionSchema>;
                                                const ActionSchemas& schemas);
 [[nodiscard]] Result<void> validate_trigger_data(const TriggerData& data);
 
+// A condition outside an event: no variable or payload operands.
+[[nodiscard]] Result<void> validate_condition(const Condition& condition);
+// The condition object used inside event definitions, as JSON text.
+[[nodiscard]] Result<std::string> serialize_condition(const Condition& condition);
+[[nodiscard]] Result<Condition> parse_condition(std::string_view serialized);
+
 // Format version 1. Parsing does not validate.
 [[nodiscard]] Result<std::string> serialize_event_data(const EventData& data);
 [[nodiscard]] Result<EventData> parse_event_data(std::string_view serialized);

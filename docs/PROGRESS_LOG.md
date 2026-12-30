@@ -1233,3 +1233,23 @@ widgets requirements were retained under 19.7.
 **Not run:** C++ build, CTest, runtime/manual checks, and Windows/MSVC checks.
 This is a documentation and roadmap change; the new Phase 19 work remains
 planned and has not been implemented.
+
+## 2026-12-30 — Phase 17.1 dialogue system
+
+**Branch:** phase-17-1-dialogue
+
+**Implemented:** `dialogue_definition` assets (speakers, portraits, text speed,
+choices, conditional branches, events) with validation, reference checks and a
+JSON codec; public condition validation and serialization; a headless
+`engine::DialogueRunner` that handles `dialogue.start` and publishes
+`dialogue_completed`. No runtime change, so no new manual checks.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland
+off):** Debug, Release and ASan/UBSan (leak detection off) CTest passed, 363/363
+each. The Release test binary run directly failed one of 363, the known
+`SDL_SetHint` check. The Debug and Release runtimes started with the dummy video
+and software render drivers and were stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. NPC use is
+tested with a published interaction notification, not through
+`InteractionSystem`.

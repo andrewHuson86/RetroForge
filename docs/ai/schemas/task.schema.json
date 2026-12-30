@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://retroforge.invalid/schemas/task.schema.json",
   "title": "RetroForge AI production task",
   "description": "Proposed orchestration task contract; not an engine asset format.",
   "type": "object",

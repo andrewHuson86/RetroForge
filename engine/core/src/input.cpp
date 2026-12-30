@@ -9,7 +9,7 @@ constexpr Binding bind(Key key, Action action) { return {Control::of(key), actio
 constexpr Binding bind(GamepadButton button, Action action) { return {Control::of(button), action}; }
 
 // Menus and gameplay differ only in the gamepad's cancel button.
-constexpr std::array<Binding, 21> make_bindings(GamepadButton cancel)
+constexpr std::array<Binding, 23> make_bindings(GamepadButton cancel)
 {
     return {
         bind(Key::w, Action::move_up),       bind(Key::up, Action::move_up),
@@ -27,7 +27,9 @@ constexpr std::array<Binding, 21> make_bindings(GamepadButton cancel)
         Binding{Control::negative(GamepadAxis::left_x), Action::move_left},
         Binding{Control::positive(GamepadAxis::left_x), Action::move_right},
         bind(GamepadButton::south, Action::confirm),
-        bind(cancel, Action::cancel)
+        bind(cancel, Action::cancel),
+        bind(Key::tab, Action::switch_character),
+        bind(GamepadButton::north, Action::switch_character)
     };
 }
 

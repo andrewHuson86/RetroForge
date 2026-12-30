@@ -1070,3 +1070,23 @@ dummy video driver and was stopped after 3 seconds.
 GitHub Actions on this work at commit time.
 
 **Limitations:** input profiles are not saved to disk.
+
+## 2026-12-29 — Phase 15.2 player and character assignment
+
+**Branch:** phase-15-2-players
+
+**Implemented:** `PlayerManager` (join, leave, assignment, switching, follow/stay
+and follow targets, both player requirements), `CompanionController` (straight
+line following), and `Action::switch_character` on Tab and gamepad north.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 333/333 each. The ASan/UBSan run
+built the `retroforge_tests` target only.
+
+**Not run:** Windows/MSVC, a physical controller, runtime launch, interactive
+checks, GitHub Actions.
+
+**Limitations:** the runtime is not wired to `PlayerManager`, so
+`MANUALTESTS.md` is unchanged. Followers do not path around obstacles.
+Assignments and companion settings are not saved by the manager.

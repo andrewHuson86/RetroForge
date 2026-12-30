@@ -2239,7 +2239,112 @@ Checkpoint:
 •	Asset browser displays test assets.
 •	Property changes save correctly.
 •	Undo/redo works for a basic edit.
-Step 19.2 — Shared editor widgets
+Step 19.2 — Machine-readable engine and asset capability registry
+Objective: Define a discoverable, versioned description of the capabilities actually implemented by this RetroForge revision.
+AI prompt:
+Design and implement a machine-readable capability registry for RetroForge. The registry must describe, where supported by the current implementation:
+•	Asset kinds and their stable identifiers.
+•	Serialization formats, schema versions, required and optional fields, value types, constraints, and defaults.
+•	Dependency types and semantic dependency roles.
+•	Engine systems and the public operations they expose.
+•	Import and export formats and supported media types.
+•	Validation facilities and the diagnostics they can produce.
+•	Capability maturity: implemented, partial, experimental, or planned.
+•	Compatibility requirements and the RetroForge version or interface revision.
+Use existing data models, codecs, API contracts, tests, and source code as the authority. Do not describe roadmap-only functionality as implemented. Prefer machine-readable data with human-readable documentation generated from or kept synchronized with it. Define how the registry is versioned and how consumers can discover it without launching a game.
+Checkpoint:
+•	Every currently implemented asset kind and capability in scope is represented accurately.
+•	Partial, experimental, and planned features are clearly distinguished.
+•	Registry entries identify the relevant schema/API version and dependencies.
+•	Automated tests detect malformed or contradictory registry entries.
+•	Documentation explains how tools and agents discover and interpret the registry.
+
+Step 19.3 — Structured asset operations interface
+Objective: Provide a stable programmatic interface for asset work that does not depend on automating editor UI interactions.
+AI prompt:
+Define and implement a documented, engine-consistent interface for supported asset operations. Where the underlying capability exists, expose:
+•	Create and read asset definitions.
+•	Update existing definitions while preserving persistent asset IDs.
+•	Validate individual assets and their references.
+•	Import and export supported asset formats.
+•	Query asset metadata and dependencies.
+•	Return structured results and stable machine-readable errors.
+Use shared data models, serialization, validation, and dependency-resolution code. Do not create parallel implementations or bypass existing validation. Clearly report operations that are not yet supported rather than simulating success. Keep file-system access within the project's established path and safety rules. The interface may be a library API initially; do not require a command-line application unless justified by the existing architecture.
+Checkpoint:
+•	Supported operations and their input/output contracts are documented.
+•	Operations use the same models and validation rules as the engine and editors.
+•	Failures return structured, actionable diagnostics.
+•	Existing asset IDs and unrelated project data are preserved during updates.
+•	Unsupported operations are discoverable and explicitly reported.
+
+Step 19.4 — AI agent task and dependency framework
+Objective: Establish a consistent, reviewable task contract for coordinating specialized agents and tracking their outputs.
+AI prompt:
+Define the machine-readable task and handoff contract used by AI-assisted game production. Build on the versioned task format in docs/ai/TASK_FORMAT.md and docs/ai/schemas/task.schema.json. Support:
+•	Stable task and game identifiers.
+•	Task type, title, scope, priority, status, and required agent capabilities.
+•	Explicit input references and expected output artifacts or asset IDs.
+•	Task dependencies, readiness, blocked reasons, and dependency ordering.
+•	Testable acceptance criteria and applicable validation steps.
+•	Assigned role or agent, bounded attempts, revision requests, and completion evidence.
+•	Change history and traceability from tasks to created or modified assets.
+•	Detection of downstream tasks affected by changed inputs or assets.
+Keep task dependencies distinct from asset dependencies. Do not let an agent overwrite shared assets or project data without the permissions defined by the workflow. Provide deterministic parsing and validation of task documents. This milestone establishes the contract and core support; it does not need to implement a fully autonomous multi-agent orchestrator.
+Checkpoint:
+•	Task documents validate against a versioned schema.
+•	Invalid, missing, cyclic, and unresolved task dependencies are reported.
+•	Task states and allowed transitions are documented and tested.
+•	Inputs, outputs, acceptance criteria, and validation evidence are traceable.
+•	Existing task examples conform to the current schema.
+
+Step 19.5 — AI agent prompts and role definitions
+Objective: Provide reusable prompts that constrain specialized agents to RetroForge's actual capabilities and common task contracts.
+AI prompt:
+Create and maintain a versioned prompt library under docs/ai/prompts/. Include role prompts for:
+•	Game production orchestrator.
+•	Game planner.
+•	Project analyst and capability discovery.
+•	Character designer.
+•	Sprite artist.
+•	Animation designer.
+•	Map designer.
+•	Item and equipment designer.
+•	Quest designer.
+•	Dialogue writer.
+•	Event designer.
+•	Audio designer.
+•	Integration agent.
+•	Validation agent.
+•	Revision agent.
+Each prompt must define the role's objective, required context and inputs, discovery steps, permitted actions, output format, dependencies, acceptance criteria, and handoff requirements. Prompts must require agents to consult the capability registry and current data/API contracts, distinguish implemented from planned functionality, preserve stable IDs, avoid inventing unsupported formats or fields, and report validation evidence and limitations. Include shared instructions for orchestration, quality review, and integration where they are not better expressed as role-specific prompts. Keep prompts concise enough to be usable, but precise enough to produce compatible deliverables.
+Checkpoint:
+•	Every listed role has a reusable prompt with a clear scope and output contract.
+•	Prompts reference the authoritative project documentation and capability registry.
+•	Prompts define how to handle unsupported requirements and blockers.
+•	Prompt examples align with the task schema and existing asset contracts.
+•	Prompts are version-controlled and reviewed when relevant engine interfaces change.
+
+Step 19.6 — AI validation and revision workflow
+Objective: Define a repeatable validation-feedback-revision loop for agent-produced content and task outputs.
+AI prompt:
+Implement the shared workflow that connects task completion to asset and project validation. Use existing validators wherever available and define structured integration points for future validators. Support:
+•	Validation of task documents and declared outputs.
+•	Asset schema, serialization, and reference checks.
+•	Dependency and project consistency checks where supported.
+•	Structured diagnostics with stable codes, severity, asset/task identity, file and field context, and actionable messages.
+•	Mapping validation findings to the task or agent responsible for the output.
+•	Revision requests that identify the failure and preserve valid work.
+•	Revalidation of changed outputs and affected downstream dependencies.
+•	Recording validation results and evidence in the task history.
+Do not claim a check ran when no implementation exists. Report skipped or unavailable checks distinctly from passed checks. Avoid automatic broad rewrites; revisions should be limited to the defects identified unless a wider change is necessary and approved.
+Checkpoint:
+•	Validation results use a documented machine-readable format.
+•	Passed, failed, warning, and unavailable/skipped checks are distinguishable.
+•	Diagnostics identify the affected task, asset, file, and field where possible.
+•	Revision requests can be traced to findings and subsequent fixes.
+•	Changed outputs and affected downstream dependencies are revalidated.
+
+Step 19.7 — Shared editor widgets
 AI prompt:
 Create reusable editor widgets for:
 •	Asset selection.
@@ -2255,12 +2360,13 @@ Create reusable editor widgets for:
 •	Event selection.
 •	Character selection.
 •	Item selection.
-Ensure widgets modify shared data models through controlled interfaces.
+Ensure widgets modify shared data models through controlled interfaces. Where appropriate, expose the same operations and metadata through the structured interfaces established earlier in Phase 19; widgets must not become a separate source of asset rules.
 Checkpoint:
 •	Widget values persist.
 •	Invalid data is reported.
 •	Asset references resolve.
 •	Widgets work in a sample editor.
+•	Widget behavior is consistent with shared models and validation contracts.
 ________________________________________
 Phase 20 — Individual editors
 These editors should use the common framework rather than independently implementing their own windowing, file handling, and asset management.

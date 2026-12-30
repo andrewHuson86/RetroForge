@@ -32,7 +32,25 @@ Checks that need a window. Automated tests are run separately with CTest.
 - Hold a direction, Alt+Tab away, release it and return. No movement remains.
 - With two controllers, both move the sprite.
 
+## Menu
+- M or the controller's Start button opens a "Demo menu" that fades in, with
+  Resume highlighted and marked by ">", and a small flag beside the title. M or
+  Start again closes it.
+- While it is open the checkered sprite does not move.
+- W/S, the up and down arrows, the d-pad and the left stick move the highlight,
+  wrapping at both ends.
+- Enter, Space or the controller's A (South) button presses a button. Items opens
+  a list: move past the fifth row and it scrolls; confirm on a row prints its
+  number in the console; move below the last row to reach Back.
+- Escape or the controller's B (East) button returns to the previous screen, and
+  from the menu closes it. The window stays open.
+- "UI size" switches the menu between two sizes, both fully on screen, at several
+  window sizes and in fullscreen.
+- Holding a direction while the menu closes does not move the sprite until the
+  direction is pressed again.
+
 ## Closing
+- These apply with the menu closed.
 - The controller's Back (View) button closes the window.
 - Escape closes the window.
 - The window's close button closes it too.

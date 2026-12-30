@@ -1116,3 +1116,25 @@ GitHub Actions on this work at commit time.
 review of 15.1 and 15.2): the 15.1, 15.2 and 15.3 checkpoints have headless
 tests, and they pass. Open: the runtime uses neither `PlayerManager` nor
 `SplitScreen`; input profiles and player assignments are not saved.
+
+## 2026-12-29 — Phase 16.1 player-facing UI framework
+
+**Branch:** phase-16-1-ui
+
+**Implemented:** `Ui`, `parse_ui_screens`, `draw_ui`, a built-in 3x5 font and a
+runtime demo menu (M or gamepad Start).
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 346/346 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running that binary directly had one
+failure of 346: `SDL_SetHint` in `test_map.cpp` returned false, as in 15.3. The
+Debug and Release runtimes started with the dummy video and software render
+drivers and were stopped after 3 seconds. The demo screens were rendered
+offscreen and looked at, without the flag image.
+
+**Not run:** Windows/MSVC, interactive runtime checks (no menu input), a
+physical controller, GitHub Actions on this work at commit time.
+
+**Limitations:** images and sprites are supplied by name from game code; layouts
+are not project assets; no mouse input; transitions are a fade-in only.

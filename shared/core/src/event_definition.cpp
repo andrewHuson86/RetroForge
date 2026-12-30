@@ -566,6 +566,16 @@ ActionSchemas standard_action_schemas() {
     };
 }
 
+Result<void> validate_condition(const Condition& condition) {
+    std::size_t nodes = 0;
+    if (auto valid = valid_condition(condition, {}, 1, nodes); !valid) return valid;
+    const bool standalone = each_operand(condition, [](const Operand& operand) {
+        return operand.source != ValueSource::payload;
+    });
+    return standalone ? Outcome::success()
+                      : reject("invalid_condition", "There is no notification to read here.");
+}
+
 Result<void> validate_event_data(const EventData& data, const ActionSchemas& schemas) {
     return valid_event(data, schemas, 0);
 }

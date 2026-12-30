@@ -495,6 +495,19 @@ Result<std::pair<AssetMetadata, Data>> read_asset(std::string_view text, AssetKi
 
 } // namespace
 
+Result<std::string> serialize_condition(const Condition& condition) {
+    return dumped([&] { return write_condition(condition); });
+}
+
+Result<Condition> parse_condition(std::string_view serialized) {
+    const Json document = Json::parse(serialized.begin(), serialized.end(), nullptr, false);
+    Condition condition;
+    if (document.is_discarded() || !shallow(document) || !read_condition(document, condition, 1)) {
+        return Result<Condition>::failure(unreadable("A condition is invalid."));
+    }
+    return Result<Condition>::success(std::move(condition));
+}
+
 Result<std::string> serialize_event_data(const EventData& data) {
     return dumped([&] { return versioned("event", write_event(data)); });
 }

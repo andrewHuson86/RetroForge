@@ -748,6 +748,46 @@ executions and waiting notifications are not saved, and a game saves when
 `enabled` (trigger ID to boolean, for trigger assets) and `definitions` (a
 runtime definitions document).
 
+## Dialogue definitions (Phase 17.1)
+
+`dialogue_definition` assets are the common document with a `dialogue` object:
+
+```json
+"dialogue": {
+  "key": "smith_greeting",
+  "characters_per_second": 30,
+  "speakers": {"smith": {"name": "Smith", "portrait": "<uuid>"}},
+  "start": "hello",
+  "nodes": [
+    {"id": "hello", "speaker": "smith", "text": "Need a sword?",
+     "choices": [{"id": "yes", "text": "Yes", "next": "deal", "event": "<uuid>"},
+                 {"id": "friend", "text": "As a friend?", "next": "deal",
+                  "condition": {"type": "world", "key": "trusted"}}]},
+    {"id": "deal", "text": "Done.",
+     "branches": [{"condition": {"type": "world", "key": "night"}, "next": ""}],
+     "next": ""}
+  ]
+}
+```
+
+- `key` is what `dialogue.start` and `dialogue_completed` name. It is unique in
+  a project.
+- `characters_per_second` 0 (the default) shows text at once.
+- A portrait is a texture or sprite ID; a node's replaces the speaker's. A node
+  without `speaker` is narration.
+- A node's `event` starts when it is entered, a choice's when it is chosen.
+- Conditions are those of events, including `compare` on `game` variables, but
+  `variable` and `payload` operands are rejected.
+- Without a visible choice, the first true branch is followed, otherwise
+  `next`. An empty or absent `next` ends the dialogue.
+- 1 to 512 nodes; at most 16 choices and 16 branches each. Unknown members are
+  rejected.
+- A conversation in progress is not saved.
+
+For an NPC, either call `DialogueRunner::start` from the interaction listener,
+or trigger an event with a `dialogue.start` action. That action does not wait;
+continue with a `dialogue_completed` trigger matching `key`.
+
 ## UI screen layouts (Phase 16.1)
 
 `parse_ui_screens` reads `{"screens": [...]}`; see

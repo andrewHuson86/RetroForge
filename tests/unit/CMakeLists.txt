@@ -18,6 +18,7 @@ add_executable(retroforge_tests
     test_input_system.cpp
     test_player_manager.cpp
     test_camera.cpp
+    test_ui.cpp
     test_window_lifecycle.cpp
     test_resource_manager.cpp
     test_sprite.cpp

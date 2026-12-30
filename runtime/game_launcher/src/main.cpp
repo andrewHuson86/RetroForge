@@ -8,11 +8,14 @@
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/resource_manager.hpp>
 #include <retroforge/engine/sprite.hpp>
+#include <retroforge/engine/ui.hpp>
 #include <retroforge/engine/window_system.hpp>
 
 #include <chrono>
 #include <cmath>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <thread>
 #include <vector>
@@ -119,9 +122,31 @@ int main()
         return 1;
     }
 
+    std::ifstream ui_file(base.value() / "assets" / "demo_ui.json");
+    const std::string ui_document{std::istreambuf_iterator<char>(ui_file), {}};
+    auto ui_screens = retroforge::engine::parse_ui_screens(ui_document);
+    if (!ui_screens) {
+        std::cerr << ui_screens.error().message << '\n';
+        return 1;
+    }
+    retroforge::engine::Ui ui;
+    if (const auto loaded = ui.load(std::move(ui_screens).value()); !loaded) {
+        std::cerr << loaded.error().message << '\n';
+        return 1;
+    }
+    const retroforge::engine::UiImageLookup ui_images = [&](std::string_view name) {
+        std::optional<retroforge::engine::SpriteDrawCommand> command;
+        if (name == "flag") {
+            command.emplace();
+            command->texture = sheet.value().texture;
+            command->source = flag;
+        }
+        return command;
+    };
+
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
-              << " - pixel-art renderer ready. Move with WASD, arrows or a gamepad; F11 toggles fullscreen; Escape, gamepad Back or close to exit.\n";
+              << " - pixel-art renderer ready. Move with WASD, arrows or a gamepad; F11 toggles fullscreen; M or gamepad Start opens the menu; Escape, gamepad Back or close to exit.\n";
 
     namespace engine = retroforge::engine;
     bool runtime_failed = false;
@@ -179,6 +204,7 @@ int main()
     }
 
     while (window.is_open()) {
+        bool toggle_menu = false;
         for (const auto& event : window.poll_events()) {
             if (event.type == WindowEventType::key_pressed &&
                 event.key == retroforge::engine::Key::f11) {
@@ -186,6 +212,13 @@ int main()
                 if (!toggled) {
                     std::cerr << toggled.error().message << '\n';
                 }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::m) {
+                toggle_menu = true;
+            } else if (event.type == WindowEventType::gamepad_button_pressed &&
+                       event.button == engine::GamepadButton::start &&
+                       input.player_of(event.device) == player_one) {
+                toggle_menu = true;
             } else if (event.type == WindowEventType::key_pressed) {
                 input.control_down(engine::keyboard_device, engine::Control::of(event.key));
             } else if (event.type == WindowEventType::key_released) {
@@ -213,21 +246,47 @@ int main()
             break;
         }
 
+        if (toggle_menu) {
+            if (ui.is_open()) {
+                ui.close();
+            } else if (const auto opened = ui.open("menu"); !opened) {
+                std::cerr << opened.error().message << '\n';
+            }
+        }
+        // Switching context releases held controls, so none acts twice.
+        const auto sync_context = [&] {
+            static_cast<void>(input.set_context(player_one,
+                ui.is_open() ? engine::InputContext::menu : engine::InputContext::gameplay));
+        };
+        sync_context();
+
         const auto now = std::chrono::steady_clock::now();
         const int steps = clock.advance(now - previous);
         previous = now;
         const auto& actions = *input.actions(player_one);
         for (int step = 0; step < steps; ++step) {
-            if (actions.pressed(Action::cancel)) {
-                window.request_close();
+            // The open menu takes the input and pauses movement.
+            if (ui.is_open()) {
+                const auto event = ui.handle(actions);
+                if (event && event->element == "scale") {
+                    static_cast<void>(ui.set_scale(ui.scale() == 1 ? 2 : 1));
+                } else if (event && event->element == "bag") {
+                    std::cout << "Selected item " << event->index + 1 << ".\n";
+                }
+                ui.update(clock.step());
+                sync_context();
+            } else {
+                if (actions.pressed(Action::cancel)) {
+                    window.request_close();
+                }
+                const int dx = static_cast<int>(actions.held(Action::move_right)) -
+                               static_cast<int>(actions.held(Action::move_left));
+                const int dy = static_cast<int>(actions.held(Action::move_down)) -
+                               static_cast<int>(actions.held(Action::move_up));
+                components.find<engine::MovementComponent>(hero)->command = {
+                    {static_cast<float>(dx), static_cast<float>(dy)}};
+                movement.step(clock.step());
             }
-            const int dx = static_cast<int>(actions.held(Action::move_right)) -
-                           static_cast<int>(actions.held(Action::move_left));
-            const int dy = static_cast<int>(actions.held(Action::move_down)) -
-                           static_cast<int>(actions.held(Action::move_up));
-            components.find<engine::MovementComponent>(hero)->command = {
-                {static_cast<float>(dx), static_cast<float>(dy)}};
-            movement.step(clock.step());
             // The demo frames raise no events.
             static_cast<void>(blink.update(clock.step()));
             input.end_step();
@@ -272,7 +331,11 @@ int main()
               static_cast<std::int32_t>(std::lround(position.y))},
              5);
 
-        if (!background || !ground || !panel || !sprites_drawn || !foreground || !obstacle) {
+        const auto ui_quads = ui.quads(
+            {renderer_config.logical_width, renderer_config.logical_height}, ui_images);
+        const bool ui_drawn = ui_quads && engine::draw_ui(renderer, ui_quads.value(), 10);
+
+        if (!background || !ground || !panel || !sprites_drawn || !foreground || !obstacle || !ui_drawn) {
             std::cerr << "Could not queue demonstration drawing commands.\n";
             runtime_failed = true;
             break;

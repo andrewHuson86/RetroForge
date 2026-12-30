@@ -1,0 +1,17 @@
+{"screens": [
+  {"name": "menu", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "size": [140, 80], "color": [16, 16, 28, 240]},
+    {"type": "text", "anchor": ["center", "center"], "offset": [0, -30], "text": "Demo menu"},
+    {"type": "image", "anchor": ["center", "center"], "offset": [52, -30], "size": [16, 16], "image": "flag"},
+    {"type": "button", "id": "resume", "anchor": ["center", "center"], "offset": [0, -12], "size": [80, 11], "text": "Resume", "back": true},
+    {"type": "button", "id": "items", "anchor": ["center", "center"], "offset": [0, 2], "size": [80, 11], "text": "Items", "target": "items"},
+    {"type": "button", "id": "scale", "anchor": ["center", "center"], "offset": [0, 16], "size": [80, 11], "text": "UI size"}
+  ]},
+  {"name": "items", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "size": [140, 80], "color": [16, 16, 28, 240]},
+    {"type": "text", "anchor": ["center", "center"], "offset": [0, -32], "text": "Items"},
+    {"type": "list", "id": "bag", "anchor": ["center", "center"], "offset": [0, -6], "size": [100, 40],
+     "items": ["Apple", "Bread", "Rope", "Torch", "Map", "Key", "Coin"]},
+    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [0, 28], "size": [80, 11], "text": "Back", "back": true}
+  ]}
+]}

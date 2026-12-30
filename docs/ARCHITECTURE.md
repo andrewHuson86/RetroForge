@@ -693,3 +693,11 @@ There are no alternate or random outcomes and no crafting save state.
   position function and `PlayerManager`.
 - One world is drawn once per view: `PixelArtRenderer::set_view` offsets and
   clips the commands, so `Map::draw` takes `PlayerView::view` unchanged.
+
+## Player-facing UI (Phase 16.1)
+
+- `Ui` holds screens, a screen stack, focus and list selection. It reads
+  `InputState` actions and produces `UiQuad`s; only `draw_ui` uses the renderer,
+  so layout and navigation need no display. It is separate from the editors.
+- Game code acts on the returned `UiEvent`. Buttons can open a screen or go back
+  from data alone.

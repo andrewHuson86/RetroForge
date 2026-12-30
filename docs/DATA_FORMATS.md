@@ -747,3 +747,18 @@ executions and waiting notifications are not saved, and a game saves when
 `TriggerSystem::serialize` writes `format_version` 1, `spent` (trigger IDs),
 `enabled` (trigger ID to boolean, for trigger assets) and `definitions` (a
 runtime definitions document).
+
+## UI screen layouts (Phase 16.1)
+
+`parse_ui_screens` reads `{"screens": [...]}`; see
+`runtime/game_launcher/assets/demo_ui.json`. These are not yet project assets.
+
+A screen has `name`, `elements` and optional `transition_ms` (0 to 10000).
+An element has `type` (`panel`, `text`, `image`, `button` or `list`) and:
+
+- `id`: required for buttons and lists, unique in the screen.
+- `anchor`: `[x, y]`, each `start`, `center` or `end`. `offset` and `size` are
+  `[x, y]` in unscaled pixels. Only text may have a zero size.
+- `color`: `[r, g, b, a]`, for panels and text (button and list labels too).
+- `text`, `image` (a name the game resolves, for a texture or sprite), `items`.
+- `target` (screen to open), `back`, `enabled`: see `UiElement`.

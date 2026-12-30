@@ -1,6 +1,8 @@
 # RetroForge
 AI sessions: start with `AGENTS.md`, which also holds the generic chat prompt.
 
+AI-assisted game content production: see [`docs/ai/`](docs/ai/README.md) for the agent workflow, asset production guidance, task contract and validation principles.
+
 PROJECT MASTER SPECIFICATION
 Modular 16-Bit 2D Game Development System
 Working project name: RetroForge

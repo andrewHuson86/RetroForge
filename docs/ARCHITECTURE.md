@@ -694,6 +694,15 @@ There are no alternate or random outcomes and no crafting save state.
 - One world is drawn once per view: `PixelArtRenderer::set_view` offsets and
   clips the commands, so `Map::draw` takes `PlayerView::view` unchanged.
 
+## Inventory screens (Phase 16.2)
+
+- `InventoryUi` connects a `Ui` to a `Character`, an optional `ItemUser` and an
+  optional `Container`. All changes go through their public operations.
+- It keeps the IDs shown in each list and the chosen ID, never item data, so an
+  item removed elsewhere is rejected rather than replaced by another row.
+- Dropping removes units (no world pickup); quest items are refused. Only
+  self-targeted uses work from the inventory.
+
 ## Player-facing UI (Phase 16.1)
 
 - `Ui` holds screens, a screen stack, focus and list selection. It reads

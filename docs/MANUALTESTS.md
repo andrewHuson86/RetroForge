@@ -40,14 +40,31 @@ Checks that need a window. Automated tests are run separately with CTest.
 - W/S, the up and down arrows, the d-pad and the left stick move the highlight,
   wrapping at both ends.
 - Enter, Space or the controller's A (South) button presses a button. Items opens
-  a list: move past the fifth row and it scrolls; confirm on a row prints its
-  number in the console; move below the last row to reach Back.
+  the inventory (see below).
 - Escape or the controller's B (East) button returns to the previous screen, and
   from the menu closes it. The window stays open.
 - "UI size" switches the menu between two sizes, both fully on screen, at several
-  window sizes and in fullscreen.
+  window sizes and in fullscreen. The inventory screens always use the small size.
 - Holding a direction while the menu closes does not move the sprite until the
   direction is pressed again.
+
+## Inventory and equipment
+Run these in order after starting the runtime.
+
+- Menu, Items: "Inventory" shows Weight 30/40, Stacks 7/8, Units 9. The list
+  scrolls past the sixth row. Quantity, weight and description follow the
+  highlight.
+- Confirm on Apple, then Use: "Used.", one apple fewer and weight 29.
+- Back, confirm on Armor, then Equip: "A requirement is not met." and nothing
+  changes. Old key, Drop one: "Quest items cannot be dropped."
+- Sword, Equip: you return to the list with "Equipped." and weight 24. Equipment
+  shows it in the hand slot with worn weight 5. Confirm on it: "Unequipped." and
+  the slot is empty. The sword is back in the inventory.
+- Storage lists Rock x2. Confirm: it is refused as too heavy and stays.
+- Back, confirm on the carried Rock, then Drop one. In Storage, confirm again:
+  "Taken." and the storage list is empty.
+- Confirm on Rope, then Store: "Stored." and it is listed in Storage.
+- Escape goes back one screen at a time.
 
 ## Closing
 - These apply with the menu closed.

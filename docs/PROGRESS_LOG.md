@@ -1202,3 +1202,14 @@ stopped after 3 seconds.
 
 **Not run:** Windows/MSVC, interactive runtime checks, a physical controller,
 GitHub Actions on this work at commit time.
+
+
+## 2026-12-30 — AI agent readiness foundation
+
+**Branch:** ai-agent-readiness-foundation
+
+**Implemented:** Added `docs/ai/` guidance for agent discovery, game creation workflow, asset production, task format, and validation. Added a versioned JSON Schema and example production task. Linked the guide from the project README and identified AI agent readiness as a cross-cutting initiative in the development roadmap. The documents explicitly distinguish current engine contracts from future orchestration/tooling requirements.
+
+**Validation:** Parsed the task schema and example task as JSON and checked the example's top-level contract fields against the schema's required field list.
+
+**Not run:** C++ build, CTest, runtime/manual checks, full JSON Schema conformance validation, and Windows/MSVC checks. This is a documentation-only change; no local checkout or schema validator was available in this session.

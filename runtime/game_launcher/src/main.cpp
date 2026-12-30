@@ -6,6 +6,7 @@
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input_system.hpp>
 #include <retroforge/engine/inventory_ui.hpp>
+#include <retroforge/engine/menus.hpp>
 #include <retroforge/engine/progression.hpp>
 #include <retroforge/engine/skills.hpp>
 #include <retroforge/engine/movement.hpp>
@@ -245,6 +246,16 @@ int main()
         std::cerr << loaded.error().message << '\n';
         return 1;
     }
+    retroforge::engine::StandardMenus menus{ui};
+    auto menu_settings = retroforge::engine::parse_menu_settings(ui_document);
+    if (!menu_settings || !menus.set_settings(std::move(menu_settings).value())) {
+        std::cerr << "Could not read the menu settings.\n";
+        return 1;
+    }
+    // Demo saves last only while the runtime runs.
+    std::vector<std::string> save_slots(3);
+    int saves = 0;
+    menus.set_slots(save_slots);
     DemoBag demo;
     if (!demo.build()) {
         std::cerr << "Could not create the demonstration inventory.\n";
@@ -264,6 +275,11 @@ int main()
             command.emplace();
             command->texture = sheet.value().texture;
             command->source = flag;
+        }
+        if (name == "blink") {
+            command.emplace();
+            command->texture = sheet.value().texture;
+            command->source = blink.sprite_id() == blink_arrow.id() ? arrow : flag;
         }
         return command;
     };
@@ -328,6 +344,8 @@ int main()
     }
 
     int menu_scale = 1;
+    bool in_game = false;   // Started from the title, so M and Start pause.
+    bool menu_locked = false; // At the title or game over, which M cannot close.
     while (window.is_open()) {
         bool toggle_menu = false;
         for (const auto& event : window.poll_events()) {
@@ -371,12 +389,13 @@ int main()
             break;
         }
 
-        if (toggle_menu) {
+        if (toggle_menu && !menu_locked) {
             if (ui.is_open()) {
                 ui.close();
-            } else if (const auto opened = ui.open("menu"); !opened) {
+            } else if (const auto opened = ui.open(in_game ? "pause" : "menu"); !opened) {
                 std::cerr << opened.error().message << '\n';
             }
+            menus.refresh();
         }
         // Switching context releases held controls, so none acts twice.
         const auto sync_context = [&] {
@@ -393,11 +412,51 @@ int main()
             // The open menu takes the input and pauses movement.
             if (ui.is_open()) {
                 const auto event = ui.handle(actions);
+                if (const auto sound = ui.take_sound(); !sound.empty()) {
+                    std::cout << "Sound: " << sound << '\n';
+                }
                 if (event && event->element == "scale") {
                     menu_scale = menu_scale == 1 ? 2 : 1;
+                } else if (event && event->element == "title") {
+                    ui.close();
+                    menu_locked = static_cast<bool>(ui.open("title"));
+                } else if (event && event->element == "end_game") {
+                    menu_locked = static_cast<bool>(ui.change("game_over"));
                 } else if (event) {
                     inventory_ui.handle(*event);
+                    if (const auto request = menus.handle(*event)) {
+                        using Type = engine::MenuRequest::Type;
+                        switch (request->type) {
+                        case Type::new_game:
+                        case Type::continue_game:
+                        case Type::load_game:
+                            in_game = true;
+                            menu_locked = false;
+                            std::cout << (request->type == Type::new_game ? "New game.\n"
+                                          : request->type == Type::continue_game ? "Continue.\n"
+                                                                                 : "Load game.\n");
+                            break;
+                        case Type::save_game:
+                            save_slots[request->slot] = "Save " + std::to_string(++saves);
+                            menus.set_slots(save_slots);
+                            break;
+                        case Type::quit_to_title:
+                            in_game = false;
+                            menu_locked = true;
+                            break;
+                        case Type::quit:
+                            window.request_close();
+                            break;
+                        case Type::setting_changed:
+                            std::cout << "Setting " << request->setting << ": "
+                                      << request->value << '\n';
+                            break;
+                        case Type::resume:
+                            break;
+                        }
+                    }
                 }
+                menus.refresh();
                 if (const auto shown = inventory_ui.refresh(); !shown) {
                     std::cerr << shown.error().message << '\n';
                     runtime_failed = true;

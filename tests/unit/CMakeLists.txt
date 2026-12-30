@@ -20,6 +20,7 @@ add_executable(retroforge_tests
     test_camera.cpp
     test_ui.cpp
     test_inventory_ui.cpp
+    test_menus.cpp
     test_window_lifecycle.cpp
     test_resource_manager.cpp
     test_sprite.cpp

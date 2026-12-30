@@ -763,6 +763,27 @@ An element has `type` (`panel`, `text`, `image`, `button` or `list`) and:
 - `text`, `image` (a name the game resolves, for a texture or sprite), `items`.
 - `target` (screen to open), `back`, `enabled`: see `UiElement`.
 
+A screen may also set `wrap` (default true: focus wraps at both ends), `cancel`
+(default true: the cancel action leaves the screen) and `sounds`, an object of
+`move`, `select` and `back` names returned by `Ui::take_sound`.
+
+## Standard menus (Phase 16.3)
+
+`StandardMenus` acts on these screens and element IDs. All are optional.
+Backgrounds, text, icons and animation are ordinary elements; an animated image
+is one whose lookup returns the current frame.
+
+| Screen | Element IDs |
+| --- | --- |
+| `title`, `pause`, `game_over` | `new_game`, `continue`, `resume`, `quit`, `quit_title` |
+| `load`, `save` | list `slots`, text `status` |
+| `settings` | one button per setting `id` |
+
+Other screens, such as `credits`, and moves between screens use `target` and
+`back`. `parse_menu_settings` reads
+`{"settings": [{"id", "label", "values", "default"}]}` (`default` is optional).
+`serialize_settings` writes `{"format_version": 1, "values": {id: value}}`.
+
 `InventoryUi` (Phase 16.2) requires these screens and element IDs. Buttons to
 `equipment`, `storage` and back are ordinary `target` / `back` buttons.
 

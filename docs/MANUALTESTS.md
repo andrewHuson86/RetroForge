@@ -48,6 +48,23 @@ Checks that need a window. Automated tests are run separately with CTest.
 - Holding a direction while the menu closes does not move the sprite until the
   direction is pressed again.
 
+## Standard menus
+Run these after restarting the runtime. The console prints "Sound: ..." names.
+
+- Menu, Title: the title screen fills the window, its icon alternates, and
+  Continue is dimmed and skipped. M, Start and Escape do not close it.
+- Credits and Back return to the title. Load game, confirm a slot: "Empty slot."
+- Settings: confirm cycles Difficulty (starts at Normal) and Hints. Back and
+  reopen: the values are kept.
+- New game closes the menu and the sprite moves. M or Start now opens "Paused".
+  Escape or Resume closes it.
+- Pause, Save game, confirm slot 1: it reads "1 Save 1". Back, Load game, confirm
+  it: the menu closes. Load an empty slot: it is refused and stays open.
+- Pause, Quit to title: Continue is now enabled and closes the menu.
+- Pause, Game over: up and down stop at the ends, and M and Escape do nothing.
+  Quit to title returns to the title. Quit there closes the window.
+- Repeat a few of these with a controller.
+
 ## Inventory and equipment
 Run these in order after starting the runtime.
 

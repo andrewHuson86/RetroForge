@@ -784,6 +784,10 @@ Other screens, such as `credits`, and moves between screens use `target` and
 `{"settings": [{"id", "label", "values", "default"}]}` (`default` is optional).
 `serialize_settings` writes `{"format_version": 1, "values": {id: value}}`.
 
+The demo layouts, including the inventory screens, are designed for a 320x180
+canvas at UI scale 1. They need not fit at larger scales: a game that raises the
+scale supplies a larger canvas or its own layouts.
+
 `InventoryUi` (Phase 16.2) requires these screens and element IDs. Buttons to
 `equipment`, `storage` and back are ordinary `target` / `back` buttons.
 

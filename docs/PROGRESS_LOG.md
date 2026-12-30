@@ -1183,3 +1183,22 @@ GitHub Actions on this work at commit time. The new screens were not looked at.
 
 **Limitations:** no audio; no save-game system; the demo keeps saves and settings
 in memory; settings cycle with confirm only.
+
+## 2026-12-30 — Phase 16 review
+
+**Branch:** phase-16-review
+
+**Implemented:** fixed stale status messages in `StandardMenus` and
+`InventoryUi`, with two headless tests. Decided that the inventory screens need
+not fit UI scales above 1. Marked Phase 16 done and added the 17.1 task.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 357/357 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running that binary directly had one
+failure of 357: `SDL_SetHint` in `test_map.cpp`, as before. The Debug and Release
+runtimes started with the dummy video and software render drivers and were
+stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, a physical controller,
+GitHub Actions on this work at commit time.

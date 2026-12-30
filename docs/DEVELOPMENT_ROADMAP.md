@@ -31,7 +31,7 @@ Detailed design and original prompts are in `README.md`.
 | 14.8 | Skill trees, abilities, spells and spell effects | Done |
 | 14.9 | Crafting and object combination | |
 | 15 | Controllers, rebinding and multiplayer | |
-| 16 | UI and menus | |
+| 16 | UI and menus | Done |
 | 17 | Dialogue and cutscenes | |
 | 18 | Audio runtime, sequencing, gameplay integration, and saves | |
 | 19 | Editor framework | |

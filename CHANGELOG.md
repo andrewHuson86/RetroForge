@@ -180,3 +180,7 @@
 ## 0.1.0 — Phase 15.3 cameras and split-screen
 - Added cameras with following, bounds and transitions, two-player split
   layouts, and clipped renderer views. Phase 15 is closed.
+
+## 0.1.0 — Phase 16 review
+- Menu and inventory status messages are cleared when their screens are left.
+  Phase 16 is closed.

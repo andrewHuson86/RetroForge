@@ -6,7 +6,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| DOC-001 | Shared-core guide | pending | First priority. Map current `shared/core` responsibilities, contracts, serialization/validation, and relevant tests. |
+| DOC-000 | Workstream handoff foundation | awaiting-review | Establishes the repeatable queue and review cycle. PR #67. |
+| DOC-001 | Shared-core guide | pending | First documentation deliverable. Map current `shared/core` responsibilities, contracts, serialization/validation, and relevant tests. |
 | DOC-002 | Engine-core subsystem map | pending | Link modules to public headers, implementation, dependencies, tests, and canonical docs. |
 | DOC-003 | Unit-test index | pending | Group tests by subsystem; verify execution details against CMake and test code. |
 | DOC-004 | Sample asset catalog | pending | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
@@ -18,11 +19,13 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 
 ## Current handoff
 
-- **Current task:** None
-- **Branch:** None
-- **Pull request:** None
-- **Files changed:** None
-- **Validation:** Foundation documents only; no engine build or tests were run.
+- **Current task:** DOC-000 — Workstream handoff foundation
+- **Branch:** `ai-parallel-documentation-handoff`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/67
+- **Files changed:** `README.md`, `documentation-opportunities.md`, `documentation-task-log.md`, `parallel-documentation-agent-prompt.md`, `parallel-documentation-work.md` (all under `docs/ai/docs/`)
+- **Evidence reviewed:** Existing workstream instructions, initial opportunity audit, and branch/PR history.
+- **Validation:** Compared against `main`; five added documentation files and no engine/protected-file changes. No engine build or tests were run.
+- **Unresolved questions:** None.
 - **Next task:** DOC-001 — Shared-core guide
 
 ## Pass completion rules

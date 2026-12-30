@@ -3,6 +3,7 @@
 - **Current task:** Phase 17.1 dialogue system (`docs/prompts/phase-17-1.md`)
 - **State:** not started
 - **Last completed:** Phase 16 review (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
 - Input profiles are not saved to disk.

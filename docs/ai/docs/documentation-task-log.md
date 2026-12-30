@@ -6,8 +6,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| DOC-000 | Workstream handoff foundation | awaiting-review | Establishes the repeatable queue and review cycle. PR #67. |
-| DOC-001 | Shared-core guide | pending | First documentation deliverable. Map current `shared/core` responsibilities, contracts, serialization/validation, and relevant tests. |
+| DOC-000 | Workstream handoff foundation | merged | Merged in PR #67. |
+| DOC-001 | Shared-core guide | awaiting-review | Maps core responsibilities, public contracts, serialization, validation, and tests. PR #68. |
 | DOC-002 | Engine-core subsystem map | pending | Link modules to public headers, implementation, dependencies, tests, and canonical docs. |
 | DOC-003 | Unit-test index | pending | Group tests by subsystem; verify execution details against CMake and test code. |
 | DOC-004 | Sample asset catalog | pending | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
@@ -19,14 +19,14 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 
 ## Current handoff
 
-- **Current task:** DOC-000 — Workstream handoff foundation
-- **Branch:** `ai-parallel-documentation-handoff`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/67
-- **Files changed:** `README.md`, `documentation-opportunities.md`, `documentation-task-log.md`, `parallel-documentation-agent-prompt.md`, `parallel-documentation-work.md` (all under `docs/ai/docs/`)
-- **Evidence reviewed:** Existing workstream instructions, initial opportunity audit, and branch/PR history.
-- **Validation:** Compared against `main`; five added documentation files and no engine/protected-file changes. No engine build or tests were run.
-- **Unresolved questions:** None.
-- **Next task:** DOC-001 — Shared-core guide
+- **Current task:** DOC-001 — Shared-core guide
+- **Branch:** `docs/shared-core-guide`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/68
+- **Files changed:** `docs/ai/docs/shared-core-guide.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `AGENTS.md`; shared-core CMake target; public headers for results/errors, logging, identifiers, math, filesystem, asset model/registry, dependency resolution, and validation; matching implementation-file inventory; unit-test CMake registration and core test sources; architecture, API contracts, data formats, and testing guide.
+- **Validation:** Checked linked repository paths against the current `main` tree and verified module/target claims against headers and CMake. Compared branch against `main`: only the three listed files are changed, all under `docs/ai/docs/`. No engine build or tests were run; documentation-only task.
+- **Unresolved questions:** Type-specific codec availability varies; guide directs readers to each type's implementation and canonical data-format docs rather than asserting uniform codec support.
+- **Next task:** DOC-002 — Engine-core subsystem map
 
 ## Pass completion rules
 
@@ -40,7 +40,7 @@ If the previous PR is still open, stop and report that owner review is pending. 
 
 Replace the current handoff fields when a pass is completed:
 
-- **Current task:** DOC-###
+- **Current task:** DOC-### — short title
 - **Branch:** `branch-name`
 - **Pull request:** URL
 - **Files changed:** List paths

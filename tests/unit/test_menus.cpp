@@ -172,3 +172,31 @@ TEST_CASE("settings cycle and persist", "[menus]")
     CHECK_FALSE(parse_menu_settings(
         R"({"settings":[{"id":"a","label":"A","values":["x"],"default":"y"}]})"));
 }
+
+TEST_CASE("a refused load is not reported again on reopening", "[menus]")
+{
+    Fixture f;
+    // Whether the status text is empty, compared through the quads it adds.
+    const auto blank = [&f] {
+        f.ui.update(std::chrono::seconds(1));
+        Ui copy = f.ui;
+        REQUIRE(copy.set_text("load", "status", ""));
+        return copy.quads({320, 180}).value().size() == f.ui.quads({320, 180}).value().size();
+    };
+
+    f.open("title");
+    f.choose("load");
+    f.key(Key::enter);
+    REQUIRE_FALSE(blank());
+    f.key(Key::escape); // Cancel raises no event.
+    REQUIRE(f.ui.screen() == "title");
+    f.choose("load");
+    CHECK(blank());
+
+    // Closed by the game rather than by the player.
+    f.key(Key::enter);
+    f.ui.close();
+    f.menus.refresh();
+    f.open("load");
+    CHECK(blank());
+}

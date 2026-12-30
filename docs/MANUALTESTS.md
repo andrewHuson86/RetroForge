@@ -82,6 +82,9 @@ Run these in order after starting the runtime.
   "Taken." and the storage list is empty.
 - Confirm on Rope, then Store: "Stored." and it is listed in Storage.
 - Escape goes back one screen at a time.
+- Get a refusal (Old key, Drop one), close with M, then open Items again: no old
+  message is shown. Likewise load an empty slot, press Escape and reopen Load
+  game.
 
 ## Closing
 - These apply with the menu closed.

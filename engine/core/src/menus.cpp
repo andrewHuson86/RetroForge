@@ -117,6 +117,8 @@ void StandardMenus::refresh()
     for (const char* screen : {"title", "game_over"}) {
         static_cast<void>(ui_.set_enabled(screen, "continue", saved));
     }
+    // A refusal is not shown again once its screen has been left.
+    if (ui_.screen() != "load" && ui_.screen() != "save") status_.clear();
     std::vector<std::string> rows;
     for (std::size_t index = 0; index < slots_.size(); ++index) {
         rows.push_back(std::to_string(index + 1) + " " +

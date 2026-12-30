@@ -138,6 +138,11 @@ core::Result<void> InventoryUi::equip_chosen()
 core::Result<void> InventoryUi::refresh()
 {
     const std::string screen{ui_.screen()};
+    // The status outlives moves between these screens, but not leaving them.
+    if (screen != "inventory" && screen != "item_actions" && screen != "equipment" &&
+        screen != "storage") {
+        status_.clear();
+    }
     core::Result<void> result = core::Result<void>::success();
     const auto keep = [&result](core::Result<void> done) {
         if (!done && result) result = std::move(done);

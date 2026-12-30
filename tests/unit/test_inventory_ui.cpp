@@ -273,3 +273,21 @@ TEST_CASE("inventory screens transfer to storage and back", "[inventory_ui]")
     CHECK(f.hero->inventory().count(f.apple) == 3);
     CHECK(f.chest->contents().stacks().empty());
 }
+
+TEST_CASE("inventory status is cleared when the screens are left", "[inventory_ui]")
+{
+    Fixture f;
+    f.choose(3); // The quest item.
+    f.button("drop");
+    const auto message = f.screens->status();
+    REQUIRE_FALSE(message.empty());
+
+    f.ui.back(); // Still among the inventory screens.
+    REQUIRE(f.screens->refresh());
+    CHECK(f.screens->status() == message);
+
+    f.ui.close();
+    REQUIRE(f.screens->refresh());
+    f.open("inventory");
+    CHECK(f.screens->status().empty());
+}

@@ -95,6 +95,13 @@ core::Result<std::vector<UiScreen>> parse_ui_screens(std::string_view json)
             UiScreen screen;
             screen.name = source.at("name").get<std::string>();
             screen.transition_ms = source.value("transition_ms", 0);
+            screen.wrap = source.value("wrap", true);
+            screen.cancel = source.value("cancel", true);
+            if (source.contains("sounds")) {
+                const auto& sounds = source.at("sounds");
+                screen.sounds = {sounds.value("move", ""), sounds.value("select", ""),
+                                 sounds.value("back", "")};
+            }
             for (const auto& entry : source.at("elements")) {
                 UiElement element;
                 const auto type = types.find(entry.at("type").get<std::string>());
@@ -345,16 +352,22 @@ void Ui::move_focus(int direction) noexcept
         order.push_back(&element);
     }
     if (order.empty()) return;
+    const bool at_end = direction > 0 ? current + 1 == order.size() : current == 0;
+    if (at_end && !screens_[stack_.back().screen].definition.wrap) return;
     const std::size_t step = direction > 0 ? 1 : order.size() - 1;
     stack_.back().focus = order[(current + step) % order.size()]->id;
 }
 
 std::optional<UiEvent> Ui::handle(const InputState& actions)
 {
+    sound_.clear();
     if (stack_.empty() || in_transition()) return std::nullopt;
 
     const std::string name{screen()};
-    if (actions.pressed(Action::cancel)) {
+    // Copied, because back() and open() change the current screen.
+    const UiSounds sounds = screens_[stack_.back().screen].definition.sounds;
+    if (actions.pressed(Action::cancel) && screens_[stack_.back().screen].definition.cancel) {
+        sound_ = sounds.back;
         back();
         if (stack_.empty()) return UiEvent{UiEvent::Type::closed, name, {}, 0};
         return std::nullopt;
@@ -372,18 +385,24 @@ std::optional<UiEvent> Ui::handle(const InputState& actions)
             auto& row = current.rows[focus->id];
             if (up && row > 0) {
                 --row;
+                sound_ = sounds.move;
                 return std::nullopt;
             }
             if (down && row + 1 < focus->items.size()) {
                 ++row;
+                sound_ = sounds.move;
                 return std::nullopt;
             }
         }
+        const auto before = stack_.back().focus;
         move_focus(down ? 1 : -1);
+        if (stack_.back().focus != before) sound_ = sounds.move;
         return std::nullopt;
     }
     if (actions.pressed(Action::move_left) || actions.pressed(Action::move_right)) {
+        const auto before = stack_.back().focus;
         move_focus(actions.pressed(Action::move_right) ? 1 : -1);
+        if (stack_.back().focus != before) sound_ = sounds.move;
         return std::nullopt;
     }
 
@@ -393,6 +412,7 @@ std::optional<UiEvent> Ui::handle(const InputState& actions)
     }
     UiEvent event{UiEvent::Type::activated, name, focus->id,
                   is_list ? selected(name, focus->id) : 0};
+    sound_ = sounds.select;
     if (!is_list && focus->back) {
         back();
     } else if (!is_list && !focus->target.empty()) {

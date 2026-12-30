@@ -8,6 +8,7 @@ add_library(retroforge_engine STATIC
     src/camera.cpp
     src/ui.cpp
     src/inventory_ui.cpp
+    src/menus.cpp
     src/pixel_art_renderer.cpp
     src/resource_manager.cpp
     src/sprite.cpp

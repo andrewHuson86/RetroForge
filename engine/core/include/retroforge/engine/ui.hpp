@@ -12,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 // Player-facing UI. It is unrelated to the editors' Dear ImGui interfaces.
@@ -36,10 +37,20 @@ struct UiElement {
     bool enabled{true}; // A disabled button or list cannot take focus.
 };
 
+// Names for the game to play; there is no audio yet. Empty means silent.
+struct UiSounds {
+    std::string move;
+    std::string select;
+    std::string back;
+};
+
 struct UiScreen {
     std::string name;
     std::vector<UiElement> elements; // Drawn, and focused, in this order.
     int transition_ms{};             // Fade-in; input is ignored meanwhile.
+    bool wrap{true};     // Focus wraps from the last element to the first.
+    bool cancel{true};   // The cancel action leaves the screen.
+    UiSounds sounds;
 };
 
 // Reads {"screens": [...]}. See docs/DATA_FORMATS.md.
@@ -97,6 +108,8 @@ public:
     // here alike; give the player the menu input context while the UI is open.
     // Call once per simulation step, before end_step().
     [[nodiscard]] std::optional<UiEvent> handle(const InputState& actions);
+    // The sound raised by the last handle(), once.
+    [[nodiscard]] std::string take_sound() { return std::exchange(sound_, {}); }
     void update(std::chrono::nanoseconds elapsed) noexcept;
 
     [[nodiscard]] core::Result<std::vector<UiQuad>> quads(
@@ -121,6 +134,7 @@ private:
     std::vector<Screen> screens_;
     std::vector<Open> stack_;
     std::chrono::nanoseconds remaining_{};
+    std::string sound_;
     int scale_{1};
 };
 

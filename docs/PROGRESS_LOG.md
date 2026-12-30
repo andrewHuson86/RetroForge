@@ -1161,3 +1161,25 @@ GitHub Actions on this work at commit time.
 
 **Limitations:** dropping removes the item with no world pickup; transfer moves
 whole stacks; uses with a target are rejected; the screens need UI scale 1.
+
+## 2026-12-29 — Phase 16.3 standard menus
+
+**Branch:** phase-16-3-standard-menus
+
+**Implemented:** `StandardMenus`, `parse_menu_settings`, screen `wrap`, `cancel`
+and `sounds`, `Ui::take_sound`, the menu screens in `demo_ui.json` and the
+runtime demo (the menu's Title button). Four headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 355/355 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running the Debug test binary directly
+had one failure of 355: `SDL_SetHint` in `test_map.cpp`, as before. The Debug
+and Release runtimes started with the dummy video and software render drivers and
+were stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, a physical controller,
+GitHub Actions on this work at commit time. The new screens were not looked at.
+
+**Limitations:** no audio; no save-game system; the demo keeps saves and settings
+in memory; settings cycle with confirm only.

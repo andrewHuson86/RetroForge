@@ -27,7 +27,7 @@ This is a navigation index, not a claim that every feature is complete or that e
 | Camera and presentation | [test_camera.cpp](../../../tests/unit/test_camera.cpp) | Camera following, transitions, split-screen, and layout configuration. |
 | Camera and presentation | [test_pixel_art_renderer.cpp](../../../tests/unit/test_pixel_art_renderer.cpp) | Integer/fractional pixel scaling and letterboxing. |
 | Rendering and resources | [test_resource_manager.cpp](../../../tests/unit/test_resource_manager.cpp) | Texture reuse, reference counting, resource errors, and shutdown order. |
-| Rendering and resources | [test_sprite.cpp](../../../tests/unit/test_sprite.cpp) | Sprite definitions, rendering-facing state, and serialization/validation coverage. |
+| Rendering and resources | [test_sprite.cpp](../../../tests/unit/test_sprite.cpp) | Sprite source regions, sizing/origin/flip behavior, validation, JSON round-trips, and rendered-pixel checks. |
 | Rendering and resources | [test_animation.cpp](../../../tests/unit/test_animation.cpp) | Animation definition round-trips and malformed/invalid definition handling. |
 | Rendering and resources | [test_animation_controller.cpp](../../../tests/unit/test_animation_controller.cpp) | Frame timing, direction, completion, pause/stop/restart, and elapsed-time bounds. |
 | Entities and movement | [test_entity_manager.cpp](../../../tests/unit/test_entity_manager.cpp) | Entity creation, lookup, update order, lifecycle, and deferred mutation. |

@@ -4,7 +4,7 @@
 
 `RetroForge::Engine` is the runtime-facing C++20 library in `engine/core`. Its public headers are under `engine/core/include/retroforge/engine/`, with implementations under `engine/core/src/`. The target is `retroforge_engine`, exported as `RetroForge::Engine`. It publicly depends on `RetroForge::Core` and privately links SDL3 and nlohmann/json (see [engine CMake target](../../../engine/core/CMakeLists.txt)).
 
-This is a navigation map, not a replacement for [API contracts](../API_CONTRACTS.md) or [architecture](../ARCHITECTURE.md). The engine contains both SDL-facing platform/rendering code and headless gameplay systems. A module's presence does not imply that a full game loop, editor workflow, persistence layer, or project loader exists.
+This is a navigation map, not a replacement for [API contracts](../../API_CONTRACTS.md) or [architecture](../../ARCHITECTURE.md). The engine contains both SDL-facing platform/rendering code and headless gameplay systems. A module's presence does not imply that a full game loop, editor workflow, persistence layer, or project loader exists.
 
 ## Subsystem map
 
@@ -35,6 +35,6 @@ The table groups related files for navigation; it does not imply that every head
 
 ## Tests and build registration
 
-The [unit-test CMake file](../../../tests/unit/CMakeLists.txt) explicitly lists the Catch2 source files and calls `catch_discover_tests(retroforge_tests)`. The executable links Core, Engine, EditorFramework, Catch2, nlohmann/json, and SDL3. The test names above are representative focused suites, not separate executables and not a guarantee that every test is headless. The [testing guide](../TESTING_GUIDE.md) documents configure/build/test commands.
+The [unit-test CMake file](../../../tests/unit/CMakeLists.txt) explicitly lists the Catch2 source files and calls `catch_discover_tests(retroforge_tests)`. The executable links Core, Engine, EditorFramework, Catch2, nlohmann/json, and SDL3. The test names above are representative focused suites, not separate executables and not a guarantee that every test is headless. The [testing guide](../../TESTING_GUIDE.md) documents configure/build/test commands.
 
-For subsystem contracts, use [API_CONTRACTS.md](../API_CONTRACTS.md); for architectural rationale and known limitations, use [ARCHITECTURE.md](../ARCHITECTURE.md); for serialized formats, use [DATA_FORMATS.md](../DATA_FORMATS.md). This map intentionally points to those canonical documents instead of restating their detailed specifications.
+For subsystem contracts, use [API_CONTRACTS.md](../../API_CONTRACTS.md); for architectural rationale and known limitations, use [ARCHITECTURE.md](../../ARCHITECTURE.md); for serialized formats, use [DATA_FORMATS.md](../../DATA_FORMATS.md). This map intentionally points to those canonical documents instead of restating their detailed specifications.

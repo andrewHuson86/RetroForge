@@ -23,8 +23,8 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 - **Branch:** `docs/unit-test-index`
 - **Pull request:** [pending creation]
 - **Files changed:** `docs/ai/docs/unit-test-index.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `tests/unit/CMakeLists.txt`; all 50 registered unit-test source paths; representative Catch2 cases in foundation/core, asset/validation, platform/input, rendering, entity/gameplay, inventory/equipment, progression, event, and integration test files; root `CMakeLists.txt`; `CMakePresets.json`; workstream instructions and opportunity queue.
-- **Validation:** Verified the index's source list against the explicit CMake target list and checked descriptions against test-case names in representative files. Checked relative links and the three-file isolation boundary. No engine build or tests were run; documentation-only task.
+- **Evidence reviewed:** `tests/unit/CMakeLists.txt`; all 51 registered unit-test source paths; representative Catch2 cases in foundation/core, asset/validation, platform/input, rendering, entity/gameplay, inventory/equipment, progression, event, and integration test files; root `CMakeLists.txt`; `CMakePresets.json`; workstream instructions and opportunity queue.
+- **Validation:** Verified all 51 indexed test sources against the explicit CMake target list; no registered source was omitted or added. Checked coverage descriptions against Catch2 test-case names in representative files, validated all 56 relative links against the repository tree, and confirmed the three changed paths stay under docs/ai/docs/. No engine build or tests were run; documentation-only task.
 - **Unresolved questions:** Coverage summaries are intentionally high-level; consult the linked test source for exact assertions. The suite links SDL3 and the EditorFramework library, so the index does not characterize every test as headless.
 - **Next task:** DOC-004 — Sample asset catalog
 

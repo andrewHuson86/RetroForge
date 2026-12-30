@@ -2,6 +2,10 @@
 
 Detailed design and original prompts are in `README.md`.
 
+## Cross-cutting initiative — AI agent readiness
+
+AI agent readiness is a project-wide requirement, not a numbered engine phase. The foundation is documented in `docs/ai/`. It must evolve alongside the engine so that a completed Forge can be used by specialized agents to plan, create, validate, revise and integrate game content. The initiative includes accurate capability discovery, versioned machine-readable asset schemas, task and project manifests, dependency-aware orchestration, deterministic validation reports, and end-to-end demonstration through agent-produced games. Documentation must distinguish implemented, partial and planned capabilities. Do not claim a workflow or tool is available until implemented and tested. Review this initiative when designing Phases 19–23, especially the project manager, builder, packaging and demonstration games.
+
 | Phase | Deliverable | State |
 |---|---|---|
 | 0 | Project foundation | Done |

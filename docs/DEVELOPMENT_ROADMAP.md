@@ -132,6 +132,41 @@ The audio work is divided into the following implementation milestones. The deta
 - **18.6 — Gameplay and event integration:** audio commands exposed to game systems and data-driven triggers.
 - **18.7 — Save-game system:** persistent runtime game state, separate from reusable asset definitions.
 
+## Phase 19 — Common editor framework and AI production foundation
+
+Phase 19 establishes both the shared human-facing editor framework and the
+programmatic contracts that future AI-assisted production tools will use. The
+AI-related milestones are infrastructure and interface work, not a claim that
+a fully autonomous multi-agent system already exists.
+
+- **19.1 — Editor application foundation:** shared SDL3/Dear ImGui application,
+  project loading, asset browsing, property inspection, previews, logging,
+  selection, undo/redo and shared serialization.
+- **19.2 — Machine-readable engine and asset capability registry:** versioned
+  discovery of implemented asset kinds, schemas, dependencies, engine systems,
+  operations, validation facilities and capability maturity.
+- **19.3 — Structured asset operations interface:** documented programmatic
+  create/read/update/validate/import/export/query operations using the same
+  models and validation rules as the engine and editors.
+- **19.4 — AI agent task and dependency framework:** versioned task contracts,
+  inputs/outputs, acceptance criteria, dependencies, states, handoffs, history
+  and asset traceability. This is a foundation, not a full autonomous
+  orchestrator.
+- **19.5 — AI agent prompts and role definitions:** reusable prompts for
+  orchestration, planning, project analysis, specialist asset production,
+  integration, validation and revision.
+- **19.6 — AI validation and revision workflow:** structured findings,
+  task-to-output traceability, bounded revisions and revalidation of changed
+  outputs and affected dependencies.
+- **19.7 — Shared editor widgets:** reusable selection, property, preview and
+  validation widgets built on the shared data models and contracts.
+
+These milestones must reflect the actual implementation. Planned or unavailable
+operations must be reported as such, not advertised as implemented. The
+capability registry, task schema, prompt library, editor interfaces and
+validation behavior must remain synchronized as later phases add asset types
+and project-level functionality.
+
 ## Phase 20 — Audio authoring tools
 
 The editor phase includes an Audio and Music Editor and a Sample Editor. The required composition workflow is computer-keyboard note entry, live preview, recording, quantization, and sequence editing, with piano-roll and step-sequencer views. The sample workflow imports source audio and converts it into self-contained game samples through trimming, slicing, resampling, bit-depth reduction, loop editing, and related processing. External MIDI keyboard support and automatic full-song transcription are not initial requirements.

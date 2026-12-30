@@ -84,6 +84,11 @@ public:
     [[nodiscard]] core::Result<void> destroy_texture(TextureHandle texture);
 
     [[nodiscard]] core::Result<void> begin_frame(core::Color clear_color = {0, 0, 0, 255});
+    // Until reset_view or the next begin_frame, draw coordinates are relative
+    // to the top left of area (logical pixels) and drawing is clipped to it.
+    // Layers order the whole frame, across views.
+    [[nodiscard]] core::Result<void> set_view(core::RectI area);
+    void reset_view() noexcept;
     [[nodiscard]] core::Result<void> draw_rectangle(
         core::RectI destination,
         core::Color color,
@@ -106,6 +111,7 @@ private:
         SpriteDrawCommand sprite{};
         int layer{};
         std::uint64_t sequence{};
+        core::RectI view{}; // Empty for the whole screen.
     };
 
     SDL_Renderer* renderer_{};
@@ -113,6 +119,7 @@ private:
     WindowSystem* window_{};
     ResourceManager* resources_{}; // Told when textures are destroyed.
     PixelArtRendererConfig config_{};
+    core::RectI view_{};
     std::vector<DrawCommand> commands_;
     std::vector<std::pair<TextureHandle, SDL_Texture*>> textures_;
     std::uint32_t next_texture_id_{1};

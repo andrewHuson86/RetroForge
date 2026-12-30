@@ -331,8 +331,32 @@ core::Result<void> PixelArtRenderer::begin_frame(core::Color clear_color)
 
     commands_.clear();
     next_sequence_ = 0;
+    view_ = {};
     frame_open_ = true;
     return core::Result<void>::success();
+}
+
+core::Result<void> PixelArtRenderer::set_view(core::RectI area)
+{
+    if (!frame_open_) {
+        return core::Result<void>::failure({
+            core::ErrorCategory::invalid_argument,
+            "renderer.frame_not_open",
+            "Begin a frame before setting a view."
+        });
+    }
+    if (!valid_rect(area)) {
+        return core::Result<void>::failure(make_invalid_argument(
+            "renderer.view_invalid",
+            "View width and height must both be greater than zero."));
+    }
+    view_ = area;
+    return core::Result<void>::success();
+}
+
+void PixelArtRenderer::reset_view() noexcept
+{
+    view_ = {};
 }
 
 core::Result<void> PixelArtRenderer::draw_rectangle(
@@ -359,6 +383,7 @@ core::Result<void> PixelArtRenderer::draw_rectangle(
     command.color = color;
     command.layer = layer;
     command.sequence = next_sequence_++;
+    command.view = view_;
     commands_.push_back(command);
     return core::Result<void>::success();
 }
@@ -422,6 +447,7 @@ core::Result<void> PixelArtRenderer::draw_sprite(const SpriteDrawCommand& comman
     queued.sprite = command;
     queued.layer = command.layer;
     queued.sequence = next_sequence_++;
+    queued.view = view_;
     commands_.push_back(queued);
     return core::Result<void>::success();
 }
@@ -452,9 +478,18 @@ core::Result<void> PixelArtRenderer::present()
     }
 
     for (const auto& command : commands_) {
+        const bool in_view = command.view.width > 0;
+        const SDL_Rect clip{command.view.x, command.view.y,
+                            command.view.width, command.view.height};
+        if (!SDL_SetRenderClipRect(renderer_, in_view ? &clip : nullptr)) {
+            frame_open_ = false;
+            return core::Result<void>::failure(
+                make_sdl_error("renderer.clip_failed", "Could not clip drawing to the view"));
+        }
+
         const SDL_FRect destination{
-            static_cast<float>(command.destination.x),
-            static_cast<float>(command.destination.y),
+            static_cast<float>(command.destination.x) + static_cast<float>(command.view.x),
+            static_cast<float>(command.destination.y) + static_cast<float>(command.view.y),
             static_cast<float>(command.destination.width),
             static_cast<float>(command.destination.height)
         };
@@ -526,7 +561,9 @@ core::Result<void> PixelArtRenderer::present()
 
     int output_width = 0;
     int output_height = 0;
-    if (!SDL_SetRenderTarget(renderer_, nullptr) ||
+    // The clip rectangle belongs to the logical target, so clear it there.
+    if (!SDL_SetRenderClipRect(renderer_, nullptr) ||
+        !SDL_SetRenderTarget(renderer_, nullptr) ||
         !SDL_GetRenderOutputSize(renderer_, &output_width, &output_height)) {
         frame_open_ = false;
         return core::Result<void>::failure(

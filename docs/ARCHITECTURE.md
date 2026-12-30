@@ -686,3 +686,10 @@ There are no alternate or random outcomes and no crafting save state.
   to be reverted on removal or load.
 - Time is integer milliseconds and advances from one due event to the next, so
   results do not depend on frame length.
+
+## Cameras and split screen (Phase 15.3)
+
+- `Camera` and `SplitScreen` use no SDL and only read the world, through a
+  position function and `PlayerManager`.
+- One world is drawn once per view: `PixelArtRenderer::set_view` offsets and
+  clips the commands, so `Map::draw` takes `PlayerView::view` unchanged.

@@ -8,8 +8,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 |---|---|---|---|
 | DOC-000 | Workstream handoff foundation | merged | Merged in PR #67. |
 | DOC-001 | Shared-core guide | merged | Merged in PR #68. |
-| DOC-002 | Engine-core subsystem map | awaiting-review | Maps runtime modules to public headers, implementations, dependencies, representative tests, and canonical docs. PR #69. |
-| DOC-003 | Unit-test index | pending | Group tests by subsystem; verify execution details against CMake and test code. |
+| DOC-002 | Engine-core subsystem map | merged | Merged in PR #69. |
+| DOC-003 | Unit-test index | awaiting-review | Groups all unit-test source files by subsystem and summarizes coverage and the registered CMake/CTest workflow. |
 | DOC-004 | Sample asset catalog | pending | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
 | DOC-005 | Runtime launcher guide | pending | Document the current launcher and demo flow, not future project tooling. |
 | DOC-006 | Editor framework guide | pending | Document only the existing framework foundation. |
@@ -19,14 +19,14 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 
 ## Current handoff
 
-- **Current task:** DOC-002 — Engine-core subsystem map
-- **Branch:** `docs/engine-core-subsystem-map`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/69
-- **Files changed:** `docs/ai/docs/engine-core-subsystem-map.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `engine/core/CMakeLists.txt`; public entry-point headers for platform/frame timing, input/player routing, rendering/resources, entities/components, camera/collision/movement, maps/worlds, player UI, inventory/economy, character/interactions, progression, and events; engine implementation and unit-test file inventory; `tests/unit/CMakeLists.txt`; representative API contracts and architecture documentation; shared-core guide.
-- **Validation:** Verified target/dependency claims against engine CMake; checked subsystem source/header/test paths against the repository tree and checked 125 repository-relative links in the new guide (no unresolved targets). Confirmed the PR contains three documentation-only files under `docs/ai/docs/`. No engine build or tests were run; documentation-only task.
-- **Unresolved questions:** The map is a navigation index, not a complete per-symbol dependency graph; tests listed are representative focused suites.
-- **Next task:** DOC-003 — Unit-test index
+- **Current task:** DOC-003 — Unit-test index
+- **Branch:** `docs/unit-test-index`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/70
+- **Files changed:** `docs/ai/docs/unit-test-index.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `tests/unit/CMakeLists.txt`; all 51 registered unit-test source paths; representative Catch2 cases in foundation/core, asset/validation, platform/input, rendering, entity/gameplay, inventory/equipment, progression, event, and integration test files; root `CMakeLists.txt`; `CMakePresets.json`; workstream instructions and opportunity queue.
+- **Validation:** Verified all 51 indexed test sources against the explicit CMake target list; no registered source was omitted or added. Checked coverage descriptions against Catch2 test-case names in representative files, validated all 56 relative links against the repository tree, and confirmed the three changed paths stay under docs/ai/docs/. No engine build or tests were run; documentation-only task.
+- **Unresolved questions:** Coverage summaries are intentionally high-level; consult the linked test source for exact assertions. The suite links SDL3 and the EditorFramework library, so the index does not characterize every test as headless.
+- **Next task:** DOC-004 — Sample asset catalog
 
 ## Pass completion rules
 

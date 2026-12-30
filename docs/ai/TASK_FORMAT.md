@@ -1,6 +1,8 @@
 # AI Production Task Format
 
 ## Purpose
+
+The normative machine-readable shape for version 1 is [schemas/task.schema.json](schemas/task.schema.json). A complete example is [examples/merchant-sprite-task.json](examples/merchant-sprite-task.json). Keep this prose, schema and examples synchronized.
 A task is a bounded, reviewable unit of game production. It is not an engine asset. This proposed orchestration contract is versioned independently from RetroForge asset formats.
 
 ## Required fields

@@ -1213,3 +1213,23 @@ GitHub Actions on this work at commit time.
 **Validation:** Parsed the task schema and example task as JSON and checked the example's top-level contract fields against the schema's required field list.
 
 **Not run:** C++ build, CTest, runtime/manual checks, full JSON Schema conformance validation, and Windows/MSVC checks. This is a documentation-only change; no local checkout or schema validator was available in this session.
+
+## 2026-12-30 — Phase 19 roadmap expanded for AI production readiness
+
+**Branch:** ai-agent-readiness-foundation
+
+**Planned:** Expanded README Part XI after the current Phase 19.1 editor
+application foundation. Added milestones 19.2–19.6 for the machine-readable
+capability registry, structured asset operations, agent task/dependency
+contracts, reusable role prompts, and validation/revision workflow. Renumbered
+the existing shared editor widgets task from 19.2 to 19.7. Updated
+docs/DEVELOPMENT_ROADMAP.md to reflect the sequence. No completed phase or
+current Phase 17.1 task was changed.
+
+**Validation:** Reviewed the insertion point and confirmed Phase 19 numbering
+is sequential from 19.1 through 19.7; confirmed the existing shared editor
+widgets requirements were retained under 19.7.
+
+**Not run:** C++ build, CTest, runtime/manual checks, and Windows/MSVC checks.
+This is a documentation and roadmap change; the new Phase 19 work remains
+planned and has not been implemented.

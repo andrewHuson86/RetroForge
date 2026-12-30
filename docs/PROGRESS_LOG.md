@@ -1090,3 +1090,29 @@ checks, GitHub Actions.
 **Limitations:** the runtime is not wired to `PlayerManager`, so
 `MANUALTESTS.md` is unchanged. Followers do not path around obstacles.
 Assignments and companion settings are not saved by the manager.
+
+## 2026-12-29 — Phase 15.3 cameras and split-screen
+
+**Branch:** phase-15-3-cameras
+
+**Implemented:** `Camera`, `SplitScreen`, `PixelArtRenderer::set_view` and
+`reset_view`, `PlayerManager::players`.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 339/339 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running that binary directly, all
+tests in one process, had one failure: the plain `SDL_SetHint` in
+`test_map.cpp` returned false. The Release runtime started with the dummy video
+and software render drivers and was stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, a physical controller,
+GitHub Actions on this work at commit time.
+
+**Limitations:** the runtime does not use cameras or split screen, so
+`MANUALTESTS.md` is unchanged and split screen has not been seen in a window.
+
+**Phase 15 review** (checkpoints against tests by name; not a new line-by-line
+review of 15.1 and 15.2): the 15.1, 15.2 and 15.3 checkpoints have headless
+tests, and they pass. Open: the runtime uses neither `PlayerManager` nor
+`SplitScreen`; input profiles and player assignments are not saved.

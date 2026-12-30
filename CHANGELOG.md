@@ -176,3 +176,7 @@
 ## 0.1.0 — Phase 15.1 input abstraction
 - Added gamepad support, input contexts, reassignable player profiles and device
   routing.
+
+## 0.1.0 — Phase 15.3 cameras and split-screen
+- Added cameras with following, bounds and transitions, two-player split
+  layouts, and clipped renderer views. Phase 15 is closed.

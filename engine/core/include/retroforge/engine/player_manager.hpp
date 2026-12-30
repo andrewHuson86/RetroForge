@@ -54,6 +54,8 @@ public:
     [[nodiscard]] core::Result<void> set_companion(const core::AssetId& character,
                                                    CompanionSetting setting);
 
+    // The joined players, in ID order.
+    [[nodiscard]] std::vector<PlayerId> players() const;
     [[nodiscard]] std::optional<InputPlayerId> input_player(PlayerId player) const noexcept;
     // Null for an unknown player or one without a character.
     [[nodiscard]] Character* character_of(PlayerId player) const noexcept;

@@ -528,3 +528,13 @@ not touch learned abilities or call the event interpreter.
   Without them such nodes cannot be learned.
 - `set_spell_reward_handlers` and `set_spell_action_handlers` add the rewards
   and `spell.grant`.
+
+## Cameras and split screen (Phase 15.3)
+
+- One camera per human player. Two areas apply in player ID order; a single
+  player has the whole screen. `set_direction` and `set_layout` replace each
+  other. Views are not scaled: a smaller area shows less of the world.
+- `horizontal` stacks the views; `vertical`, the default, puts them side by side.
+- A character switch transitions the camera; a new camera snaps.
+- Draw coordinates after `set_view` are relative to the area. `reset_view`
+  returns to the whole screen for shared drawing. Layers span all views.

@@ -160,6 +160,15 @@ Done PlayerManager::set_companion(const core::AssetId& character, CompanionSetti
     return apply();
 }
 
+std::vector<PlayerId> PlayerManager::players() const
+{
+    std::vector<PlayerId> result;
+    for (const auto& [id, human] : humans_) {
+        result.push_back(id);
+    }
+    return result;
+}
+
 std::optional<InputPlayerId> PlayerManager::input_player(PlayerId player) const noexcept
 {
     const auto human = humans_.find(player);

@@ -7,8 +7,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | ID | Task | Status | Notes |
 |---|---|---|---|
 | DOC-000 | Workstream handoff foundation | merged | Merged in PR #67. |
-| DOC-001 | Shared-core guide | awaiting-review | Maps core responsibilities, public contracts, serialization, validation, and tests. PR #68. |
-| DOC-002 | Engine-core subsystem map | pending | Link modules to public headers, implementation, dependencies, tests, and canonical docs. |
+| DOC-001 | Shared-core guide | merged | Merged in PR #68. |
+| DOC-002 | Engine-core subsystem map | in-progress | Map current engine modules to public headers, implementations, dependencies, tests, and canonical docs. |
 | DOC-003 | Unit-test index | pending | Group tests by subsystem; verify execution details against CMake and test code. |
 | DOC-004 | Sample asset catalog | pending | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
 | DOC-005 | Runtime launcher guide | pending | Document the current launcher and demo flow, not future project tooling. |

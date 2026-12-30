@@ -1,0 +1,56 @@
+{
+  "task_format": "retroforge.task",
+  "task_format_version": 1,
+  "task_id": "SPR-001",
+  "game_id": "forest_kingdom",
+  "task_type": "sprite_set",
+  "title": "Create the village merchant sprites",
+  "description": "Create a complete merchant sprite set for the approved character design.",
+  "status": "pending",
+  "dependencies": [
+    "CHAR-001"
+  ],
+  "inputs": {
+    "character_task": "CHAR-001",
+    "sprite_size": [
+      32,
+      32
+    ],
+    "required_animations": [
+      "idle",
+      "walk",
+      "talk"
+    ],
+    "art_brief": "style/village-art.md"
+  },
+  "outputs": [
+    {
+      "type": "image",
+      "path": "assets/characters/merchant/merchant.png"
+    },
+    {
+      "type": "sprite_definitions",
+      "path": "assets/characters/merchant/sprites/"
+    }
+  ],
+  "acceptance_criteria": [
+    "All requested poses and directions are present.",
+    "Every sprite definition references an existing texture asset.",
+    "Source rectangles are within texture bounds.",
+    "The result follows the approved art brief."
+  ],
+  "validation": [
+    {
+      "kind": "schema",
+      "target": "outputs"
+    },
+    {
+      "kind": "asset_references",
+      "target": "outputs"
+    },
+    {
+      "kind": "visual_review",
+      "target": "outputs"
+    }
+  ]
+}

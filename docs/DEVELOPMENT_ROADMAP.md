@@ -2,6 +2,10 @@
 
 Detailed design and original prompts are in `README.md`.
 
+## Cross-cutting initiative — AI agent readiness
+
+AI agent readiness is a project-wide requirement, not a numbered engine phase. The foundation is documented in `docs/ai/`. It must evolve alongside the engine so that a completed Forge can be used by specialized agents to plan, create, validate, revise and integrate game content. The initiative includes accurate capability discovery, versioned machine-readable asset schemas, task and project manifests, dependency-aware orchestration, deterministic validation reports, and end-to-end demonstration through agent-produced games. Documentation must distinguish implemented, partial and planned capabilities. Do not claim a workflow or tool is available until implemented and tested. Review this initiative when designing Phases 19–23, especially the project manager, builder, packaging and demonstration games.
+
 | Phase | Deliverable | State |
 |---|---|---|
 | 0 | Project foundation | Done |
@@ -127,6 +131,41 @@ The audio work is divided into the following implementation milestones. The deta
 - **18.5 — Dynamic music, transitions, and processing:** tempo and playback controls, fades, crossfades, musical-boundary switching, and basic effects.
 - **18.6 — Gameplay and event integration:** audio commands exposed to game systems and data-driven triggers.
 - **18.7 — Save-game system:** persistent runtime game state, separate from reusable asset definitions.
+
+## Phase 19 — Common editor framework and AI production foundation
+
+Phase 19 establishes both the shared human-facing editor framework and the
+programmatic contracts that future AI-assisted production tools will use. The
+AI-related milestones are infrastructure and interface work, not a claim that
+a fully autonomous multi-agent system already exists.
+
+- **19.1 — Editor application foundation:** shared SDL3/Dear ImGui application,
+  project loading, asset browsing, property inspection, previews, logging,
+  selection, undo/redo and shared serialization.
+- **19.2 — Machine-readable engine and asset capability registry:** versioned
+  discovery of implemented asset kinds, schemas, dependencies, engine systems,
+  operations, validation facilities and capability maturity.
+- **19.3 — Structured asset operations interface:** documented programmatic
+  create/read/update/validate/import/export/query operations using the same
+  models and validation rules as the engine and editors.
+- **19.4 — AI agent task and dependency framework:** versioned task contracts,
+  inputs/outputs, acceptance criteria, dependencies, states, handoffs, history
+  and asset traceability. This is a foundation, not a full autonomous
+  orchestrator.
+- **19.5 — AI agent prompts and role definitions:** reusable prompts for
+  orchestration, planning, project analysis, specialist asset production,
+  integration, validation and revision.
+- **19.6 — AI validation and revision workflow:** structured findings,
+  task-to-output traceability, bounded revisions and revalidation of changed
+  outputs and affected dependencies.
+- **19.7 — Shared editor widgets:** reusable selection, property, preview and
+  validation widgets built on the shared data models and contracts.
+
+These milestones must reflect the actual implementation. Planned or unavailable
+operations must be reported as such, not advertised as implemented. The
+capability registry, task schema, prompt library, editor interfaces and
+validation behavior must remain synchronized as later phases add asset types
+and project-level functionality.
 
 ## Phase 20 — Audio authoring tools
 

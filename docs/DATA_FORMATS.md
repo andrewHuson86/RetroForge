@@ -762,3 +762,13 @@ An element has `type` (`panel`, `text`, `image`, `button` or `list`) and:
 - `color`: `[r, g, b, a]`, for panels and text (button and list labels too).
 - `text`, `image` (a name the game resolves, for a texture or sprite), `items`.
 - `target` (screen to open), `back`, `enabled`: see `UiElement`.
+
+`InventoryUi` (Phase 16.2) requires these screens and element IDs. Buttons to
+`equipment`, `storage` and back are ordinary `target` / `back` buttons.
+
+| Screen | Lists | Texts set | Buttons acted on |
+| --- | --- | --- | --- |
+| `inventory` | `items` | `weight`, `capacity`, `detail`, `description`, `status` | |
+| `item_actions` | | `title`, `weight`, `capacity`, `detail`, `description`, `status` | `use`, `equip`, `drop`, `drop_all`, `transfer` |
+| `equipment` | `slots` | `weight`, `detail`, `description`, `status` | |
+| `storage` | `stored` | `weight`, `capacity`, `detail`, `description`, `status` | |

@@ -4,14 +4,56 @@
     {"type": "text", "anchor": ["center", "center"], "offset": [0, -30], "text": "Demo menu"},
     {"type": "image", "anchor": ["center", "center"], "offset": [52, -30], "size": [16, 16], "image": "flag"},
     {"type": "button", "id": "resume", "anchor": ["center", "center"], "offset": [0, -12], "size": [80, 11], "text": "Resume", "back": true},
-    {"type": "button", "id": "items", "anchor": ["center", "center"], "offset": [0, 2], "size": [80, 11], "text": "Items", "target": "items"},
+    {"type": "button", "id": "items", "anchor": ["center", "center"], "offset": [0, 2], "size": [80, 11], "text": "Items", "target": "inventory"},
     {"type": "button", "id": "scale", "anchor": ["center", "center"], "offset": [0, 16], "size": [80, 11], "text": "UI size"}
   ]},
-  {"name": "items", "transition_ms": 200, "elements": [
-    {"type": "panel", "anchor": ["center", "center"], "size": [140, 80], "color": [16, 16, 28, 240]},
-    {"type": "text", "anchor": ["center", "center"], "offset": [0, -32], "text": "Items"},
-    {"type": "list", "id": "bag", "anchor": ["center", "center"], "offset": [0, -6], "size": [100, 40],
-     "items": ["Apple", "Bread", "Rope", "Torch", "Map", "Key", "Coin"]},
-    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [0, 28], "size": [80, 11], "text": "Back", "back": true}
+  {"name": "inventory", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "offset": [0, 0], "size": [300, 170], "color": [16, 16, 28, 240]},
+    {"type": "text", "id": "heading", "anchor": ["center", "center"], "offset": [0, -76], "size": [280, 5], "text": "Inventory"},
+    {"type": "text", "id": "weight", "anchor": ["center", "center"], "offset": [0, -66], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "capacity", "anchor": ["center", "center"], "offset": [0, -58], "size": [280, 5], "text": ""},
+    {"type": "list", "id": "items", "anchor": ["center", "center"], "offset": [0, -24], "size": [280, 48]},
+    {"type": "text", "id": "detail", "anchor": ["center", "center"], "offset": [0, 10], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "description", "anchor": ["center", "center"], "offset": [0, 20], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "status", "anchor": ["center", "center"], "offset": [0, 32], "size": [280, 5], "text": ""},
+    {"type": "button", "id": "equipment", "anchor": ["center", "center"], "offset": [-96, 48], "size": [90, 11], "text": "Equipment", "target": "equipment"},
+    {"type": "button", "id": "storage", "anchor": ["center", "center"], "offset": [0, 48], "size": [90, 11], "text": "Storage", "target": "storage"},
+    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [96, 48], "size": [90, 11], "text": "Back", "back": true}
+  ]},
+  {"name": "item_actions", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "offset": [0, 0], "size": [300, 170], "color": [16, 16, 28, 240]},
+    {"type": "text", "id": "title", "anchor": ["center", "center"], "offset": [0, -76], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "weight", "anchor": ["center", "center"], "offset": [0, -66], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "capacity", "anchor": ["center", "center"], "offset": [0, -58], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "detail", "anchor": ["center", "center"], "offset": [0, -46], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "description", "anchor": ["center", "center"], "offset": [0, -36], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "status", "anchor": ["center", "center"], "offset": [0, -24], "size": [280, 5], "text": ""},
+    {"type": "button", "id": "use", "anchor": ["center", "center"], "offset": [0, -8], "size": [90, 11], "text": "Use"},
+    {"type": "button", "id": "equip", "anchor": ["center", "center"], "offset": [0, 5], "size": [90, 11], "text": "Equip"},
+    {"type": "button", "id": "drop", "anchor": ["center", "center"], "offset": [0, 18], "size": [90, 11], "text": "Drop one"},
+    {"type": "button", "id": "drop_all", "anchor": ["center", "center"], "offset": [0, 31], "size": [90, 11], "text": "Drop stack"},
+    {"type": "button", "id": "transfer", "anchor": ["center", "center"], "offset": [0, 44], "size": [90, 11], "text": "Store"},
+    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [0, 60], "size": [90, 11], "text": "Back", "back": true}
+  ]},
+  {"name": "equipment", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "offset": [0, 0], "size": [300, 170], "color": [16, 16, 28, 240]},
+    {"type": "text", "id": "heading", "anchor": ["center", "center"], "offset": [0, -76], "size": [280, 5], "text": "Equipment - confirm to unequip"},
+    {"type": "text", "id": "weight", "anchor": ["center", "center"], "offset": [0, -66], "size": [280, 5], "text": ""},
+    {"type": "list", "id": "slots", "anchor": ["center", "center"], "offset": [0, -24], "size": [280, 48]},
+    {"type": "text", "id": "detail", "anchor": ["center", "center"], "offset": [0, 10], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "description", "anchor": ["center", "center"], "offset": [0, 20], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "status", "anchor": ["center", "center"], "offset": [0, 32], "size": [280, 5], "text": ""},
+    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [0, 48], "size": [90, 11], "text": "Back", "back": true}
+  ]},
+  {"name": "storage", "transition_ms": 200, "elements": [
+    {"type": "panel", "anchor": ["center", "center"], "offset": [0, 0], "size": [300, 170], "color": [16, 16, 28, 240]},
+    {"type": "text", "id": "heading", "anchor": ["center", "center"], "offset": [0, -76], "size": [280, 5], "text": "Storage - confirm to take"},
+    {"type": "text", "id": "weight", "anchor": ["center", "center"], "offset": [0, -66], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "capacity", "anchor": ["center", "center"], "offset": [0, -58], "size": [280, 5], "text": ""},
+    {"type": "list", "id": "stored", "anchor": ["center", "center"], "offset": [0, -24], "size": [280, 48]},
+    {"type": "text", "id": "detail", "anchor": ["center", "center"], "offset": [0, 10], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "description", "anchor": ["center", "center"], "offset": [0, 20], "size": [280, 5], "text": ""},
+    {"type": "text", "id": "status", "anchor": ["center", "center"], "offset": [0, 32], "size": [280, 5], "text": ""},
+    {"type": "button", "id": "return", "anchor": ["center", "center"], "offset": [0, 48], "size": [90, 11], "text": "Back", "back": true}
   ]}
 ]}

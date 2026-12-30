@@ -19,6 +19,7 @@ add_executable(retroforge_tests
     test_player_manager.cpp
     test_camera.cpp
     test_ui.cpp
+    test_inventory_ui.cpp
     test_window_lifecycle.cpp
     test_resource_manager.cpp
     test_sprite.cpp
@@ -54,7 +55,8 @@ add_executable(retroforge_tests
     test_gameplay_integration.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
-    RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples")
+    RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples"
+    RETROFORGE_RUNTIME_ASSETS_DIR="${PROJECT_SOURCE_DIR}/runtime/game_launcher/assets")
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)
 target_link_libraries(retroforge_tests PRIVATE
     RetroForge::Core

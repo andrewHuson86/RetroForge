@@ -52,6 +52,7 @@ public:
     Equipment& operator=(const Equipment&) = delete;
 
     void set_listener(Listener listener) { listener_ = std::move(listener); }
+    [[nodiscard]] const core::AssetId& layout_id() const noexcept { return layout_id_; }
 
     // Fails if something worn is forbidden by the new restrictions.
     [[nodiscard]] core::Result<void> set_restrictions(EquipmentRestrictions restrictions);

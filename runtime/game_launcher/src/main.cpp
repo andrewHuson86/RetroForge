@@ -1,9 +1,13 @@
+#include <retroforge/core/asset_registry.hpp>
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/version.hpp>
 #include <retroforge/engine/animation.hpp>
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input_system.hpp>
+#include <retroforge/engine/inventory_ui.hpp>
+#include <retroforge/engine/progression.hpp>
+#include <retroforge/engine/skills.hpp>
 #include <retroforge/engine/movement.hpp>
 #include <retroforge/engine/pixel_art_renderer.hpp>
 #include <retroforge/engine/resource_manager.hpp>
@@ -46,6 +50,113 @@ core::AnimationDefinition demo_animation(core::AssetId first, core::AssetId seco
     metadata.dependencies = {{first, role}, {second, role}};
     return {std::move(metadata), {{{first, 400, {}}, {second, 400, {}}}}};
 }
+
+// Demo items, a wearer and a chest for the inventory screens.
+struct DemoBag {
+    core::AssetRegistry registry;
+    std::unique_ptr<retroforge::engine::Character> hero;
+    std::unique_ptr<retroforge::engine::Container> chest;
+
+    core::AssetMetadata metadata(core::AssetKind kind, const char* name,
+                                 const char* description = "")
+    {
+        core::AssetMetadata data;
+        data.id = core::AssetId::generate().value();
+        data.kind = kind;
+        data.display_name = name;
+        data.description = description;
+        return data;
+    }
+
+    core::AssetId add(std::shared_ptr<const core::AssetDefinition> asset)
+    {
+        return registry.register_asset(asset) ? asset->id() : core::AssetId{};
+    }
+
+    bool build()
+    {
+        namespace engine = retroforge::engine;
+        using core::AssetKind;
+        const auto layout = add(std::make_shared<const core::EquipmentLayout>(
+            metadata(AssetKind::equipment_layout, "Body"),
+            core::EquipmentLayoutData{{"hand", "body"}, {"weapon", "armor"}}));
+        core::EffectData vigor;
+        vigor.timing = core::EffectTiming::timed;
+        vigor.duration_ms = 10000;
+        vigor.modifiers = {{"strength", 1}};
+        const auto effect = add(std::make_shared<const core::EffectDefinition>(
+            metadata(AssetKind::effect_definition, "Vigor"), vigor));
+        const auto item = [&](const char* name, const char* description, core::ItemData data) {
+            return add(std::make_shared<const core::ItemDefinition>(
+                metadata(AssetKind::item_definition, name, description), std::move(data)));
+        };
+        core::ItemData apple;
+        apple.weight = 1;
+        apple.stack_limit = 10;
+        apple.usable = true;
+        apple.consumable = true;
+        apple.use = core::ItemUseData{};
+        apple.use->effects = {effect};
+        core::ItemData sword;
+        sword.weight = 5;
+        sword.equipment = "weapon";
+        core::ItemData armor;
+        armor.weight = 12;
+        armor.equipment = "armor";
+        core::ItemData key;
+        key.quest_item = true;
+        core::ItemData rock;
+        rock.weight = 8;
+        rock.stack_limit = 5;
+        const auto wearable = [&](core::AssetId id, const char* slot,
+                                  core::EquipmentStats requirements) {
+            auto data = metadata(AssetKind::equipment_definition, "Wearable");
+            data.dependencies = {{id, "item"}, {layout, "layout"}};
+            core::EquipmentData worn;
+            worn.slots = {slot};
+            worn.requirements = std::move(requirements);
+            add(std::make_shared<const core::EquipmentDefinition>(std::move(data), worn));
+        };
+        const auto apple_id = item("Apple", "Restores some vigor.", apple);
+        const auto sword_id = item("Sword", "A plain blade.", sword);
+        const auto armor_id = item("Armor", "Needs strength 5.", armor);
+        const auto key_id = item("Old key", "Opens something.", key);
+        const auto rock_id = item("Rock", "Very heavy.", rock);
+        core::ItemData light;
+        light.weight = 1;
+        const auto rope_id = item("Rope", "Long and strong.", light);
+        const auto torch_id = item("Torch", "Not lit.", light);
+        wearable(sword_id, "hand", {});
+        wearable(armor_id, "body", {{"strength", 5}});
+
+        auto person = metadata(AssetKind::character_definition, "Hero");
+        person.dependencies = {{layout, "layout"}};
+        core::CharacterData character;
+        character.statistics = {{"strength", 1}};
+        character.max_stacks = 8;
+        character.max_weight = 40;
+        const auto person_id =
+            add(std::make_shared<const core::CharacterDefinition>(person, character));
+        auto made = engine::Character::create(registry, person_id);
+        if (!made) return false;
+        hero = std::move(made.value());
+
+        auto box = metadata(AssetKind::container_definition, "Chest");
+        box.dependencies = {{rock_id, "content.rocks"}};
+        core::ContainerData contents;
+        contents.contents = {{"rocks", 2}};
+        const auto box_id =
+            add(std::make_shared<const core::ContainerDefinition>(box, contents));
+        auto chest_made = engine::Container::create(registry, box_id);
+        if (!chest_made) return false;
+        chest = std::move(chest_made.value());
+
+        auto& bag = hero->inventory();
+        return chest->open() && bag.add(apple_id, 3) && bag.add(sword_id, 1) &&
+               bag.add(armor_id, 1) && bag.add(key_id, 1) && bag.add(rock_id, 1) &&
+               bag.add(rope_id, 1) && bag.add(torch_id, 1);
+    }
+};
 
 } // namespace
 
@@ -134,6 +245,19 @@ int main()
         std::cerr << loaded.error().message << '\n';
         return 1;
     }
+    DemoBag demo;
+    if (!demo.build()) {
+        std::cerr << "Could not create the demonstration inventory.\n";
+        return 1;
+    }
+    retroforge::engine::EffectStore effects{demo.registry};
+    retroforge::engine::ProgressionStore progression{demo.registry};
+    retroforge::engine::SkillStore skills{demo.registry, progression};
+    retroforge::engine::SpellStore spells{demo.registry, skills, effects};
+    retroforge::engine::ItemUser item_user{demo.registry, effects, spells};
+    retroforge::engine::InventoryUi inventory_ui{
+        ui, demo.registry, *demo.hero, &item_user, demo.chest.get()};
+
     const retroforge::engine::UiImageLookup ui_images = [&](std::string_view name) {
         std::optional<retroforge::engine::SpriteDrawCommand> command;
         if (name == "flag") {
@@ -203,6 +327,7 @@ int main()
         return 1;
     }
 
+    int menu_scale = 1;
     while (window.is_open()) {
         bool toggle_menu = false;
         for (const auto& event : window.poll_events()) {
@@ -269,10 +394,17 @@ int main()
             if (ui.is_open()) {
                 const auto event = ui.handle(actions);
                 if (event && event->element == "scale") {
-                    static_cast<void>(ui.set_scale(ui.scale() == 1 ? 2 : 1));
-                } else if (event && event->element == "bag") {
-                    std::cout << "Selected item " << event->index + 1 << ".\n";
+                    menu_scale = menu_scale == 1 ? 2 : 1;
+                } else if (event) {
+                    inventory_ui.handle(*event);
                 }
+                if (const auto shown = inventory_ui.refresh(); !shown) {
+                    std::cerr << shown.error().message << '\n';
+                    runtime_failed = true;
+                    window.request_close();
+                }
+                // The inventory screens only fit the logical canvas at size 1.
+                static_cast<void>(ui.set_scale(ui.screen() == "menu" ? menu_scale : 1));
                 ui.update(clock.step());
                 sync_context();
             } else {

@@ -1138,3 +1138,26 @@ physical controller, GitHub Actions on this work at commit time.
 
 **Limitations:** images and sprites are supplied by name from game code; layouts
 are not project assets; no mouse input; transitions are a fade-in only.
+
+## 2026-12-29 — Phase 16.2 inventory and equipment interface
+
+**Branch:** phase-16-2-inventory-ui
+
+**Implemented:** `InventoryUi`, the `inventory`, `item_actions`, `equipment` and
+`storage` screens, `Equipment::layout_id()` and demo items in the runtime (the
+menu's Items button). Five headless tests.
+
+**Validation (Ubuntu 24.04, GCC 13.3, Ninja, SDL built with
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug, Release and
+ASan/UBSan (leak detection off) CTest passed, 351/351 each. The ASan/UBSan run
+built the `retroforge_tests` target only. Running the Debug test binary directly
+had one failure of 351: `SDL_SetHint` in `test_map.cpp`, as before. The Debug
+and Release runtimes started with the dummy video and software render drivers and
+were stopped after 3 seconds. The inventory, item action and equipment screens
+were rendered offscreen and looked at, before the last demo items were added.
+
+**Not run:** Windows/MSVC, interactive runtime checks, a physical controller,
+GitHub Actions on this work at commit time.
+
+**Limitations:** dropping removes the item with no world pickup; transfer moves
+whole stacks; uses with a target are rejected; the screens need UI scale 1.

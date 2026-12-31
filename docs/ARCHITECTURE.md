@@ -710,3 +710,12 @@ There are no alternate or random outcomes and no crafting save state.
   so layout and navigation need no display. It is separate from the editors.
 - Game code acts on the returned `UiEvent`. Buttons can open a screen or go back
   from data alone.
+
+## Audio foundation (Phase 18.1)
+
+- `AudioSystem` owns an `AudioBackend` and an `AudioProcessor`. SDL types stay in
+  `sdl_audio_backend.cpp`.
+- The game thread only submits to a bounded single-producer queue. The audio
+  thread drains it at the start of each block and owns all playback state.
+- Shutdown closes the device first, so the callback has ended before the state is
+  destroyed.

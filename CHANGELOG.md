@@ -184,3 +184,7 @@
 ## 0.1.0 — Phase 16 review
 - Menu and inventory status messages are cleared when their screens are left.
   Phase 16 is closed.
+
+## 0.1.0 — Phase 18.1 audio backend
+- Added the engine audio interfaces, an SDL3 backend and a bounded command queue.
+  T toggles a test tone in the demo.

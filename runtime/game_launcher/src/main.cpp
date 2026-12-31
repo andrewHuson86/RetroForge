@@ -2,6 +2,7 @@
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/version.hpp>
 #include <retroforge/engine/animation.hpp>
+#include <retroforge/engine/audio.hpp>
 #include <retroforge/engine/frame_clock.hpp>
 #include <retroforge/engine/identity.hpp>
 #include <retroforge/engine/input_system.hpp>
@@ -286,7 +287,7 @@ int main()
 
     std::cout << retroforge::engine::identity() << " v"
               << retroforge::core::version()
-              << " - pixel-art renderer ready. Move with WASD, arrows or a gamepad; F11 toggles fullscreen; M or gamepad Start opens the menu; Escape, gamepad Back or close to exit.\n";
+              << " - pixel-art renderer ready. Move with WASD, arrows or a gamepad; F11 toggles fullscreen; M or gamepad Start opens the menu; T toggles a test tone; Escape, gamepad Back or close to exit.\n";
 
     namespace engine = retroforge::engine;
     bool runtime_failed = false;
@@ -343,6 +344,13 @@ int main()
         return 1;
     }
 
+    // Audio is optional: the game still runs without a device.
+    engine::AudioSystem audio;
+    if (const auto started = audio.initialize(); !started) {
+        std::cerr << started.error().message << '\n';
+    }
+    bool tone_on = false;
+
     int menu_scale = 1;
     bool in_game = false;   // Started from the title, so M and Start pause.
     bool menu_locked = false; // At the title or game over, which M cannot close.
@@ -354,6 +362,17 @@ int main()
                 const auto toggled = window.set_fullscreen(!window.is_fullscreen());
                 if (!toggled) {
                     std::cerr << toggled.error().message << '\n';
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::t) {
+                const engine::AudioCommand command{tone_on
+                    ? engine::AudioCommandType::stop_test_tone
+                    : engine::AudioCommandType::start_test_tone};
+                if (const auto sent = audio.submit(command); sent) {
+                    tone_on = !tone_on;
+                    std::cout << (tone_on ? "Test tone on.\n" : "Test tone off.\n");
+                } else {
+                    std::cerr << sent.error().message << '\n';
                 }
             } else if (event.type == WindowEventType::key_pressed &&
                        event.key == engine::Key::m) {
@@ -542,6 +561,7 @@ int main()
         std::this_thread::sleep_for(std::chrono::milliseconds(4));
     }
 
+    audio.shutdown();
     resources.shutdown();
     renderer.shutdown();
     window.shutdown();

@@ -43,6 +43,8 @@ add_library(retroforge_engine STATIC
     src/trigger_system.cpp
     src/dialogue.cpp
     src/sequence.cpp
+    src/audio.cpp
+    src/sdl_audio_backend.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

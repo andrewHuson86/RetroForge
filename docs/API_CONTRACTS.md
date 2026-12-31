@@ -538,3 +538,14 @@ not touch learned abilities or call the event interpreter.
 - A character switch transitions the camera; a new camera snaps.
 - Draw coordinates after `set_view` are relative to the area. `reset_view`
   returns to the whole screen for shared drawing. Layers span all views.
+
+## Audio (Phase 18.1)
+
+- Call `AudioSystem` from one thread. `submit` never waits; a full queue returns
+  `audio.queue_full` and drops nothing already queued. Commands take effect at
+  the next audio block.
+- Zero rate or channels in `AudioConfig` means the device's value. Accepted: 0 or
+  8000-192000 Hz; 0, 1 or 2 channels; queue capacity 1-4096.
+- `AudioSource::render` runs on the audio thread: no blocking, allocation,
+  logging or file I/O. After `AudioBackend::close` returns it is not called.
+- Device loss is not reported yet.

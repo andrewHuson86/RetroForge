@@ -572,3 +572,21 @@ not touch learned abilities or call the event interpreter.
 - Notes use shared mixer voices on the music bus. The default music priority is
   1, above the default for other sounds. `stop_all` also stops the transport.
 - State and position are as of the last rendered block.
+
+## Music transitions and bus effects (Phase 18.5)
+
+- `switch_music` starts another song from its beginning: at once, at the next bar
+  line or at the loop end. Both fall back to the song end. `play_music` is an
+  immediate cut. One request can wait; a newer one replaces it.
+- A waiting request is dropped by `cancel_music_transition`, `fade_out_music`,
+  `stop_music`, `stop_all` or unloading its song.
+- Crossfades are linear. Only two songs sound at once: another switch cuts the
+  oldest. A crossfade from paused music is a cut. With nothing playing, the new
+  song fades in.
+- Tempo, rate, pitch and loop-region calls act on the incoming song and are
+  ignored while music is stopped (volume fades too). A new song starts with its
+  own tempo and loop, rate 1 and pitch 0.
+- `set_music_loop` ignores a region that ends beyond the playing song.
+- `set_bus_effects` replaces every effect of one bus. Changes are not ramped.
+  Turning an effect off drops its tail. Bus volume applies before effects; mute
+  and master volume after them.

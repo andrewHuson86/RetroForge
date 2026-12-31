@@ -202,3 +202,9 @@
 ## 0.1.0 — Phase 18.4 music sequencer
 - Added saved music (tracks, patterns, arrangement, loop region) and a
   frame-accurate sequencer with play, pause, resume, stop and tempo changes.
+
+## 0.1.0 — Phase 18.5 dynamic music and effects
+- Added music switching (immediate, bar, loop end) with crossfades, fades,
+  cancellation, rate, pitch and loop-region changes, voice rate, and per-bus
+  distortion, bit/rate crush, filters, delay and reverb. New demo keys: N, B, H,
+  G, V, C.

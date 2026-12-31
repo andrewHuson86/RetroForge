@@ -82,7 +82,7 @@ double SynthVoice::held_level(double seconds) const noexcept
     return instrument_.sustain;
 }
 
-float SynthVoice::next() noexcept
+float SynthVoice::next(double pitch) noexcept
 {
     if (finished()) return 0.0F;
     const double seconds = static_cast<double>(frame_) / rate_;
@@ -105,7 +105,8 @@ float SynthVoice::next() noexcept
         100.0 * note_.slide_semitones * std::min(1.0, seconds / gate_);
     cents += instrument_.vibrato_cents *
         std::sin(2.0 * std::numbers::pi * instrument_.vibrato_hz * seconds);
-    const double step = std::min(0.5, note_.frequency * std::pow(2.0, cents / 1200.0) / rate_);
+    const double step =
+        std::min(0.5, note_.frequency * pitch * std::pow(2.0, cents / 1200.0) / rate_);
     phase_ += step;
     phase_ -= std::floor(phase_);
     noise_phase_ += std::min(1.0, step * noise_steps);

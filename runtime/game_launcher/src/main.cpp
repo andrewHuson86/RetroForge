@@ -412,6 +412,7 @@ int main()
     // Demo song: P plays or pauses, K stops, L changes the tempo. Positions are
     // in ticks, 96 to a quarter note.
     engine::SongId demo_song;
+    engine::SongId other_song; // N switches between the two.
     if (auto* mixer = audio.mixer()) {
         retroforge::core::MusicData music;
         music.loop_start = 768; // Two bars of bass alone, then a four-bar loop.
@@ -438,10 +439,32 @@ int main()
             } else {
                 std::cerr << loaded.error().message << '\n';
             }
+            // The second song is the first a fourth higher.
+            for (auto& pattern : music.patterns) {
+                for (auto& note : pattern.notes) note.note += 5;
+            }
+            if (const auto loaded = mixer->load_song(music, song_instruments)) {
+                other_song = loaded.value();
+            } else {
+                std::cerr << loaded.error().message << '\n';
+            }
         }
     }
     const std::array<float, 3> tempos{120.0F, 180.0F, 80.0F};
     std::size_t tempo_index = 0;
+    bool on_other_song = false;
+    bool short_loop = false;
+    const std::array<std::pair<const char*, engine::BusEffects>, 6> bus_presets{{
+        {"off", {}},
+        {"low-pass", {.lowpass_hz = 600.0F}},
+        {"echo", {.delay_ms = 300.0F, .delay_feedback = 0.4F, .delay_mix = 0.6F}},
+        {"reverb", {.reverb_size = 0.8F, .reverb_mix = 0.7F}},
+        {"distortion", {.drive = 0.6F}},
+        {"retro crush", {.bits = 4, .downsample = 6}},
+    }};
+    std::size_t effect_index = 0;
+    const std::array<float, 3> rates{1.0F, 1.25F, 0.75F};
+    std::size_t rate_index = 0;
 
     int menu_scale = 1;
     bool in_game = false;   // Started from the title, so M and Start pause.
@@ -511,6 +534,9 @@ int main()
                         if (mixer->resume_music()) std::cout << "Music resumed.\n";
                     } else if (mixer->play_music(demo_song)) {
                         tempo_index = 0;
+                        rate_index = 0;
+                        short_loop = false;
+                        on_other_song = false;
                         std::cout << "Music playing.\n";
                     }
                 }
@@ -528,6 +554,56 @@ int main()
                         tempo_index = next;
                         std::cout << "Tempo: " << tempos[next] << '\n';
                     }
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::n) {
+                auto* mixer = audio.mixer();
+                const bool other = !on_other_song;
+                if (mixer && mixer->switch_music(other ? other_song : demo_song,
+                        {.sync = engine::MusicSync::bar, .fade_ms = 1000})) {
+                    on_other_song = other;
+                    tempo_index = 0;
+                    rate_index = 0;
+                    short_loop = false;
+                    std::cout << "Crossfade at the next bar.\n";
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::b) {
+                auto* mixer = audio.mixer();
+                if (mixer && mixer->music_transition_pending() &&
+                    mixer->cancel_music_transition()) {
+                    on_other_song = !on_other_song;
+                    std::cout << "Switch cancelled.\n";
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::h) {
+                if (auto* mixer = audio.mixer(); mixer && mixer->fade_out_music(2000)) {
+                    std::cout << "Music fading out.\n";
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::g) {
+                const auto next = (effect_index + 1) % bus_presets.size();
+                if (auto* mixer = audio.mixer(); mixer &&
+                    mixer->set_bus_effects(engine::AudioBus::music, bus_presets[next].second)) {
+                    effect_index = next;
+                    std::cout << "Music effect: " << bus_presets[next].first << '\n';
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::v) {
+                auto* mixer = audio.mixer();
+                const auto next = (rate_index + 1) % rates.size();
+                if (mixer && mixer->music_state() != engine::MusicState::stopped &&
+                    mixer->set_music_rate(rates[next])) {
+                    rate_index = next;
+                    std::cout << "Rate: " << rates[next] << '\n';
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::c) {
+                auto* mixer = audio.mixer();
+                if (mixer && mixer->music_state() != engine::MusicState::stopped &&
+                    mixer->set_music_loop(768, short_loop ? 2304 : 1152)) {
+                    short_loop = !short_loop;
+                    std::cout << (short_loop ? "Loop: one bar.\n" : "Loop: four bars.\n");
                 }
             } else if (event.type == WindowEventType::key_pressed &&
                        event.key == engine::Key::m) {

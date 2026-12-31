@@ -30,7 +30,8 @@ public:
     // Ends the gate of a held note here. Ignored for any other note.
     void release() noexcept;
     void restart() noexcept;
-    [[nodiscard]] float next() noexcept; // Mono, -1 to 1. Zero once finished.
+    // Mono, -1 to 1. Zero once finished. pitch scales the frequency only.
+    [[nodiscard]] float next(double pitch = 1.0) noexcept;
     [[nodiscard]] bool finished() const noexcept { return frame_ >= length_; }
 
 private:

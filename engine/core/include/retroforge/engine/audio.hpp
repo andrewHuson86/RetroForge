@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/result.hpp>
+#include <retroforge/engine/audio_effects.hpp>
 #include <retroforge/engine/sequencer.hpp>
 #include <retroforge/engine/synth.hpp>
 
@@ -127,7 +128,12 @@ public:
     [[nodiscard]] core::Result<void> restart(VoiceId voice); // Stays paused if paused.
     [[nodiscard]] core::Result<void> set_voice_volume(VoiceId voice, float volume);
     [[nodiscard]] core::Result<void> set_voice_pan(VoiceId voice, float pan);
+    // Speed and pitch together, 0.25 to 4.
+    [[nodiscard]] core::Result<void> set_voice_rate(VoiceId voice, float rate);
     [[nodiscard]] core::Result<void> stop_all();
+    // Replaces all effects of a bus. Changes are not ramped. Tails keep sounding
+    // after the voices end; the bus mute and master volume also apply to them.
+    [[nodiscard]] core::Result<void> set_bus_effects(AudioBus bus, const BusEffects& effects);
 
     [[nodiscard]] core::Result<void> set_bus_volume(AudioBus bus, float volume);
     [[nodiscard]] core::Result<void> set_bus_pan(AudioBus bus, float pan);
@@ -150,6 +156,26 @@ public:
     [[nodiscard]] core::Result<void> stop_music();
     // 20 to 400. Pitch is unchanged. Lasts until the next play_music().
     [[nodiscard]] core::Result<void> set_music_tempo(float bpm);
+
+    // Changes to another song, from its start. A new request replaces one that is
+    // still waiting. With no music playing or paused it starts at once; a paused
+    // song holds a bar or loop_end request until it resumes. A crossfade from
+    // paused music is a cut. A switch during a crossfade cuts the oldest song.
+    [[nodiscard]] core::Result<void> switch_music(SongId id, const MusicTransition& transition);
+    // Drops a waiting switch. A crossfade that has begun is not undone.
+    [[nodiscard]] core::Result<void> cancel_music_transition();
+    // Music volume from 0 to 1, reached over 0 to 60000 ms.
+    [[nodiscard]] core::Result<void> fade_music(float volume, std::uint32_t ms);
+    // Fades and then stops. Drops a waiting switch.
+    [[nodiscard]] core::Result<void> fade_out_music(std::uint32_t ms);
+    // These last until another song starts. Rate (0.25 to 4) changes speed and
+    // pitch together; pitch (-24 to 24 semitones) leaves speed alone.
+    [[nodiscard]] core::Result<void> set_music_rate(float rate);
+    [[nodiscard]] core::Result<void> set_music_pitch(float semitones);
+    // Ticks; both zero removes the loop. A region that ends beyond the playing
+    // song is ignored. If the position is at or past the new end, it jumps to start.
+    [[nodiscard]] core::Result<void> set_music_loop(std::uint32_t start, std::uint32_t end);
+    [[nodiscard]] bool music_transition_pending() const noexcept;
     // As of the last rendered block. The position is in ticks.
     [[nodiscard]] MusicState music_state() const noexcept;
     [[nodiscard]] std::uint32_t music_position() const noexcept;
@@ -167,7 +193,9 @@ private:
     enum class Op {
         tone_on, tone_off, play, stop, pause, resume, restart, voice_volume, voice_pan,
         stop_all, unload, bus_volume, bus_pan, bus_mute, master_volume,
-        play_music, pause_music, resume_music, stop_music, music_tempo, unload_song
+        play_music, pause_music, resume_music, stop_music, music_tempo, unload_song,
+        cancel_transition, music_fade, music_fade_out, music_rate, music_pitch, music_loop,
+        voice_rate, bus_effects
     };
     struct Message {
         Op op{};
@@ -178,6 +206,11 @@ private:
         core::InstrumentData instrument{}; // A play message without a sample.
         SynthNote note{};
         const Song* song{};
+        MusicTransition transition{};
+        BusEffects effects{};
+        float amount{};        // Fade volume, rate or semitones.
+        std::uint32_t start{}; // Fade milliseconds or loop start.
+        std::uint32_t end{};   // Loop end.
     };
     struct Voice {
         std::uint64_t id{}; // Zero while free.
@@ -187,7 +220,8 @@ private:
         bool paused{};
         SynthVoice synth{}; // Used while sample is null.
         std::uint64_t order{}; // Lower started earlier.
-        bool music{};
+        std::size_t deck{}; // 1 or 2 for music, else 0.
+        float rate{1.0F};
         bool released{};
         std::uint32_t off_tick{};
     };
@@ -195,6 +229,14 @@ private:
         std::uint64_t id{};
         std::unique_ptr<const Song> song;
         std::uint64_t free_after{}; // Zero while loaded.
+    };
+    // A linear gain change, counted in frames so that it ends exactly.
+    struct Ramp {
+        float from{1.0F};
+        float to{1.0F};
+        std::uint64_t done{};
+        std::uint64_t length{};
+        [[nodiscard]] float at(std::size_t offset) const noexcept;
     };
     // Render thread only. Time is measured from an anchor, which moves on a
     // tempo change or loop, so rounding errors do not add up.
@@ -207,6 +249,18 @@ private:
         std::size_t next{};       // The next note to start.
         std::uint32_t position{}; // Kept while stopped.
         int priority{};
+        float tempo{};
+        float rate{1.0F};
+        float semitones{};
+        std::uint32_t loop_start{};
+        std::uint32_t loop_end{};
+        Ramp gain{};
+        bool stop_when_silent{};
+    };
+    struct Pending {
+        const Song* song{};
+        MusicTransition transition{};
+        double bar_tick{};
     };
     struct Bus {
         float volume{1.0F};
@@ -226,12 +280,15 @@ private:
     [[nodiscard]] Voice* claim_voice(int priority) noexcept;
     void start_voice(const Message& message) noexcept;
     void apply_music(const Message& message) noexcept;
-    void clear_music_voices() noexcept;
-    void start_note(const SongNote& note) noexcept;
-    void set_tempo(float bpm) noexcept;
-    [[nodiscard]] std::int64_t frame_of(double tick) const noexcept;
+    void clear_deck(std::size_t deck) noexcept;
+    void start_song(const Song* song, const MusicTransition& transition) noexcept;
+    void set_loop(std::uint32_t start, std::uint32_t end) noexcept;
+    void start_note(std::size_t deck, const SongNote& note) noexcept;
+    void set_tempo(Transport& transport) noexcept;
+    void advance(std::size_t frames) noexcept;
     // Acts on everything due now; returns the frames until the next event.
     [[nodiscard]] std::size_t sequence(std::size_t frames) noexcept;
+    [[nodiscard]] std::size_t sequence_deck(std::size_t deck, std::size_t frames) noexcept;
     void mix(Voice& voice, std::span<float> samples) noexcept;
     void mix_note(Voice& voice, std::span<float> samples) noexcept;
     struct Gains {
@@ -239,7 +296,7 @@ private:
         float left{};
         float right{};
     };
-    [[nodiscard]] Gains gains(const Voice& voice) const noexcept;
+    [[nodiscard]] Gains gains(const Voice& voice, std::size_t offset) const noexcept;
 
     AudioFormat format_;
     std::vector<Message> queue_;
@@ -253,7 +310,11 @@ private:
     std::uint64_t last_id_{};
 
     // Render thread only.
-    Transport transport_{};
+    std::array<Transport, 2> decks_{}; // The second holds the outgoing song.
+    std::size_t current_{};
+    Pending pending_{};
+    std::vector<BusProcessor> processors_; // One per bus.
+    std::vector<float> scratch_;
     std::uint64_t started_{}; // Voices started.
     std::vector<Voice> voices_;
     std::array<Bus, audio_bus_count> buses_{};
@@ -267,6 +328,7 @@ private:
     std::atomic<std::uint64_t> rejected_{};
     std::atomic<MusicState> music_state_{MusicState::stopped};
     std::atomic<std::uint32_t> music_position_{};
+    std::atomic<bool> transition_pending_{};
 };
 
 // Owns the device and the real-time state. Call it from one thread only.

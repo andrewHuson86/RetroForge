@@ -405,7 +405,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         }
         return false;
     };
-    if (category > C::crafting_failed) return std::nullopt;
+    if (category > C::sequence_completed) return std::nullopt;
     if (is("actor_id") && category != C::timer_expired && category != C::variable_changed) {
         return ValueType::id;
     }
@@ -479,7 +479,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
     }
     if (is("key") && any({C::area_entered, C::area_exited, C::object_interacted,
                           C::location_reached, C::timer_expired, C::dialogue_completed,
-                          C::variable_changed})) {
+                          C::variable_changed, C::sequence_completed})) {
         return ValueType::text;
     }
     if (any({C::item_collected, C::item_used})) {
@@ -513,6 +513,7 @@ ActionSchemas standard_action_schemas() {
     return {
         {"message.show", {{{"text", text}}, {}}},
         {"dialogue.start", {{{"key", text}}, {}}},
+        {"sequence.start", {{{"key", text}}, {}}},
         {"variable.set", {{{"name", text}, {"value", any}}, {}}},
         {"game.set", {{{"name", text}, {"value", any}}, {}}},
         {"world.set", {{{"key", text}, {"value", boolean}}, {}}},
@@ -581,7 +582,7 @@ Result<void> validate_event_data(const EventData& data, const ActionSchemas& sch
 }
 
 Result<void> validate_trigger_data(const TriggerData& data) {
-    if (data.category > TriggerCategory::crafting_failed ||
+    if (data.category > TriggerCategory::sequence_completed ||
         data.policy > TriggerPolicy::repeatable ||
         data.persistence > TriggerPersistence::session ||
         data.event.scope > DefinitionScope::runtime) {

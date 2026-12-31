@@ -133,7 +133,8 @@ enum class TriggerCategory : std::uint8_t {
     quest_progressed, quest_objective_completed, quest_step_completed, quest_completed,
     quest_failed, quest_abandoned, experience_gained, level_changed, progression_reward_granted,
     skill_node_learned, ability_learned, effect_applied, effect_changed, effect_ticked,
-    effect_expired, effect_removed, item_crafted, crafting_failed
+    effect_expired, effect_removed, item_crafted, crafting_failed,
+    sequence_completed
 };
 
 // The type of a payload field, or nothing if the category does not carry it.

@@ -788,6 +788,49 @@ For an NPC, either call `DialogueRunner::start` from the interaction listener,
 or trigger an event with a `dialogue.start` action. That action does not wait;
 continue with a `dialogue_completed` trigger matching `key`.
 
+## Sequence definitions (Phase 17.2)
+
+Title screens, cutscenes, intros, endings and credits are `sequence_definition`
+assets: the common document with a `sequence` object.
+
+```json
+"sequence": {
+  "key": "intro",
+  "skippable": true,
+  "block_input": true,
+  "skip_event": "<uuid>",
+  "scenes": [
+    {"id": "castle", "duration_ms": 4000, "transition_ms": 500, "audio": "<uuid>",
+     "camera": {"center": {"x": 640, "y": 360}, "transition_ms": 2000},
+     "elements": [
+       {"type": "background", "asset": "<uuid>"},
+       {"type": "animation", "asset": "<uuid>", "position": {"x": 20, "y": 90},
+        "move_to": {"x": 140, "y": 90}, "move_ms": 3000},
+       {"type": "text", "text": "Long ago...", "characters_per_second": 20,
+        "position": {"x": 40, "y": 150}, "start_ms": 500}
+     ]},
+    {"id": "king", "dialogue": "king_speech", "event": "<uuid>"}
+  ]
+}
+```
+
+- `key` is what `sequence.start` and `sequence_completed` name. It is unique in
+  a project.
+- `skippable` defaults to false, `block_input` to true.
+- Scenes play in order. `duration_ms` 0 waits for `advance`, or for the
+  dialogue to end. A timed scene with a dialogue waits for both.
+- Elements are listed back to front. `background` and `sprite` take a texture or
+  sprite, `animation` an animation, `text` only text. `move_to` and `move_ms`
+  go together. Positions are canvas pixels; camera centres are world pixels.
+- `audio` is an audio asset, not yet played (Phase 18). Animation frame events
+  are not raised.
+- Skipping starts `skip_event`, not the events of later scenes: put state the
+  story needs there. A skipped sequence still publishes `sequence_completed`.
+- 1 to 256 scenes; at most 64 elements each. Unknown members are rejected.
+
+A title screen is a sequence with one waiting scene. To loop or branch, start
+another sequence from a `sequence_completed` trigger.
+
 ## UI screen layouts (Phase 16.1)
 
 `parse_ui_screens` reads `{"screens": [...]}`; see

@@ -44,6 +44,7 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::spell_definition:
     case AssetKind::recipe_definition:
     case AssetKind::dialogue_definition:
+    case AssetKind::sequence_definition:
         return true;
     case AssetKind::unknown:
         return false;

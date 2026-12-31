@@ -1253,3 +1253,21 @@ and software render drivers and were stopped after 3 seconds.
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions. NPC use is
 tested with a published interaction notification, not through
 `InteractionSystem`.
+
+## 2026-12-30 — Phase 17.2 cutscene and screen sequences
+
+**Branch:** phase-17-2-sequences
+
+**Implemented:** `sequence_definition` assets with validation, reference checks
+and a JSON codec; a headless `engine::SequencePlayer` (timed and waiting scenes,
+text reveal, moving and animated elements, dialogue, camera, events, input
+blocking, skip, completion); the `sequence.start` action and the
+`sequence_completed` trigger. No runtime change, so no new manual checks.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland
+off):** Debug, Release and ASan/UBSan (leak detection off) CTest passed, 372/372
+each. The Release test binary run directly failed one of 372, the known
+`SDL_SetHint` check. The Debug and Release runtimes started with the dummy video
+and software render drivers and were stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.

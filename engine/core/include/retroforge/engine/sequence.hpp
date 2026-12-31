@@ -70,6 +70,8 @@ private:
     void finish();
     void pass(std::uint64_t ms) noexcept; // Scene time and camera.
     void stop_dialogue() noexcept;
+    // The conversation this scene opened is still running.
+    [[nodiscard]] bool talking() const noexcept;
     [[nodiscard]] bool settled() const noexcept; // Nothing left to reveal.
     [[nodiscard]] core::Result<std::optional<ExecutionId>> run_event(
         const std::optional<core::AssetId>& event);
@@ -83,6 +85,7 @@ private:
     std::size_t index_{};
     std::uint64_t time_ms_{}; // Time in the current scene.
     bool revealed_{};         // Completed early by advance.
+    std::uint64_t conversation_{}; // Opened by this scene; zero for none.
     std::optional<core::Vec2f> camera_target_;
 };
 

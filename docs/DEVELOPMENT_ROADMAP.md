@@ -36,7 +36,7 @@ AI agent readiness is a project-wide requirement, not a numbered engine phase. T
 | 14.9 | Crafting and object combination | |
 | 15 | Controllers, rebinding and multiplayer | |
 | 16 | UI and menus | Done |
-| 17 | Dialogue and cutscenes | |
+| 17 | Dialogue and cutscenes | Done |
 | 18 | Audio runtime, sequencing, gameplay integration, and saves | |
 | 19 | Editor framework | |
 | 20 | Editors, including keyboard music composition and sample conversion | |

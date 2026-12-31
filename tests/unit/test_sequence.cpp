@@ -360,3 +360,35 @@ TEST_CASE("Sequences are validated and round trip", "[sequence]")
     CHECK(SequenceReferenceValidator{}.validate(world.registry).size() == 1);
     CHECK_FALSE(world.player.start("broken", world.hero));
 }
+
+TEST_CASE("A sequence leaves a later dialogue alone", "[sequence]")
+{
+    World world;
+    world.add_talk();
+    auto one = scene("one");
+    one.dialogue = "talk";
+    world.add({"cut", true, true, {}, {one}});
+
+    // The scene's conversation ends and another starts before the next update.
+    REQUIRE(world.player.start("cut", world.hero));
+    REQUIRE(world.dialogue.advance());
+    REQUIRE(world.dialogue.start("talk", world.hero));
+    world.run(0ms);
+    CHECK_FALSE(world.player.active());
+    CHECK(world.dialogue.active());
+    world.dialogue.cancel();
+
+    // Skipping and cancelling do not end it either.
+    for (const bool skip : {true, false}) {
+        REQUIRE(world.player.start("cut", world.hero));
+        world.dialogue.cancel();
+        REQUIRE(world.dialogue.start("talk", world.hero));
+        if (skip) {
+            REQUIRE(world.player.skip());
+        } else {
+            world.player.cancel();
+        }
+        CHECK(world.dialogue.active());
+        world.dialogue.cancel();
+    }
+}

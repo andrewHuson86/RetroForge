@@ -1271,3 +1271,23 @@ each. The Release test binary run directly failed one of 372, the known
 and software render drivers and were stopped after 3 seconds.
 
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.
+
+## 2026-12-30 — Phase 17 review
+
+**Branch:** phase-17-review
+
+**Fixed:** a sequence treated any running dialogue as its scene's own, so it
+could wait for, skip or cancel a conversation it had not opened.
+`DialogueRunner::conversation()` now identifies each one; a regression test
+failed before the fix.
+
+**Decided:** the runtime need not draw dialogue or sequences before Phase 18;
+audio does not depend on it. Both stay in the known issues.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, Ninja, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and
+Wayland off):** Debug, Release and ASan/UBSan (leak detection off) CTest
+passed, 373/373 each. The Release test binary run directly failed one of 373,
+the known `SDL_SetHint` check. The Debug and Release runtimes started with the
+dummy video and software render drivers and were stopped after 3 seconds.
+
+**Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.

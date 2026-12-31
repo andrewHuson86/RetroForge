@@ -44,6 +44,8 @@ public:
     void cancel() noexcept { definition_.reset(); node_ = nullptr; }
 
     [[nodiscard]] bool active() const noexcept { return node_ != nullptr; }
+    // Differs for every started conversation; zero when nothing is running.
+    [[nodiscard]] std::uint64_t conversation() const noexcept { return node_ ? started_ : 0; }
     // Null when nothing is running. Valid until the conversation moves on.
     [[nodiscard]] const core::DialogueNode* node() const noexcept { return node_; }
     [[nodiscard]] const core::DialogueSpeaker* speaker() const noexcept;
@@ -69,6 +71,7 @@ private:
     core::AssetId source_{};
     std::uint64_t shown_ms_{}; // Time the current text has been revealing.
     bool skipped_{};
+    std::uint64_t started_{}; // Conversations started so far.
 };
 
 } // namespace retroforge::engine

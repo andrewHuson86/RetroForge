@@ -42,6 +42,7 @@ Done DialogueRunner::start(std::string_view key, const core::AssetId& actor,
         return Done::failure(started.error());
     }
     node_ = first;
+    ++started_;
     shown_ms_ = 0;
     skipped_ = false;
     return Done::success();

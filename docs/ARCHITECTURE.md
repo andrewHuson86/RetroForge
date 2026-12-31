@@ -733,3 +733,12 @@ There are no alternate or random outcomes and no crafting save state.
 - `render` splits each block at note starts, note ends, loop and song ends, so
   timing is exact to a frame. Time is counted in frames from an anchor that moves
   on a tempo change or loop.
+
+## Music transitions and effects (Phase 18.5)
+
+- The sequencer has two decks, so an outgoing song keeps its own time, loop and
+  fade. A waiting switch is checked before the deck's loop or end, which makes
+  boundary switches exact to a frame.
+- `BusProcessor` holds one bus's effects. Its delay and reverb memory is
+  allocated with the mixer (about 1.5 MB for four stereo buses at 48 kHz). A bus
+  without effects is mixed straight to the output.

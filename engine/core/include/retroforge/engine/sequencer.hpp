@@ -19,6 +19,19 @@ struct SongId {
 
 enum class MusicState : std::uint8_t { stopped, playing, paused };
 
+// When a requested switch happens.
+enum class MusicSync : std::uint8_t {
+    immediate,
+    bar,      // The next bar line, or the loop or song end if that comes first.
+    loop_end, // The loop end, or the song end without a loop.
+};
+
+struct MusicTransition {
+    MusicSync sync{MusicSync::immediate};
+    std::uint32_t fade_ms{}; // Linear crossfade, 0 (cut) to 60000.
+    int priority{1};
+};
+
 // One note of the arranged song.
 struct SongNote {
     std::uint32_t start{};
@@ -37,6 +50,7 @@ struct Song {
     std::vector<core::InstrumentData> instruments; // One per track.
     std::vector<float> pans;                       // One per track.
     std::vector<SongNote> notes;                   // Ordered by start.
+    std::uint32_t bar{};                           // Ticks in a bar.
 };
 
 // The instrument of each track, in track order. Fails for invalid music and for

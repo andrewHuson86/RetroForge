@@ -14,6 +14,7 @@ constexpr int maximum_rate = 192000;
 constexpr int maximum_channels = 2;
 constexpr std::size_t maximum_capacity = 4096;
 constexpr std::size_t maximum_voices = 256;
+constexpr std::size_t block_frames = 256; // The longest piece mixed at once.
 
 core::Error invalid(std::string code, std::string message)
 {
@@ -51,6 +52,11 @@ AudioProcessor::AudioProcessor(AudioFormat format, std::size_t command_capacity,
       voices_(max_voices), playing_(max_voices)
 {
     static_assert(std::atomic<std::uint64_t>::is_always_lock_free);
+    scratch_.resize(block_frames * static_cast<std::size_t>(format.channels));
+    processors_.reserve(audio_bus_count);
+    for (std::size_t i = 0; i < audio_bus_count; ++i) {
+        processors_.emplace_back(format.sample_rate, format.channels);
+    }
 }
 
 core::Result<void> AudioProcessor::push(const Message& message)
@@ -221,6 +227,25 @@ core::Result<void> AudioProcessor::set_voice_pan(VoiceId voice, float pan)
     return push_voice(Op::voice_pan, voice, {.pan = pan});
 }
 
+core::Result<void> AudioProcessor::set_voice_rate(VoiceId voice, float rate)
+{
+    // Written so that NaN fails.
+    if (!(rate >= 0.25F && rate <= 4.0F)) {
+        return bad("audio.rate", "Rate must be from 0.25 to 4.");
+    }
+    collect();
+    if (voice.value == 0) return bad("audio.voice", "The voice id is invalid.");
+    return push({.op = Op::voice_rate, .voice = voice.value, .amount = rate});
+}
+
+core::Result<void> AudioProcessor::set_bus_effects(AudioBus bus, const BusEffects& effects)
+{
+    if (!valid_bus(bus)) return bad_bus();
+    if (const auto valid = validate_bus_effects(effects); !valid) return valid;
+    collect();
+    return push({.op = Op::bus_effects, .params = {.bus = bus}, .effects = effects});
+}
+
 core::Result<void> AudioProcessor::stop_all()
 {
     collect();
@@ -307,12 +332,21 @@ void AudioProcessor::apply(const Message& message) noexcept
         for (auto& voice : voices_) voice = {};
         apply_music({.op = Op::stop_music});
         return;
+    case Op::bus_effects:
+        processors_[static_cast<std::size_t>(message.params.bus)].set(message.effects);
+        return;
     case Op::play_music:
     case Op::pause_music:
     case Op::resume_music:
     case Op::stop_music:
     case Op::music_tempo:
     case Op::unload_song:
+    case Op::cancel_transition:
+    case Op::music_fade:
+    case Op::music_fade_out:
+    case Op::music_rate:
+    case Op::music_pitch:
+    case Op::music_loop:
         apply_music(message);
         return;
     case Op::unload:
@@ -335,16 +369,30 @@ void AudioProcessor::apply(const Message& message) noexcept
             voice.position = 0.0;
             if (voice.sample == nullptr) voice.synth.restart();
         }
+        else if (message.op == Op::voice_rate) voice.rate = message.amount;
         else if (message.op == Op::voice_volume) voice.params.volume = message.params.volume;
         else if (message.op == Op::voice_pan) voice.params.pan = message.params.pan;
         return;
     }
 }
 
-AudioProcessor::Gains AudioProcessor::gains(const Voice& voice) const noexcept
+float AudioProcessor::Ramp::at(std::size_t offset) const noexcept
 {
-    const Bus& bus = buses_[static_cast<std::size_t>(voice.params.bus)];
-    const float gain = bus.muted ? 0.0F : voice.params.volume * bus.volume * master_;
+    const auto frame = done + offset;
+    if (frame >= length) return to;
+    return from + (to - from) *
+        static_cast<float>(static_cast<double>(frame) / static_cast<double>(length));
+}
+
+// offset counts frames into the piece being mixed. On a bus with effects, mute
+// and master volume are applied after them.
+AudioProcessor::Gains AudioProcessor::gains(const Voice& voice, std::size_t offset) const noexcept
+{
+    const auto index = static_cast<std::size_t>(voice.params.bus);
+    const Bus& bus = buses_[index];
+    float gain = voice.params.volume * bus.volume;
+    if (!processors_[index].active()) gain *= bus.muted ? 0.0F : master_;
+    if (voice.deck != 0) gain *= decks_[voice.deck - 1].gain.at(offset);
     // Balance: panning one way turns down the other side.
     return {gain,
             gain * std::min(1.0F, 1.0F - voice.params.pan) * std::min(1.0F, 1.0F - bus.pan),
@@ -355,9 +403,22 @@ AudioProcessor::Gains AudioProcessor::gains(const Voice& voice) const noexcept
 void AudioProcessor::mix_note(Voice& voice, std::span<float> samples) noexcept
 {
     const auto output = static_cast<std::size_t>(format_.channels);
-    const auto [gain, left, right] = gains(voice);
+    double pitch = voice.rate;
+    bool fading = false;
+    if (voice.deck != 0) {
+        const Transport& deck = decks_[voice.deck - 1];
+        pitch *= deck.rate * std::pow(2.0, deck.semitones / 12.0);
+        fading = deck.gain.done < deck.gain.length;
+    }
+    auto [gain, left, right] = gains(voice, 0);
     for (std::size_t at = 0; at < samples.size(); at += output) {
-        const float value = voice.synth.next();
+        if (fading) {
+            const auto now = gains(voice, at / output);
+            gain = now.mono;
+            left = now.left;
+            right = now.right;
+        }
+        const float value = voice.synth.next(pitch);
         if (output == 2) {
             samples[at] += value * left;
             samples[at + 1] += value * right;
@@ -378,8 +439,9 @@ void AudioProcessor::mix(Voice& voice, std::span<float> samples) noexcept
     const auto source = static_cast<std::size_t>(sample.channels);
     const auto output = static_cast<std::size_t>(format_.channels);
     const auto length = sample.data.size() / source;
-    const double step = static_cast<double>(sample.sample_rate) / format_.sample_rate;
-    const auto [gain, left, right] = gains(voice);
+    const double step =
+        static_cast<double>(sample.sample_rate) / format_.sample_rate * voice.rate;
+    const auto [gain, left, right] = gains(voice, 0);
 
     for (std::size_t at = 0; at < samples.size(); at += output) {
         const auto index = static_cast<std::size_t>(voice.position);
@@ -436,27 +498,45 @@ void AudioProcessor::render(std::span<float> samples) noexcept
     }
     // Mixed in pieces, so notes start and end on their exact frame.
     for (std::size_t done = 0; done < frames;) {
-        const auto count = sequence(frames - done);
+        const auto count = sequence(std::min(frames - done, block_frames));
         const auto block = samples.subspan(done * channels, count * channels);
-        for (auto& voice : voices_) {
-            const bool held = voice.paused ||
-                (voice.music && transport_.state == MusicState::paused);
-            if (voice.id == 0 || held) continue;
-            if (voice.sample != nullptr) mix(voice, block);
-            else mix_note(voice, block);
+        const auto mix_bus = [this](std::size_t bus, std::span<float> target) {
+            for (auto& voice : voices_) {
+                if (voice.id == 0 || voice.paused ||
+                    static_cast<std::size_t>(voice.params.bus) != bus) continue;
+                if (voice.deck != 0 && decks_[voice.deck - 1].state == MusicState::paused) {
+                    continue;
+                }
+                if (voice.sample != nullptr) mix(voice, target);
+                else mix_note(voice, target);
+            }
+        };
+        for (std::size_t bus = 0; bus < audio_bus_count; ++bus) {
+            if (!processors_[bus].active()) {
+                mix_bus(bus, block);
+                continue;
+            }
+            const auto wet = std::span<float>(scratch_).first(block.size());
+            std::fill(wet.begin(), wet.end(), 0.0F);
+            mix_bus(bus, wet);
+            processors_[bus].process(wet);
+            const float level = buses_[bus].muted ? 0.0F : master_;
+            for (std::size_t i = 0; i < block.size(); ++i) block[i] += wet[i] * level;
         }
-        if (transport_.state == MusicState::playing) transport_.elapsed += count;
+        advance(count);
         done += count;
     }
     for (std::size_t i = 0; i < voices_.size(); ++i) {
         playing_[i].store(voices_[i].id, std::memory_order_relaxed);
     }
-    if (transport_.state != MusicState::stopped) {
-        transport_.position = static_cast<std::uint32_t>(std::max(0.0, transport_.anchor +
-            static_cast<double>(transport_.elapsed) / transport_.frames_per_tick));
+    Transport& transport = decks_[current_];
+    if (transport.state != MusicState::stopped) {
+        transport.position = static_cast<std::uint32_t>(std::max(0.0, transport.anchor +
+            static_cast<double>(transport.elapsed) / transport.frames_per_tick));
     }
-    music_position_.store(transport_.position, std::memory_order_relaxed);
-    music_state_.store(transport_.state, std::memory_order_relaxed);
+    music_position_.store(transport.position, std::memory_order_relaxed);
+    music_state_.store(transport.state, std::memory_order_relaxed);
+    transition_pending_.store(pending_.song != nullptr, std::memory_order_relaxed);
     for (float& value : samples) {
         value = std::clamp(value, -1.0F, 1.0F);
     }

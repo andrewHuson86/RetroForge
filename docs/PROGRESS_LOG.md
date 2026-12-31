@@ -1378,3 +1378,19 @@ second timeout.
 GitHub Actions.
 
 The push failed (no GitHub credentials); delivered as `phase-18-4-sequencer.patch`.
+
+## Phase 18.5 — dynamic music, transitions and processing
+
+**Added:** two-deck music switching (immediate, bar, loop end) with crossfades,
+fades and cancellation; rate, pitch and loop-region changes; voice rate; per-bus
+effects; demo keys N, B, H, G, V, C; 9 test cases.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland
+off):** Debug (Ninja Multi-Config) and Release (Unix Makefiles, because repeated
+command timeouts stalled the Ninja Release build) builds of the test and runtime
+targets; CTest passed 411/411 in each. Each test binary run directly passed 410
+of 411 (known `SDL_SetHint` issue). Both runtimes started with dummy video and
+audio and were stopped by an 8 second timeout.
+
+**Not run:** Windows/MSVC, audible output, the new keys, sanitizers, GitHub
+Actions.

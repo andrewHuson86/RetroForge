@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 18.5 dynamic music, transitions and processing (`docs/prompts/phase-18-5.md`)
+- **Current task:** Phase 18.6 gameplay and event integration (`docs/prompts/phase-18-6.md`)
 - **State:** not started
-- **Last completed:** Phase 18.4 music sequencer and transport (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 18.5 dynamic music, transitions and processing (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
@@ -21,7 +21,8 @@
 - Synth waveforms are not band-limited, so high notes alias.
 - Notes have a fixed length (no live note-off); stopping one can click.
 - Instruments and sound effects are not loaded by `ResourceManager`.
-- One song plays at a time; no position seek or runtime loop-region change yet.
+- No music position seek. A third song cuts the oldest during a crossfade, which can click.
+- Effect changes are not ramped; effects apply to whole buses, not single voices.
 - Songs take instruments directly or from a registry; `ResourceManager` does not load music.
 - Effects with a higher priority than the music can take its voices.
 - No `LICENSE` file yet (owner's decision).

@@ -126,6 +126,19 @@ Run these in order after starting the runtime.
 - While music plays, press Y, I and O and move the sprite: the music does not
   stutter. Close the window: the runtime exits without an error.
 
+## Music transitions and effects
+Start with K, then P. Each step applies while the music plays.
+- Press N: at the next bar line the music crossfades over one second to a
+  higher version, which starts from its opening. N again goes back.
+- Press N, then B within the same bar: nothing switches.
+- Press G repeatedly: low-pass (muffled), echo, reverb, distortion, retro crush
+  (grainy), then off (clean again). Y beeps stay unprocessed. A click at a
+  change is expected.
+- Press V: faster and higher, then slower and lower, then normal.
+- After the melody has joined, press C: one bar repeats. C again restores the
+  four-bar loop.
+- Press H: the music fades out over two seconds and stops. P restarts it.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

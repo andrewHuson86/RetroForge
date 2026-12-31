@@ -62,14 +62,17 @@ The hero sample references the equipment layout but does not declare a sprite or
 The sample set's main reference chains are:
 
 ```text
-tileset.texture
-  └─ sprite definitions (grass, mud, wall, water, ladder, sign)
-       └─ tile definitions (grass, mud, wall, water, ladder, sign)
-            └─ meadow.map (references all six tiles)
+meadow.map
+  └─ tile definitions (grass, mud, wall, water, ladder, sign)
+       └─ sprite definitions (grass, mud, wall, water, ladder, sign)
+            └─ tileset.texture
 
-default.equipment_layout
-  ├─ iron_sword.equipment ── item ──> iron_sword.item
-  └─ hero.character
+iron_sword.equipment
+  ├─ item ──> iron_sword.item
+  └─ layout ──> default.equipment_layout
+
+hero.character
+  └─ layout ──> default.equipment_layout
 ```
 
 The map piece is independent in the current sample set. These are declared metadata dependencies, not proof that all assets are loaded together by a launcher or editor.

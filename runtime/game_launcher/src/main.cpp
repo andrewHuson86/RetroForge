@@ -18,6 +18,7 @@
 #include <retroforge/engine/window_system.hpp>
 
 #include <chrono>
+#include <array>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -373,6 +374,41 @@ int main()
     engine::VoiceId hum_voice;
     float beep_pan = -1.0F;
 
+    // Synthesizer preview: I plays the next instrument, O the next sound effect.
+    using retroforge::core::Waveform;
+    const std::array<std::pair<const char*, retroforge::core::InstrumentData>, 5> instruments{{
+        {"square", {}},
+        {"triangle", {.waveform = Waveform::triangle}},
+        {"sawtooth", {.waveform = Waveform::sawtooth, .volume = 0.3F}},
+        {"sine with vibrato",
+         {.waveform = Waveform::sine, .release_ms = 300, .vibrato_hz = 6.0F,
+          .vibrato_cents = 60.0F}},
+        {"noise", {.waveform = Waveform::noise, .volume = 0.3F}},
+    }};
+    struct DemoEffect {
+        const char* name;
+        std::size_t instrument;
+        retroforge::core::SoundEffectData data;
+    };
+    const std::array<DemoEffect, 3> demo_effects{{
+        {"jump", 0, {.note = 60, .duration_ms = 150, .slide_semitones = 12.0F}},
+        {"laser", 2, {.note = 84, .duration_ms = 200, .slide_semitones = -36.0F}},
+        {"explosion", 4, {.note = 57, .duration_ms = 400, .slide_semitones = -24.0F}},
+    }};
+    std::size_t next_instrument = 0;
+    std::size_t next_effect = 0;
+    const auto preview = [&audio](const char* name,
+                                  const retroforge::core::InstrumentData& instrument,
+                                  const engine::SynthNote& note) {
+        if (auto* mixer = audio.mixer()) {
+            if (const auto played = mixer->play_note(instrument, note); played) {
+                std::cout << "Synth: " << name << '\n';
+            } else {
+                std::cerr << played.error().message << '\n';
+            }
+        }
+    };
+
     int menu_scale = 1;
     bool in_game = false;   // Started from the title, so M and Start pause.
     bool menu_locked = false; // At the title or game over, which M cannot close.
@@ -419,6 +455,17 @@ int main()
                         std::cerr << played.error().message << '\n';
                     }
                 }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::i) {
+                const auto& [name, instrument] = instruments[next_instrument];
+                next_instrument = (next_instrument + 1) % instruments.size();
+                preview(name, instrument, {engine::note_frequency(69), 500});
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::o) {
+                const auto& effect = demo_effects[next_effect];
+                next_effect = (next_effect + 1) % demo_effects.size();
+                preview(effect.name, instruments[effect.instrument].second,
+                        engine::effect_note(effect.data));
             } else if (event.type == WindowEventType::key_pressed &&
                        event.key == engine::Key::m) {
                 toggle_menu = true;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/result.hpp>
+#include <retroforge/engine/synth.hpp>
 
 #include <array>
 #include <atomic>
@@ -113,6 +114,11 @@ public:
 
     // Success means queued: a full mixer may still reject the voice.
     [[nodiscard]] core::Result<VoiceId> play(SampleId sample, const VoiceParams& params = {});
+    // Synthesizes a note on a voice, without a sample. It ends by itself, so
+    // params.loop is rejected. Success means queued, as for play().
+    [[nodiscard]] core::Result<VoiceId> play_note(const core::InstrumentData& instrument,
+                                                  const SynthNote& note,
+                                                  const VoiceParams& params = {});
     // Commands for a voice that has ended are ignored.
     [[nodiscard]] core::Result<void> stop(VoiceId voice);
     [[nodiscard]] core::Result<void> pause(VoiceId voice);
@@ -147,6 +153,8 @@ private:
         const AudioSample* sample{};
         VoiceParams params{}; // Also carries bus, volume and pan changes.
         float frequency{};
+        core::InstrumentData instrument{}; // A play message without a sample.
+        SynthNote note{};
     };
     struct Voice {
         std::uint64_t id{}; // Zero while free.
@@ -154,6 +162,7 @@ private:
         VoiceParams params{};
         double position{}; // In sample frames.
         bool paused{};
+        SynthVoice synth{}; // Used while sample is null.
     };
     struct Bus {
         float volume{1.0F};
@@ -172,6 +181,13 @@ private:
     void apply(const Message& message) noexcept;
     void start_voice(const Message& message) noexcept;
     void mix(Voice& voice, std::span<float> samples) noexcept;
+    void mix_note(Voice& voice, std::span<float> samples) noexcept;
+    struct Gains {
+        float mono{};
+        float left{};
+        float right{};
+    };
+    [[nodiscard]] Gains gains(const Voice& voice) const noexcept;
 
     AudioFormat format_;
     std::vector<Message> queue_;

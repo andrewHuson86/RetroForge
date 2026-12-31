@@ -1335,3 +1335,23 @@ query or gain ramping.
 devices, GitHub Actions.
 
 The push failed (no GitHub credentials); delivered as `phase-18-2-mixer.patch`.
+
+## 2026-12-30 — Phase 18.3 synthesizer and instruments
+
+**Branch:** phase-18-3-synth
+
+**Added:** instrument and sound-effect definitions, codecs and validators;
+`SynthVoice` and `AudioProcessor::play_note`; I and O previews; synth tests.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, CMake 4.5.2, Ninja Multi-Config,
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds;
+CTest passed 394/394 in each. The Release test binary run directly passed 393 of
+394 (known `SDL_SetHint` issue). Debug and Release runtimes started with dummy
+video and audio and were stopped by a 3 second timeout.
+
+**Limitations:** no band limiting, live note-off or random effect generator.
+
+**Not run:** Windows/MSVC, audible output, the I and O keys, sanitizers, GitHub
+Actions.
+
+The push failed (no GitHub credentials); delivered as `phase-18-3-synth.patch`.

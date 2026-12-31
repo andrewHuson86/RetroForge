@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 18.3 synthesizer and instruments (`docs/prompts/phase-18-3.md`)
+- **Current task:** Phase 18.4 music sequencer and transport (`docs/prompts/phase-18-4.md`)
 - **State:** not started
-- **Last completed:** Phase 18.2 mixer, voices and samples (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 18.3 synthesizer and instruments (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
@@ -18,6 +18,9 @@
 - Mixer gain, pan, stop and pause changes are not ramped, so they can click.
 - Loops cover the whole sample; no loop points or playback-position query yet.
 - Audio device loss is not reported.
+- Synth waveforms are not band-limited, so high notes alias.
+- Notes have a fixed length (no live note-off); stopping one can click.
+- Instruments and sound effects are not loaded by `ResourceManager`.
 - No `LICENSE` file yet (owner's decision).
 - Loops through deferred events from effect notifications are not limited.
 - `Character::statistics()` and requirements ignore effect modifiers.

@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 18 review (`docs/prompts/phase-18-review.md`)
+- **Current task:** Phase 19.1 editor application foundation (`docs/prompts/phase-19-1-editor-foundation.md`)
 - **State:** not started
-- **Last completed:** Phase 18.7 save-game system (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 18 review (by reading code; nothing built or run)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
@@ -28,6 +28,9 @@
 - Effect changes are not ramped; effects apply to whole buses, not single voices.
 - Songs take instruments directly or from a registry; `ResourceManager` does not load music.
 - Effects with a higher priority than the music can take its voices.
+- `GameAudio` and the audio actions cannot set music rate or pitch or master volume, or cancel a waiting switch (README 8.1).
+- `load_game` reads the whole file before applying the 64 MiB limit.
+- A save variable tagged `integer` above the signed 64-bit maximum wraps instead of being rejected (hand-edited files only).
 - No `LICENSE` file yet (owner's decision).
 - Loops through deferred events from effect notifications are not limited.
 - `Character::statistics()` and requirements ignore effect modifiers.

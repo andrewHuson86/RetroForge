@@ -1439,3 +1439,7 @@ the tests only while empty (their serializers have their own tests); the runtime
 does not use the save system.
 
 **Not run:** Windows/MSVC, manual checks, sanitizers, GitHub Actions.
+
+**Fix after the owner's Windows build:** MSVC C2666 in `save_game.cpp` (ambiguous
+JSON comparison with a string). Debug and Release rebuilt on Ubuntu (GCC
+13.3.0); CTest passed 423/423 in each. MSVC not run by the agent.

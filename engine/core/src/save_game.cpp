@@ -61,6 +61,11 @@ bool too_deep(std::string_view text) {
     return false;
 }
 
+// Comparing JSON with a string directly is ambiguous to MSVC.
+bool is_text(const Json& value, std::string_view text) {
+    return value.is_string() && value.get_ref<const std::string&>() == text;
+}
+
 std::string id_text(const core::AssetId& id) { return id.is_null() ? "" : id.to_string(); }
 
 // Throws for a value that is not an ID; "" is the null ID if allowed.
@@ -159,7 +164,7 @@ PlayerState read_players(const Json& saved, const std::set<core::AssetId>& chara
     PlayerState state;
     std::set<core::AssetId> seated;
     for (const auto& seat : saved.at("seats")) {
-        if (seat == "") {
+        if (is_text(seat, "")) {
             state.seats.emplace_back();
             continue;
         }
@@ -173,7 +178,7 @@ PlayerState read_players(const Json& saved, const std::set<core::AssetId>& chara
         CompanionSetting setting;
         setting.mode = read_bool(entry.at("follow")) ? CharacterAiMode::follow
                                                      : CharacterAiMode::stay;
-        if (entry.at("target") != "") setting.target = known(entry.at("target"));
+        if (!is_text(entry.at("target"), "")) setting.target = known(entry.at("target"));
         if (setting.target &&
             (setting.mode != CharacterAiMode::follow || *setting.target == id)) {
             throw std::invalid_argument("companion");
@@ -348,7 +353,7 @@ core::Result<LoadedGame> read_save(const core::AssetRegistry& registry, const Sa
     if (document.size() > max_bytes || too_deep(document)) return fail(corrupted());
     try {
         const Json file = Json::parse(document.begin(), document.end(), nullptr, false);
-        if (!file.is_object() || !file.contains("format") || file["format"] != format_name ||
+        if (!file.is_object() || !file.contains("format") || !is_text(file["format"], format_name) ||
             !file.contains("version") || !file["version"].is_number_unsigned()) {
             return fail(corrupted());
         }
@@ -358,7 +363,7 @@ core::Result<LoadedGame> read_save(const core::AssetRegistry& registry, const Sa
             return fail(error("save.unsupported_version", "The save is from a newer version."));
         }
         const std::string text = file.at("payload").dump();
-        if (file.at("checksum") != checksum(text)) return fail(corrupted());
+        if (!is_text(file.at("checksum"), checksum(text))) return fail(corrupted());
         const auto migrated = migrations.migrate(static_cast<std::uint32_t>(version), text);
         if (!migrated) return fail(migrated.error());
         if (too_deep(migrated.value())) return fail(corrupted());

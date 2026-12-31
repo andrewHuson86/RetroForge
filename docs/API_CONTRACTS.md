@@ -558,3 +558,17 @@ not touch learned abilities or call the event interpreter.
 - `stop` cuts the note without its release.
 - `SynthVoice` never allocates. The same instrument, note and rate give the same
   samples within one build; matching across compilers is not promised.
+
+## Music sequencer (Phase 18.4)
+
+- `load_song` copies the music and one instrument per track; `music_instruments`
+  resolves them from a registry. Songs are freed like samples.
+- `play_music` always starts from the beginning at the song's tempo, replacing
+  any music, including the same song.
+- Pause, resume, stop and tempo calls are ignored when there is nothing to act
+  on. Stop cuts music voices; a song that ends or loops lets them release.
+- A tempo change keeps pitch and position. Note ends follow the new tempo;
+  envelope and vibrato times do not change.
+- Notes use shared mixer voices on the music bus. The default music priority is
+  1, above the default for other sounds. `stop_all` also stops the transport.
+- State and position are as of the last rendered block.

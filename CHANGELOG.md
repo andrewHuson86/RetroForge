@@ -198,3 +198,7 @@
 - Added synthesized notes (pulse, triangle, sawtooth, sine, noise, ADSR,
   tuning, vibrato, pitch slide) and saved instrument and sound-effect
   definitions. I and O preview them in the runtime.
+
+## 0.1.0 — Phase 18.4 music sequencer
+- Added saved music (tracks, patterns, arrangement, loop region) and a
+  frame-accurate sequencer with play, pause, resume, stop and tempo changes.

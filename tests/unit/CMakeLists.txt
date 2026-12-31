@@ -19,6 +19,7 @@ add_executable(retroforge_tests
     test_player_manager.cpp
     test_camera.cpp
     test_synth.cpp
+    test_sequencer.cpp
     test_ui.cpp
     test_inventory_ui.cpp
     test_menus.cpp

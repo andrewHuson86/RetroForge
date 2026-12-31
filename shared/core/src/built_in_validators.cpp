@@ -47,6 +47,7 @@ bool is_concrete_asset_kind(AssetKind kind) noexcept {
     case AssetKind::sequence_definition:
     case AssetKind::instrument_definition:
     case AssetKind::sound_effect_definition:
+    case AssetKind::music_definition:
         return true;
     case AssetKind::unknown:
         return false;

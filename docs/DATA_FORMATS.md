@@ -882,6 +882,24 @@ scale supplies a larger canvas or its own layouts.
 | `equipment` | `slots` | `weight`, `detail`, `description`, `status` | |
 | `storage` | `stored` | `weight`, `capacity`, `detail`, `description`, `status` | |
 
+## Music (Phase 18.4)
+
+The common asset document of kind `music_definition` with an added `music`
+object; every field is required. Positions and lengths are in ticks, 96 to a
+quarter note.
+
+- `tempo_bpm` (20-400, quarter notes a minute), `beats_per_bar` (1-32),
+  `beat_unit` (1, 2, 4, 8, 16).
+- `loop_start`, `loop_end`: both 0 for no loop; otherwise start before end,
+  within the song.
+- `patterns` (1-256): `length`, and `notes` of `start`, `length` (at least 1,
+  ending within the pattern), `note` (MIDI 0-127), `velocity` (1-127). Time with
+  no note is a rest.
+- `tracks` (1-64): `name`, `instrument` (asset id, also listed as a dependency
+  with role `instrument`), `volume` (0-1), `pan` (-1 to 1), and `arrangement` of
+  `pattern` (index) and `start`. The song ends where its last pattern ends.
+  A song plays at most 65536 notes.
+
 ## Instruments and sound effects (Phase 18.3)
 
 Both are the common asset document with one added object; every field is

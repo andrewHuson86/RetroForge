@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 
 namespace retroforge::engine {
@@ -9,6 +10,7 @@ namespace {
 
 // Noise takes this many values in each cycle of the note.
 constexpr double noise_steps = 16.0;
+constexpr auto unreleased = std::numeric_limits<std::uint64_t>::max();
 
 } // namespace
 
@@ -28,9 +30,26 @@ void SynthVoice::start(const core::InstrumentData& instrument, const SynthNote& 
     instrument_ = instrument;
     note_ = note;
     rate_ = sample_rate;
+    gate_ = note.gate_ms / 1000.0;
     length_ = (std::uint64_t{note.gate_ms} + instrument.release_ms) *
         static_cast<std::uint64_t>(sample_rate) / 1000;
     restart();
+}
+
+void SynthVoice::hold(const core::InstrumentData& instrument, float frequency,
+                      int sample_rate) noexcept
+{
+    start(instrument, {frequency, 1, 0.0F}, sample_rate);
+    gate_ = std::numeric_limits<double>::infinity();
+    length_ = unreleased;
+}
+
+void SynthVoice::release() noexcept
+{
+    if (length_ != unreleased) return;
+    gate_ = static_cast<double>(frame_) / rate_;
+    length_ = frame_ + std::uint64_t{instrument_.release_ms} *
+        static_cast<std::uint64_t>(rate_) / 1000;
 }
 
 void SynthVoice::restart() noexcept
@@ -67,11 +86,10 @@ float SynthVoice::next() noexcept
 {
     if (finished()) return 0.0F;
     const double seconds = static_cast<double>(frame_) / rate_;
-    const double gate = note_.gate_ms / 1000.0;
-    double level = held_level(std::min(seconds, gate));
-    if (seconds > gate) {
+    double level = held_level(std::min(seconds, gate_));
+    if (seconds > gate_) {
         // length_ ends the note, so the release time is above zero here.
-        level *= std::max(0.0, 1.0 - (seconds - gate) / (instrument_.release_ms / 1000.0));
+        level *= std::max(0.0, 1.0 - (seconds - gate_) / (instrument_.release_ms / 1000.0));
     }
 
     double value = 0.0;
@@ -84,7 +102,7 @@ float SynthVoice::next() noexcept
     }
 
     double cents = instrument_.tune_cents +
-        100.0 * note_.slide_semitones * std::min(1.0, seconds / gate);
+        100.0 * note_.slide_semitones * std::min(1.0, seconds / gate_);
     cents += instrument_.vibrato_cents *
         std::sin(2.0 * std::numbers::pi * instrument_.vibrato_hz * seconds);
     const double step = std::min(0.5, note_.frequency * std::pow(2.0, cents / 1200.0) / rate_);

@@ -97,6 +97,14 @@ Run these in order after starting the runtime.
   still run and close normally. If it printed an audio error at start, T reports
   that audio is not initialized; otherwise T only changes the console message.
 
+## Audio mixer
+- Press Y several times quickly: short fading beeps overlap, alternating
+  between the left and right speaker (the first is on the left).
+- Press U: a quiet, low hum loops without clicks or gaps. U again stops it.
+- With the hum and the T tone on, press Y: all are heard together, and moving
+  the sprite, resizing or opening the menu does not disturb them.
+- Close the window while the hum plays. The runtime exits without an error.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

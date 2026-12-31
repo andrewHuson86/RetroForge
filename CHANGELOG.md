@@ -188,3 +188,8 @@
 ## 0.1.0 — Phase 18.1 audio backend
 - Added the engine audio interfaces, an SDL3 backend and a bounded command queue.
   T toggles a test tone in the demo.
+
+## 0.1.0 — Phase 18.2 mixer, voices and samples
+- Added in-memory sample playback with four buses, volume, pan, mute, master
+  volume, looping, pause/resume/restart, voice priority and a voice limit.
+- The runtime plays a demo beep on Y and toggles a looping hum on U.

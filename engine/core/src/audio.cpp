@@ -13,6 +13,7 @@ constexpr int minimum_rate = 8000;
 constexpr int maximum_rate = 192000;
 constexpr int maximum_channels = 2;
 constexpr std::size_t maximum_capacity = 4096;
+constexpr std::size_t maximum_voices = 256;
 
 core::Error invalid(std::string code, std::string message)
 {
@@ -22,61 +23,320 @@ core::Error invalid(std::string code, std::string message)
 bool valid_rate(int rate) { return rate >= minimum_rate && rate <= maximum_rate; }
 bool valid_channels(int channels) { return channels >= 1 && channels <= maximum_channels; }
 
+// Written so that NaN fails.
+bool valid_volume(float volume) { return volume >= 0.0F && volume <= 1.0F; }
+bool valid_pan(float pan) { return pan >= -1.0F && pan <= 1.0F; }
+bool valid_bus(AudioBus bus) { return static_cast<std::size_t>(bus) < audio_bus_count; }
+
+core::Result<void> bad(std::string code, std::string message)
+{
+    return core::Result<void>::failure(invalid(std::move(code), std::move(message)));
+}
+
+core::Result<void> bad_volume() { return bad("audio.volume", "Volume must be between 0 and 1."); }
+core::Result<void> bad_pan() { return bad("audio.pan", "Pan must be between -1 and 1."); }
+core::Result<void> bad_bus() { return bad("audio.bus", "Unknown audio bus."); }
+
+core::Error missing_sample()
+{
+    return {core::ErrorCategory::not_found, "audio.sample_not_loaded",
+            "The sample id does not name a loaded sample."};
+}
+
 } // namespace
 
-AudioProcessor::AudioProcessor(AudioFormat format, std::size_t command_capacity)
-    : format_(format), queue_(command_capacity + 1)
+AudioProcessor::AudioProcessor(AudioFormat format, std::size_t command_capacity,
+                               std::size_t max_voices, std::uint64_t last_id)
+    : format_(format), queue_(command_capacity), last_id_(last_id),
+      voices_(max_voices), playing_(max_voices)
 {
-    static_assert(std::atomic<std::size_t>::is_always_lock_free);
+    static_assert(std::atomic<std::uint64_t>::is_always_lock_free);
+}
+
+core::Result<void> AudioProcessor::push(const Message& message)
+{
+    const auto written = written_.load(std::memory_order_relaxed);
+    if (written - read_.load(std::memory_order_acquire) == queue_.size()) {
+        return core::Result<void>::failure({core::ErrorCategory::internal,
+            "audio.queue_full", "The audio command queue is full."});
+    }
+    queue_[written % queue_.size()] = message;
+    written_.store(written + 1, std::memory_order_release);
+    return core::Result<void>::success();
 }
 
 core::Result<void> AudioProcessor::submit(const AudioCommand& command)
 {
-    if (command.type == AudioCommandType::start_test_tone) {
-        // Written so that NaN fails.
-        const float limit = static_cast<float>(format_.sample_rate) / 2.0F;
-        if (!(command.frequency > 0.0F && command.frequency < limit)) {
-            return core::Result<void>::failure(invalid(
-                "audio.command.frequency", "Frequency must be above 0 and below half the sample rate."));
-        }
-        if (!(command.amplitude >= 0.0F && command.amplitude <= 1.0F)) {
-            return core::Result<void>::failure(
-                invalid("audio.command.amplitude", "Amplitude must be between 0 and 1."));
-        }
-    } else if (command.type != AudioCommandType::stop_test_tone) {
-        return core::Result<void>::failure(
-            invalid("audio.command.type", "Unknown audio command."));
+    collect();
+    if (command.type == AudioCommandType::stop_test_tone) {
+        return push({.op = Op::tone_off});
     }
+    if (command.type != AudioCommandType::start_test_tone) {
+        return bad("audio.command.type", "Unknown audio command.");
+    }
+    // Written so that NaN fails.
+    const float limit = static_cast<float>(format_.sample_rate) / 2.0F;
+    if (!(command.frequency > 0.0F && command.frequency < limit)) {
+        return bad("audio.command.frequency",
+                   "Frequency must be above 0 and below half the sample rate.");
+    }
+    if (!valid_volume(command.amplitude)) {
+        return bad("audio.command.amplitude", "Amplitude must be between 0 and 1.");
+    }
+    return push({.op = Op::tone_on, .params = {.volume = command.amplitude},
+                 .frequency = command.frequency});
+}
 
-    const auto tail = tail_.load(std::memory_order_relaxed);
-    const auto next = (tail + 1) % queue_.size();
-    if (next == head_.load(std::memory_order_acquire)) {
-        return core::Result<void>::failure({core::ErrorCategory::internal,
-            "audio.queue_full", "The audio command queue is full."});
+core::Result<SampleId> AudioProcessor::load_sample(AudioSample sample)
+{
+    collect();
+    const bool shaped = valid_rate(sample.sample_rate) && valid_channels(sample.channels) &&
+        !sample.data.empty() &&
+        sample.data.size() % static_cast<std::size_t>(sample.channels) == 0;
+    if (!shaped || !std::all_of(sample.data.begin(), sample.data.end(),
+                                [](float value) { return value >= -1.0F && value <= 1.0F; })) {
+        return core::Result<SampleId>::failure(invalid("audio.sample_invalid",
+            "A sample needs a rate from 8000 to 192000, 1 or 2 channels and "
+            "whole frames of values from -1 to 1."));
     }
-    queue_[tail] = command;
-    tail_.store(next, std::memory_order_release);
-    return core::Result<void>::success();
+    const auto id = ++last_id_;
+    samples_.push_back({id, std::make_unique<const AudioSample>(std::move(sample)), 0});
+    return core::Result<SampleId>::success({id});
+}
+
+core::Result<void> AudioProcessor::unload_sample(SampleId id)
+{
+    collect();
+    for (auto& stored : samples_) {
+        if (stored.id == id.value && stored.free_after == 0) {
+            const auto sent = push({.op = Op::unload, .sample = stored.sample.get()});
+            if (sent) {
+                stored.free_after = written_.load(std::memory_order_relaxed);
+            }
+            return sent;
+        }
+    }
+    return core::Result<void>::failure(missing_sample());
+}
+
+// Once render() has applied an unload message it holds no pointer to the data,
+// and no later message can name it.
+void AudioProcessor::collect() noexcept
+{
+    const auto read = read_.load(std::memory_order_acquire);
+    std::erase_if(samples_, [read](const Stored& stored) {
+        return stored.free_after != 0 && stored.free_after <= read;
+    });
+}
+
+std::size_t AudioProcessor::resident_samples() noexcept
+{
+    collect();
+    return samples_.size();
+}
+
+core::Result<VoiceId> AudioProcessor::play(SampleId sample, const VoiceParams& params)
+{
+    collect();
+    core::Result<void> checked = core::Result<void>::success();
+    if (!valid_bus(params.bus)) checked = bad_bus();
+    else if (!valid_volume(params.volume)) checked = bad_volume();
+    else if (!valid_pan(params.pan)) checked = bad_pan();
+    if (!checked) {
+        return core::Result<VoiceId>::failure(checked.error());
+    }
+    for (const auto& stored : samples_) {
+        if (stored.id == sample.value && stored.free_after == 0) {
+            const auto id = last_id_ + 1;
+            const auto sent = push({.op = Op::play, .voice = id,
+                                    .sample = stored.sample.get(), .params = params});
+            if (!sent) {
+                return core::Result<VoiceId>::failure(sent.error());
+            }
+            last_id_ = id;
+            return core::Result<VoiceId>::success({id});
+        }
+    }
+    return core::Result<VoiceId>::failure(missing_sample());
+}
+
+core::Result<void> AudioProcessor::push_voice(Op op, VoiceId voice, VoiceParams params)
+{
+    collect();
+    if (voice.value == 0) {
+        return bad("audio.voice", "The voice id is invalid.");
+    }
+    return push({.op = op, .voice = voice.value, .params = params});
+}
+
+core::Result<void> AudioProcessor::stop(VoiceId voice) { return push_voice(Op::stop, voice); }
+core::Result<void> AudioProcessor::pause(VoiceId voice) { return push_voice(Op::pause, voice); }
+core::Result<void> AudioProcessor::resume(VoiceId voice) { return push_voice(Op::resume, voice); }
+core::Result<void> AudioProcessor::restart(VoiceId voice) { return push_voice(Op::restart, voice); }
+
+core::Result<void> AudioProcessor::set_voice_volume(VoiceId voice, float volume)
+{
+    if (!valid_volume(volume)) return bad_volume();
+    return push_voice(Op::voice_volume, voice, {.volume = volume});
+}
+
+core::Result<void> AudioProcessor::set_voice_pan(VoiceId voice, float pan)
+{
+    if (!valid_pan(pan)) return bad_pan();
+    return push_voice(Op::voice_pan, voice, {.pan = pan});
+}
+
+core::Result<void> AudioProcessor::stop_all()
+{
+    collect();
+    return push({.op = Op::stop_all});
+}
+
+core::Result<void> AudioProcessor::set_bus_volume(AudioBus bus, float volume)
+{
+    if (!valid_bus(bus)) return bad_bus();
+    if (!valid_volume(volume)) return bad_volume();
+    collect();
+    return push({.op = Op::bus_volume, .params = {.bus = bus, .volume = volume}});
+}
+
+core::Result<void> AudioProcessor::set_bus_pan(AudioBus bus, float pan)
+{
+    if (!valid_bus(bus)) return bad_bus();
+    if (!valid_pan(pan)) return bad_pan();
+    collect();
+    return push({.op = Op::bus_pan, .params = {.bus = bus, .pan = pan}});
+}
+
+core::Result<void> AudioProcessor::set_bus_muted(AudioBus bus, bool muted)
+{
+    if (!valid_bus(bus)) return bad_bus();
+    collect();
+    return push({.op = Op::bus_mute, .params = {.bus = bus, .volume = muted ? 0.0F : 1.0F}});
+}
+
+core::Result<void> AudioProcessor::set_master_volume(float volume)
+{
+    if (!valid_volume(volume)) return bad_volume();
+    collect();
+    return push({.op = Op::master_volume, .params = {.volume = volume}});
+}
+
+void AudioProcessor::start_voice(const Message& message) noexcept
+{
+    Voice* target = nullptr;
+    for (auto& voice : voices_) {
+        if (voice.id == 0) {
+            target = &voice;
+            break;
+        }
+        if (target == nullptr || voice.params.priority < target->params.priority ||
+            (voice.params.priority == target->params.priority && voice.id < target->id)) {
+            target = &voice;
+        }
+    }
+    if (target->id != 0 && target->params.priority > message.params.priority) {
+        rejected_.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
+    *target = {message.voice, message.sample, message.params, 0.0, false};
+}
+
+void AudioProcessor::apply(const Message& message) noexcept
+{
+    auto& bus = buses_[static_cast<std::size_t>(message.params.bus)];
+    switch (message.op) {
+    case Op::tone_on:
+        step_ = static_cast<double>(message.frequency) / format_.sample_rate;
+        amplitude_ = message.params.volume;
+        return;
+    case Op::tone_off:
+        step_ = 0.0;
+        amplitude_ = 0.0F;
+        phase_ = 0.0;
+        return;
+    case Op::play: start_voice(message); return;
+    case Op::stop_all:
+        for (auto& voice : voices_) voice = {};
+        return;
+    case Op::unload:
+        for (auto& voice : voices_) {
+            if (voice.sample == message.sample) voice = {};
+        }
+        return;
+    case Op::bus_volume: bus.volume = message.params.volume; return;
+    case Op::bus_pan: bus.pan = message.params.pan; return;
+    case Op::bus_mute: bus.muted = message.params.volume == 0.0F; return;
+    case Op::master_volume: master_ = message.params.volume; return;
+    default: break;
+    }
+    for (auto& voice : voices_) {
+        if (voice.id != message.voice) continue;
+        if (message.op == Op::stop) voice = {};
+        else if (message.op == Op::pause) voice.paused = true;
+        else if (message.op == Op::resume) voice.paused = false;
+        else if (message.op == Op::restart) voice.position = 0.0;
+        else if (message.op == Op::voice_volume) voice.params.volume = message.params.volume;
+        else if (message.op == Op::voice_pan) voice.params.pan = message.params.pan;
+        return;
+    }
+}
+
+// Linear interpolation. Muted voices keep advancing.
+void AudioProcessor::mix(Voice& voice, std::span<float> samples) noexcept
+{
+    const AudioSample& sample = *voice.sample;
+    const auto source = static_cast<std::size_t>(sample.channels);
+    const auto output = static_cast<std::size_t>(format_.channels);
+    const auto length = sample.data.size() / source;
+    const double step = static_cast<double>(sample.sample_rate) / format_.sample_rate;
+    const Bus& bus = buses_[static_cast<std::size_t>(voice.params.bus)];
+    const float gain = bus.muted ? 0.0F : voice.params.volume * bus.volume * master_;
+    // Balance: panning one way turns down the other side.
+    const float left = gain * std::min(1.0F, 1.0F - voice.params.pan) *
+                       std::min(1.0F, 1.0F - bus.pan);
+    const float right = gain * std::min(1.0F, 1.0F + voice.params.pan) *
+                        std::min(1.0F, 1.0F + bus.pan);
+
+    for (std::size_t at = 0; at < samples.size(); at += output) {
+        const auto index = static_cast<std::size_t>(voice.position);
+        const auto blend = static_cast<float>(voice.position - static_cast<double>(index));
+        auto next = index + 1;
+        if (next == length) next = voice.params.loop ? 0 : index;
+        const auto read = [&](std::size_t channel) {
+            const float from = sample.data[index * source + channel];
+            const float to = sample.data[next * source + channel];
+            return from + (to - from) * blend;
+        };
+        const float first = read(0);
+        const float second = source == 2 ? read(1) : first;
+        if (output == 2) {
+            samples[at] += first * left;
+            samples[at + 1] += second * right;
+        } else {
+            samples[at] += (first + second) * 0.5F * gain;
+        }
+        voice.position += step;
+        if (voice.position >= static_cast<double>(length)) {
+            if (!voice.params.loop) {
+                voice = {};
+                return;
+            }
+            voice.position = std::fmod(voice.position, static_cast<double>(length));
+        }
+    }
 }
 
 void AudioProcessor::render(std::span<float> samples) noexcept
 {
-    // The tail is read once, so a busy producer cannot extend this loop.
-    const auto tail = tail_.load(std::memory_order_acquire);
-    auto head = head_.load(std::memory_order_relaxed);
-    while (head != tail) {
-        const AudioCommand& command = queue_[head];
-        if (command.type == AudioCommandType::start_test_tone) {
-            step_ = static_cast<double>(command.frequency) / format_.sample_rate;
-            amplitude_ = command.amplitude;
-        } else {
-            step_ = 0.0;
-            amplitude_ = 0.0F;
-            phase_ = 0.0;
-        }
-        head = (head + 1) % queue_.size();
+    // The count is read once, so a busy producer cannot extend this loop.
+    const auto written = written_.load(std::memory_order_acquire);
+    auto read = read_.load(std::memory_order_relaxed);
+    while (read != written) {
+        apply(queue_[read % queue_.size()]);
+        ++read;
     }
-    head_.store(head, std::memory_order_release);
+    read_.store(read, std::memory_order_release);
 
     const auto channels = static_cast<std::size_t>(format_.channels);
     const auto frames = samples.size() / channels;
@@ -91,7 +351,39 @@ void AudioProcessor::render(std::span<float> samples) noexcept
             phase_ -= std::floor(phase_);
         }
     }
+    for (std::size_t i = 0; i < voices_.size(); ++i) {
+        Voice& voice = voices_[i];
+        if (voice.id != 0 && !voice.paused) {
+            mix(voice, samples.first(frames * channels));
+        }
+        playing_[i].store(voice.id, std::memory_order_relaxed);
+    }
+    for (float& value : samples) {
+        value = std::clamp(value, -1.0F, 1.0F);
+    }
     frames_.fetch_add(frames, std::memory_order_relaxed);
+}
+
+bool AudioProcessor::voice_active(VoiceId voice) const noexcept
+{
+    return voice.value != 0 && std::any_of(playing_.begin(), playing_.end(),
+        [voice](const auto& id) { return id.load(std::memory_order_relaxed) == voice.value; });
+}
+
+std::size_t AudioProcessor::active_voices() const noexcept
+{
+    return static_cast<std::size_t>(std::count_if(playing_.begin(), playing_.end(),
+        [](const auto& id) { return id.load(std::memory_order_relaxed) != 0; }));
+}
+
+std::uint64_t AudioProcessor::rejected_voices() const noexcept
+{
+    return rejected_.load(std::memory_order_relaxed);
+}
+
+std::uint64_t AudioProcessor::last_id() const noexcept
+{
+    return last_id_;
 }
 
 std::uint64_t AudioProcessor::frames_rendered() const noexcept
@@ -128,6 +420,11 @@ core::Result<void> AudioSystem::initialize(const AudioConfig& config)
             "audio.config.command_capacity", "Command capacity must be from 1 to 4096."));
     }
 
+    if (config.max_voices == 0 || config.max_voices > maximum_voices) {
+        return core::Result<void>::failure(
+            invalid("audio.config.max_voices", "Voice limit must be from 1 to 256."));
+    }
+
     const auto opened = backend_->open({config.sample_rate, config.channels});
     if (!opened) {
         backend_->close();
@@ -140,7 +437,8 @@ core::Result<void> AudioSystem::initialize(const AudioConfig& config)
             "audio.format_unsupported", "The audio backend chose an unsupported format."});
     }
 
-    processor_ = std::make_unique<AudioProcessor>(format, config.command_capacity);
+    processor_ = std::make_unique<AudioProcessor>(
+        format, config.command_capacity, config.max_voices, last_id_);
     format_ = format;
     if (const auto started = backend_->start(*processor_); !started) {
         shutdown();
@@ -155,6 +453,7 @@ void AudioSystem::shutdown() noexcept
         return;
     }
     backend_->close(); // Stops the callback before its state is destroyed.
+    last_id_ = processor_->last_id();
     processor_.reset();
     format_ = {0, 0};
 }
@@ -171,6 +470,11 @@ core::Result<void> AudioSystem::submit(const AudioCommand& command)
             "audio.not_initialized", "AudioSystem is not initialized."});
     }
     return processor_->submit(command);
+}
+
+AudioProcessor* AudioSystem::mixer() noexcept
+{
+    return processor_.get();
 }
 
 AudioFormat AudioSystem::format() const noexcept

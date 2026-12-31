@@ -409,6 +409,40 @@ int main()
         }
     };
 
+    // Demo song: P plays or pauses, K stops, L changes the tempo. Positions are
+    // in ticks, 96 to a quarter note.
+    engine::SongId demo_song;
+    if (auto* mixer = audio.mixer()) {
+        retroforge::core::MusicData music;
+        music.loop_start = 768; // Two bars of bass alone, then a four-bar loop.
+        music.loop_end = 2304;
+        retroforge::core::MusicPattern bass{768, {}};
+        retroforge::core::MusicPattern lead{768, {}};
+        for (std::uint32_t beat = 0; beat < 8; ++beat) {
+            bass.notes.push_back({beat * 96, 48, beat < 4 ? 45U : 41U, 110});
+        }
+        const std::array<std::uint32_t, 8> melody{69, 72, 76, 72, 65, 69, 72, 69};
+        for (std::uint32_t i = 0; i < melody.size(); ++i) {
+            lead.notes.push_back({i * 96, 72, melody[i], 90});
+        }
+        music.patterns = {bass, lead};
+        // The instruments are passed in directly, so the ids only need to be set.
+        const auto id = retroforge::core::AssetId::generate();
+        if (id) {
+            music.tracks = {
+                {"bass", id.value(), 0.6F, -0.3F, {{0, 0}, {0, 768}, {0, 1536}}},
+                {"lead", id.value(), 0.4F, 0.3F, {{1, 768}, {1, 1536}}}};
+            const std::array song_instruments{instruments[1].second, instruments[0].second};
+            if (const auto loaded = mixer->load_song(music, song_instruments)) {
+                demo_song = loaded.value();
+            } else {
+                std::cerr << loaded.error().message << '\n';
+            }
+        }
+    }
+    const std::array<float, 3> tempos{120.0F, 180.0F, 80.0F};
+    std::size_t tempo_index = 0;
+
     int menu_scale = 1;
     bool in_game = false;   // Started from the title, so M and Start pause.
     bool menu_locked = false; // At the title or game over, which M cannot close.
@@ -466,6 +500,35 @@ int main()
                 next_effect = (next_effect + 1) % demo_effects.size();
                 preview(effect.name, instruments[effect.instrument].second,
                         engine::effect_note(effect.data));
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::p) {
+                if (auto* mixer = audio.mixer()) {
+                    // The state is from the last audio block.
+                    const auto state = mixer->music_state();
+                    if (state == engine::MusicState::playing) {
+                        if (mixer->pause_music()) std::cout << "Music paused.\n";
+                    } else if (state == engine::MusicState::paused) {
+                        if (mixer->resume_music()) std::cout << "Music resumed.\n";
+                    } else if (mixer->play_music(demo_song)) {
+                        tempo_index = 0;
+                        std::cout << "Music playing.\n";
+                    }
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::k) {
+                if (auto* mixer = audio.mixer(); mixer && mixer->stop_music()) {
+                    std::cout << "Music stopped.\n";
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::l) {
+                auto* mixer = audio.mixer();
+                if (mixer && mixer->music_state() != engine::MusicState::stopped) {
+                    const auto next = (tempo_index + 1) % tempos.size();
+                    if (mixer->set_music_tempo(tempos[next])) {
+                        tempo_index = next;
+                        std::cout << "Tempo: " << tempos[next] << '\n';
+                    }
+                }
             } else if (event.type == WindowEventType::key_pressed &&
                        event.key == engine::Key::m) {
                 toggle_menu = true;

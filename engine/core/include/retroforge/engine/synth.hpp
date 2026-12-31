@@ -24,6 +24,11 @@ class SynthVoice {
 public:
     void start(const core::InstrumentData& instrument, const SynthNote& note,
                int sample_rate) noexcept;
+    // A note that sounds until release(), with no slide.
+    void hold(const core::InstrumentData& instrument, float frequency,
+              int sample_rate) noexcept;
+    // Ends the gate of a held note here. Ignored for any other note.
+    void release() noexcept;
     void restart() noexcept;
     [[nodiscard]] float next() noexcept; // Mono, -1 to 1. Zero once finished.
     [[nodiscard]] bool finished() const noexcept { return frame_ >= length_; }
@@ -37,6 +42,7 @@ private:
     int rate_{48000};
     std::uint64_t frame_{};
     std::uint64_t length_{};
+    double gate_{};        // In seconds.
     double phase_{};       // In cycles.
     double noise_phase_{};
     std::uint32_t random_{1};

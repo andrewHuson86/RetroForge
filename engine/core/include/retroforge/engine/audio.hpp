@@ -1,6 +1,7 @@
 #pragma once
 
 #include <retroforge/core/result.hpp>
+#include <retroforge/engine/sequencer.hpp>
 #include <retroforge/engine/synth.hpp>
 
 #include <array>
@@ -133,6 +134,26 @@ public:
     [[nodiscard]] core::Result<void> set_bus_muted(AudioBus bus, bool muted);
     [[nodiscard]] core::Result<void> set_master_volume(float volume);
 
+    // Music. instruments holds one entry per track; both are copied.
+    [[nodiscard]] core::Result<SongId> load_song(
+        const core::MusicData& music, std::span<const core::InstrumentData> instruments);
+    // Stops the song if it is playing. Freed like a sample.
+    [[nodiscard]] core::Result<void> unload_song(SongId id);
+    // Loaded songs plus those still waiting to be freed.
+    [[nodiscard]] std::size_t resident_songs() noexcept;
+    // Starts from the beginning at the song's tempo, replacing any music, even
+    // the same song. Notes use mixer voices on the music bus at this priority.
+    [[nodiscard]] core::Result<void> play_music(SongId id, int priority = 1);
+    // These three do nothing when there is no music to act on.
+    [[nodiscard]] core::Result<void> pause_music();
+    [[nodiscard]] core::Result<void> resume_music();
+    [[nodiscard]] core::Result<void> stop_music();
+    // 20 to 400. Pitch is unchanged. Lasts until the next play_music().
+    [[nodiscard]] core::Result<void> set_music_tempo(float bpm);
+    // As of the last rendered block. The position is in ticks.
+    [[nodiscard]] MusicState music_state() const noexcept;
+    [[nodiscard]] std::uint32_t music_position() const noexcept;
+
     void render(std::span<float> samples) noexcept override;
 
     // As of the last rendered block. Paused voices are active.
@@ -145,7 +166,8 @@ public:
 private:
     enum class Op {
         tone_on, tone_off, play, stop, pause, resume, restart, voice_volume, voice_pan,
-        stop_all, unload, bus_volume, bus_pan, bus_mute, master_volume
+        stop_all, unload, bus_volume, bus_pan, bus_mute, master_volume,
+        play_music, pause_music, resume_music, stop_music, music_tempo, unload_song
     };
     struct Message {
         Op op{};
@@ -155,6 +177,7 @@ private:
         float frequency{};
         core::InstrumentData instrument{}; // A play message without a sample.
         SynthNote note{};
+        const Song* song{};
     };
     struct Voice {
         std::uint64_t id{}; // Zero while free.
@@ -163,6 +186,27 @@ private:
         double position{}; // In sample frames.
         bool paused{};
         SynthVoice synth{}; // Used while sample is null.
+        std::uint64_t order{}; // Lower started earlier.
+        bool music{};
+        bool released{};
+        std::uint32_t off_tick{};
+    };
+    struct StoredSong {
+        std::uint64_t id{};
+        std::unique_ptr<const Song> song;
+        std::uint64_t free_after{}; // Zero while loaded.
+    };
+    // Render thread only. Time is measured from an anchor, which moves on a
+    // tempo change or loop, so rounding errors do not add up.
+    struct Transport {
+        const Song* song{};
+        MusicState state{MusicState::stopped};
+        double anchor{};          // In ticks.
+        std::uint64_t elapsed{};  // Frames since the anchor.
+        double frames_per_tick{};
+        std::size_t next{};       // The next note to start.
+        std::uint32_t position{}; // Kept while stopped.
+        int priority{};
     };
     struct Bus {
         float volume{1.0F};
@@ -179,7 +223,15 @@ private:
     [[nodiscard]] core::Result<void> push_voice(Op op, VoiceId voice, VoiceParams params = {});
     void collect() noexcept;
     void apply(const Message& message) noexcept;
+    [[nodiscard]] Voice* claim_voice(int priority) noexcept;
     void start_voice(const Message& message) noexcept;
+    void apply_music(const Message& message) noexcept;
+    void clear_music_voices() noexcept;
+    void start_note(const SongNote& note) noexcept;
+    void set_tempo(float bpm) noexcept;
+    [[nodiscard]] std::int64_t frame_of(double tick) const noexcept;
+    // Acts on everything due now; returns the frames until the next event.
+    [[nodiscard]] std::size_t sequence(std::size_t frames) noexcept;
     void mix(Voice& voice, std::span<float> samples) noexcept;
     void mix_note(Voice& voice, std::span<float> samples) noexcept;
     struct Gains {
@@ -197,9 +249,12 @@ private:
 
     // Control thread only.
     std::vector<Stored> samples_;
+    std::vector<StoredSong> songs_;
     std::uint64_t last_id_{};
 
     // Render thread only.
+    Transport transport_{};
+    std::uint64_t started_{}; // Voices started.
     std::vector<Voice> voices_;
     std::array<Bus, audio_bus_count> buses_{};
     float master_{1.0F};
@@ -210,6 +265,8 @@ private:
     // Published by render().
     std::vector<std::atomic<std::uint64_t>> playing_;
     std::atomic<std::uint64_t> rejected_{};
+    std::atomic<MusicState> music_state_{MusicState::stopped};
+    std::atomic<std::uint32_t> music_position_{};
 };
 
 // Owns the device and the real-time state. Call it from one thread only.

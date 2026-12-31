@@ -114,6 +114,18 @@ Run these in order after starting the runtime.
 - Press I or O quickly while moving and with the hum on: sounds overlap without
   dropouts.
 
+## Music sequencer
+- Press P: a bass line plays alone for two bars (4 seconds), then a melody joins
+  it. Bass is more to the left, melody to the right.
+- Let it run for 30 seconds: the four-bar section repeats with no gap, click-like
+  stumble or drift, and the two-bar opening does not return.
+- Press L: the song speeds up, then slows, then returns to the first speed, at
+  the same pitch each time.
+- Press P to pause, wait, and press P again: it goes silent and then continues
+  from the same place. Press K: it stops; P starts again from the opening.
+- While music plays, press Y, I and O and move the sprite: the music does not
+  stutter. Close the window: the runtime exits without an error.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

@@ -725,3 +725,11 @@ There are no alternate or random outcomes and no crafting save state.
 - Instrument and sound-effect data and codecs are in shared core. `SynthVoice`
   in the engine generates notes on the audio thread, one per mixer voice, so no
   sample is rendered or stored.
+
+## Music sequencer (Phase 18.4)
+
+- `MusicData` (shared core) is the editable form. `AudioProcessor::load_song`
+  expands it into an immutable `Song` that the audio thread reads.
+- `render` splits each block at note starts, note ends, loop and song ends, so
+  timing is exact to a frame. Time is counted in frames from an anchor that moves
+  on a tempo change or loop.

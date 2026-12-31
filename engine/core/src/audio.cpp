@@ -127,6 +127,9 @@ void AudioProcessor::collect() noexcept
     std::erase_if(samples_, [read](const Stored& stored) {
         return stored.free_after != 0 && stored.free_after <= read;
     });
+    std::erase_if(songs_, [read](const StoredSong& stored) {
+        return stored.free_after != 0 && stored.free_after <= read;
+    });
 }
 
 std::size_t AudioProcessor::resident_samples() noexcept
@@ -254,7 +257,8 @@ core::Result<void> AudioProcessor::set_master_volume(float volume)
     return push({.op = Op::master_volume, .params = {.volume = volume}});
 }
 
-void AudioProcessor::start_voice(const Message& message) noexcept
+// A free voice, or the one a sound of this priority replaces. Null if rejected.
+AudioProcessor::Voice* AudioProcessor::claim_voice(int priority) noexcept
 {
     Voice* target = nullptr;
     for (auto& voice : voices_) {
@@ -263,15 +267,23 @@ void AudioProcessor::start_voice(const Message& message) noexcept
             break;
         }
         if (target == nullptr || voice.params.priority < target->params.priority ||
-            (voice.params.priority == target->params.priority && voice.id < target->id)) {
+            (voice.params.priority == target->params.priority && voice.order < target->order)) {
             target = &voice;
         }
     }
-    if (target->id != 0 && target->params.priority > message.params.priority) {
+    if (target->id != 0 && target->params.priority > priority) {
         rejected_.fetch_add(1, std::memory_order_relaxed);
-        return;
+        return nullptr;
     }
-    *target = {message.voice, message.sample, message.params, 0.0, false, {}};
+    return target;
+}
+
+void AudioProcessor::start_voice(const Message& message) noexcept
+{
+    Voice* target = claim_voice(message.params.priority);
+    if (target == nullptr) return;
+    *target = {message.voice, message.sample, message.params};
+    target->order = ++started_;
     if (message.sample == nullptr) {
         target->synth.start(message.instrument, message.note, format_.sample_rate);
     }
@@ -293,6 +305,15 @@ void AudioProcessor::apply(const Message& message) noexcept
     case Op::play: start_voice(message); return;
     case Op::stop_all:
         for (auto& voice : voices_) voice = {};
+        apply_music({.op = Op::stop_music});
+        return;
+    case Op::play_music:
+    case Op::pause_music:
+    case Op::resume_music:
+    case Op::stop_music:
+    case Op::music_tempo:
+    case Op::unload_song:
+        apply_music(message);
         return;
     case Op::unload:
         for (auto& voice : voices_) {
@@ -413,15 +434,29 @@ void AudioProcessor::render(std::span<float> samples) noexcept
             phase_ -= std::floor(phase_);
         }
     }
-    for (std::size_t i = 0; i < voices_.size(); ++i) {
-        Voice& voice = voices_[i];
-        if (voice.id != 0 && !voice.paused) {
-            const auto block = samples.first(frames * channels);
+    // Mixed in pieces, so notes start and end on their exact frame.
+    for (std::size_t done = 0; done < frames;) {
+        const auto count = sequence(frames - done);
+        const auto block = samples.subspan(done * channels, count * channels);
+        for (auto& voice : voices_) {
+            const bool held = voice.paused ||
+                (voice.music && transport_.state == MusicState::paused);
+            if (voice.id == 0 || held) continue;
             if (voice.sample != nullptr) mix(voice, block);
             else mix_note(voice, block);
         }
-        playing_[i].store(voice.id, std::memory_order_relaxed);
+        if (transport_.state == MusicState::playing) transport_.elapsed += count;
+        done += count;
     }
+    for (std::size_t i = 0; i < voices_.size(); ++i) {
+        playing_[i].store(voices_[i].id, std::memory_order_relaxed);
+    }
+    if (transport_.state != MusicState::stopped) {
+        transport_.position = static_cast<std::uint32_t>(std::max(0.0, transport_.anchor +
+            static_cast<double>(transport_.elapsed) / transport_.frames_per_tick));
+    }
+    music_position_.store(transport_.position, std::memory_order_relaxed);
+    music_state_.store(transport_.state, std::memory_order_relaxed);
     for (float& value : samples) {
         value = std::clamp(value, -1.0F, 1.0F);
     }

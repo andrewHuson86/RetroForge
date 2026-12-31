@@ -46,6 +46,7 @@ add_library(retroforge_engine STATIC
     src/audio.cpp
     src/sdl_audio_backend.cpp
     src/synth.cpp
+    src/sequencer.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

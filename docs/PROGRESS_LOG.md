@@ -1355,3 +1355,26 @@ video and audio and were stopped by a 3 second timeout.
 Actions.
 
 The push failed (no GitHub credentials); delivered as `phase-18-3-synth.patch`.
+
+## 2026-12-30 — Phase 18.4 music sequencer and transport
+
+**Branch:** phase-18-4-sequencer
+
+**Added:** `music_definition` asset, codec and validators; frame-accurate
+sequencer and transport in `AudioProcessor`; held and released synth notes; P, K
+and L demo controls in the runtime; sequencer tests.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, Ninja Multi-Config,
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds of
+the test and runtime targets; CTest passed 402/402 in each. The Release test
+binary run directly passed 401 of 402 (known `SDL_SetHint` issue). Debug and
+Release runtimes started with dummy video and audio and were stopped by a 3
+second timeout.
+
+**Limitations:** one song at a time; no seek or runtime loop-region change;
+`ResourceManager` does not load music.
+
+**Not run:** Windows/MSVC, audible output, the P, K and L keys, sanitizers,
+GitHub Actions.
+
+The push failed (no GitHub credentials); delivered as `phase-18-4-sequencer.patch`.

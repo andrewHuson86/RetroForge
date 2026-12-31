@@ -11,22 +11,22 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-002 | Engine-core subsystem map | merged | Merged in PR #69. |
 | DOC-003 | Unit-test index | merged | Merged in PR #70. |
 | DOC-004 | Sample asset catalog | merged | Merged in PR #75. |
-| DOC-005 | Runtime launcher guide | awaiting-review | Documents the implemented launcher, demo flow, asset-copy behavior, and limitations; awaiting owner review in PR #76. |
-| DOC-006 | Editor framework guide | pending | Document only the existing framework foundation. |
+| DOC-005 | Runtime launcher guide | merged | Merged in PR #76. |
+| DOC-006 | Editor framework guide | awaiting-review | Documents only the implemented minimal framework library and its foundation test; awaiting owner review in PR #78. |
 | DOC-007 | Future-area proposals | pending | Propose boundaries for dialogue, audio, project manager, packaging, and demo games. |
 
 Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blocked`.
 
 ## Current handoff
 
-- **Current task:** DOC-005 — Runtime launcher guide
-- **Branch:** `docs/runtime-launcher-guide`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/76
-- **Files changed:** `docs/ai/docs/runtime-launcher-guide.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `runtime/game_launcher/src/main.cpp`; `runtime/game_launcher/CMakeLists.txt`; root `CMakeLists.txt`; `runtime/game_launcher/assets/demo_ui.json`; launcher-referenced `demo_sprite.png` and `demo_sheet.png` paths; `docs/TESTING_GUIDE.md`; `docs/DATA_FORMATS.md`; `tests/unit/CMakeLists.txt` and the existing unit-test index.
-- **Validation:** Confirmed the target is `retroforge_runtime`, links Core and Engine, and copies the runtime asset directory beside the executable on each build. Checked the launcher's actual startup, in-memory definition/registry construction, input and UI flows, optional audio path, loop, and shutdown against source. Cross-checked launch and smoke-test instructions against the Testing Guide. No launcher-specific unit-test executable is documented/registered; the interactive app remains a manual smoke test. Confirmed the branch was created from `main`; the PR reports only three changed files, all under `docs/ai/docs/`. No engine build or tests were run.
-- **Unresolved questions:** None for the documented current behavior. The launcher has no dedicated unit-test target; Windows desktop runtime validation remains an owner-side smoke test.
-- **Next task:** DOC-006 — Editor framework guide
+- **Current task:** DOC-006 — Editor framework guide
+- **Branch:** `docs/editor-framework-guide`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/78
+- **Files changed:** `docs/ai/docs/editor-framework-guide.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `editors/framework/CMakeLists.txt`; `editors/framework/include/retroforge/editor/framework_identity.hpp`; `editors/framework/src/framework_identity.cpp`; root `CMakeLists.txt`; `tests/unit/test_project_foundation.cpp`; `tests/unit/CMakeLists.txt`.
+- **Validation:** Confirmed the static target `retroforge_editor_framework` and alias `RetroForge::EditorFramework`, its public include path, C++20 requirement, and public Core dependency. Verified the sole public function and returned identity string against its implementation. Confirmed the foundation test is part of `retroforge_tests` and links the editor framework; it does not establish editor UI or authoring behavior. Checked all new relative links against repository paths and confirmed PR #78 contains only three files, all under `docs/ai/docs/`. Branch was created from latest `main` (base SHA `8d4fefb9031a525ec23c54456dc6c7298d97f1a9`). No engine build or tests were run.
+- **Unresolved questions:** None for the documented foundation. There is no implemented editor application, authoring workflow, or dedicated editor test suite in the inspected target.
+- **Next task:** DOC-007 — Future-area proposals (begin only after PR #78 is merged).
 
 ## Pass completion rules
 

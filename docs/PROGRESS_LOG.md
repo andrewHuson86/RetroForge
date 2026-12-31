@@ -1443,3 +1443,21 @@ does not use the save system.
 **Fix after the owner's Windows build:** MSVC C2666 in `save_game.cpp` (ambiguous
 JSON comparison with a string). Debug and Release rebuilt on Ubuntu (GCC
 13.3.0); CTest passed 423/423 in each. MSVC not run by the agent.
+
+## 2026-12-31 — Phase 18 review
+
+**Branch:** phase-18-review
+
+**Reviewed by reading:** `save_game`, `audio`, `game_audio` (source and
+headers), `sequencer.cpp`, `synth.cpp`, `audio_effects.cpp`,
+`sdl_audio_backend.cpp`, against README Phase 18, section 8.1 and the roadmap.
+
+**Not reviewed:** tests, asset definitions, codecs and validators (except the
+music header), the serializers of the stores, world and players, and the runtime.
+
+**Result:** no code changed, so no tests added. Recorded three known issues. The
+missing `GameAudio` controls need action schema changes and a build, which this
+session did not have. Marked Phase 18 done and added the 19.1 task.
+
+**Not run:** every build and test (no checkout, documentation only), sanitizers,
+Windows/MSVC, manual checks, GitHub Actions.

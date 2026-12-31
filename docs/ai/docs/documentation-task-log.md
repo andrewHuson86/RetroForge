@@ -12,8 +12,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-003 | Unit-test index | merged | Merged in PR #70. |
 | DOC-004 | Sample asset catalog | merged | Merged in PR #75. |
 | DOC-005 | Runtime launcher guide | merged | Merged in PR #76. |
-| DOC-006 | Editor framework guide | awaiting-review | Documents only the implemented minimal framework library and its foundation test; awaiting owner review in PR #78. |
-| DOC-007 | Future-area proposals | pending | Propose boundaries for dialogue, audio, project manager, packaging, and demo games. |
+| DOC-006 | Editor framework guide | merged | Documents only the implemented minimal framework library and its foundation test; merged in PR #78. |
+| DOC-007 | Future-area proposals | awaiting-review | Adds non-binding responsibility boundaries, dependencies, exclusions, open decisions, and a suggested dependency order for five future areas. |
 
 Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blocked`.
 

@@ -80,6 +80,7 @@ Done SequencePlayer::enter(std::size_t index) {
         }
     }
     index_ = index;
+    conversation_ = scene.dialogue.empty() ? 0 : dialogue_->conversation();
     time_ms_ = 0;
     revealed_ = false;
     if (scene.camera) {
@@ -119,8 +120,7 @@ Done SequencePlayer::update(milliseconds elapsed) {
     auto left = std::min<std::uint64_t>(elapsed.count(), longest_scene_ms);
     while (active()) {
         const auto& current = *scene();
-        const bool talking = !current.dialogue.empty() && dialogue_->active();
-        const bool waiting = talking || (current.duration_ms == 0 && current.dialogue.empty());
+        const bool waiting = talking() || (current.duration_ms == 0 && current.dialogue.empty());
         if (waiting) {
             pass(left);
             break;
@@ -168,8 +168,12 @@ Done SequencePlayer::skip() {
     return Done::success();
 }
 
+bool SequencePlayer::talking() const noexcept {
+    return conversation_ != 0 && dialogue_->conversation() == conversation_;
+}
+
 void SequencePlayer::stop_dialogue() noexcept {
-    if (active() && !scene()->dialogue.empty()) dialogue_->cancel();
+    if (active() && talking()) dialogue_->cancel();
 }
 
 void SequencePlayer::cancel() noexcept {

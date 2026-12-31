@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 17 review (`docs/prompts/phase-17-review.md`)
+- **Current task:** Phase 18.1 audio backend (`docs/prompts/phase-18-1.md`)
 - **State:** not started
-- **Last completed:** Phase 17.2 sequence system (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 17 review (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues

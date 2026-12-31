@@ -818,7 +818,8 @@ assets: the common document with a `sequence` object.
   a project.
 - `skippable` defaults to false, `block_input` to true.
 - Scenes play in order. `duration_ms` 0 waits for `advance`, or for the
-  dialogue to end. A timed scene with a dialogue waits for both.
+  dialogue to end. A timed scene with a dialogue waits for both. A scene waits
+  for, and cancels, only the conversation it opened.
 - Elements are listed back to front. `background` and `sprite` take a texture or
   sprite, `animation` an animation, `text` only text. `move_to` and `move_ms`
   go together. Positions are canvas pixels; camera centres are world pixels.

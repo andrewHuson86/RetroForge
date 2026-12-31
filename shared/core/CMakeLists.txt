@@ -29,6 +29,7 @@ add_library(retroforge_core STATIC
     src/event_definition.cpp
     src/event_codec.cpp
     src/dialogue_definition.cpp
+    src/sequence_definition.cpp
 )
 add_library(RetroForge::Core ALIAS retroforge_core)
 

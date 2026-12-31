@@ -1,14 +1,15 @@
 # Status
 
-- **Current task:** Phase 17.2 cutscene and screen sequences (`docs/prompts/phase-17-2.md`)
+- **Current task:** Phase 17 review (`docs/prompts/phase-17-review.md`)
 - **State:** not started
-- **Last completed:** Phase 17.1 dialogue system (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 17.2 sequence system (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
 - Input profiles are not saved to disk.
 - Player assignments are not saved; characters save only their control and AI state.
 - The runtime does not draw dialogue yet; conversations are not saved.
+- The runtime does not draw or play sequences; their audio is a reference until Phase 18.
 - The runtime does not use `PlayerManager` or `SplitScreen` yet.
 - Dropped items are removed; nothing appears in the world.
 - Menu sounds are names only; demo saves and settings are not written to disk.

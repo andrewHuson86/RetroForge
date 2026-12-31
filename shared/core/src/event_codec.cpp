@@ -38,7 +38,8 @@ constexpr const char* category_names[] = {
     "experience_gained", "level_changed", "progression_reward_granted",
     "skill_node_learned", "ability_learned",
     "effect_applied", "effect_changed", "effect_ticked", "effect_expired", "effect_removed",
-    "item_crafted", "crafting_failed"};
+    "item_crafted", "crafting_failed",
+    "sequence_completed"};
 constexpr const char* policy_names[] = {"once", "repeatable"};
 constexpr const char* persistence_names[] = {"saved", "session"};
 constexpr const char* scope_names[] = {"asset", "runtime"};

@@ -42,6 +42,7 @@ add_library(retroforge_engine STATIC
     src/event_actions.cpp
     src/trigger_system.cpp
     src/dialogue.cpp
+    src/sequence.cpp
 )
 add_library(RetroForge::Engine ALIAS retroforge_engine)
 

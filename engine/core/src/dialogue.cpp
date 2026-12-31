@@ -10,17 +10,7 @@ namespace {
 using Done = core::Result<void>;
 using detail::event_error;
 using detail::event_reject;
-
-// Bytes of the first count UTF-8 characters.
-std::size_t prefix(const std::string& text, std::uint64_t count) noexcept {
-    std::size_t end = 0;
-    for (; end < text.size() && count > 0; --count) {
-        do {
-            ++end;
-        } while (end < text.size() && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80);
-    }
-    return end;
-}
+using detail::prefix;
 
 // Long enough to reveal any text, short enough not to overflow.
 constexpr std::uint64_t longest_reveal_ms = 1'000'000'000;

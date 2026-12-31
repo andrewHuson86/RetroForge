@@ -1353,3 +1353,5 @@ video and audio and were stopped by a 3 second timeout.
 
 **Not run:** Windows/MSVC, audible output, the I and O keys, sanitizers, GitHub
 Actions.
+
+The push failed (no GitHub credentials); delivered as `phase-18-3-synth.patch`.

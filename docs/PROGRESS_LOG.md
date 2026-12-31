@@ -1376,3 +1376,5 @@ second timeout.
 
 **Not run:** Windows/MSVC, audible output, the P, K and L keys, sanitizers,
 GitHub Actions.
+
+The push failed (no GitHub credentials); delivered as `phase-18-4-sequencer.patch`.

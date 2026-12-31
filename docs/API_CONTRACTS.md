@@ -590,3 +590,25 @@ not touch learned abilities or call the event interpreter.
 - `set_bus_effects` replaces every effect of one bus. Changes are not ramped.
   Turning an effect off drops its tail. Bus volume applies before effects; mute
   and master volume after them.
+
+## Gameplay audio (Phase 18.6)
+
+`engine/game_audio.hpp`. `GameAudio` runs audio commands by asset ID, and
+`set_audio_action_handlers` connects the `audio.*` event actions to it.
+
+- `play_sound` starts a new voice on every call; the voice limit and priority
+  rules apply.
+- `play_music` does not restart the current song: a waiting switch is dropped and
+  a paused song resumes, keeping its volume, tempo and loop. A stopped, ended or
+  fading-out song starts again. Asking again for the waiting song replaces the
+  request. Pass `keep_current = false` (action parameter `restart`) to restart.
+  `AudioProcessor::switch_music` and `play_music` still restart by default.
+- Errors: `audio.reference.missing`, `audio.reference.kind`, or the validation
+  error of an invalid definition. Literal event references of a wrong kind fail
+  earlier, with `invalid_reference`.
+- With a null mixer (no device), references are checked and commands succeed
+  without effect; values are not checked.
+- Songs load on first use and stay loaded. Use a new `GameAudio` after
+  `AudioSystem::shutdown`.
+- Tempo and loop act on the playing song, not a waiting one, and are ignored
+  while music is stopped.

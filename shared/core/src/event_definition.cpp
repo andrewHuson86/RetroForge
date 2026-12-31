@@ -451,7 +451,7 @@ std::optional<ValueType> payload_field(TriggerCategory category, std::string_vie
         if (is("reason") && category == C::crafting_failed) return ValueType::text;
         return std::nullopt;
     }
-    if (category >= C::effect_applied) {
+    if (category >= C::effect_applied && category <= C::effect_removed) {
         if (is("effect_id") || is("source_id")) return ValueType::id;
         if (category == C::effect_changed) {
             if (is("before") || is("after")) return ValueType::integer;
@@ -504,7 +504,9 @@ ActionSchemas standard_action_schemas() {
     const auto item = asset(AssetKind::item_definition);
     const auto quest = asset(AssetKind::quest_definition);
     const auto map = asset(AssetKind::map);
-    const auto sound = asset(AssetKind::audio);
+    const auto sound = asset(AssetKind::sound_effect_definition);
+    const auto music = asset(AssetKind::music_definition);
+    const ActionParameter real{T::number};
     const auto animation = asset(AssetKind::animation);
     const auto reputation = asset(AssetKind::reputation_definition);
     const auto ability = asset(AssetKind::ability_definition);
@@ -560,9 +562,26 @@ ActionSchemas standard_action_schemas() {
         {"trigger.enable", {{{"trigger", id}}, {}}},
         {"trigger.disable", {{{"trigger", id}}, {}}},
         {"trigger.remove", {{{"trigger", id}}, {}}},
-        {"audio.play_sound", {{{"sound", sound}}, {}}},
-        {"audio.play_music", {{{"music", sound}}, {}}},
-        {"audio.stop_music", {{}, {}}},
+        {"audio.play_sound",
+         {{{"sound", sound}, {"volume", optional(real)}, {"pan", optional(real)}}, {}}},
+        {"audio.play_music",
+         {{{"music", music}, {"sync", optional(text)}, {"fade_ms", optional(integer)},
+           {"restart", optional(boolean)}}, {}}},
+        {"audio.stop_music", {{{"fade_ms", optional(integer)}}, {}}},
+        {"audio.pause_music", {{}, {}}},
+        {"audio.resume_music", {{}, {}}},
+        {"audio.fade_music", {{{"volume", real}, {"duration_ms", integer}}, {}}},
+        {"audio.set_tempo", {{{"bpm", real}}, {}}},
+        {"audio.set_loop", {{{"start", integer}, {"end", integer}}, {}}},
+        {"audio.set_bus_volume", {{{"bus", text}, {"volume", real}}, {}}},
+        {"audio.set_bus_pan", {{{"bus", text}, {"pan", real}}, {}}},
+        {"audio.set_bus_muted", {{{"bus", text}, {"muted", boolean}}, {}}},
+        {"audio.set_effects",
+         {{{"bus", text}, {"drive", optional(real)}, {"bits", optional(integer)},
+           {"downsample", optional(integer)}, {"lowpass_hz", optional(real)},
+           {"highpass_hz", optional(real)}, {"delay_ms", optional(real)},
+           {"delay_feedback", optional(real)}, {"delay_mix", optional(real)},
+           {"reverb_size", optional(real)}, {"reverb_mix", optional(real)}}, {}}},
         {"animation.play", {{{"entity", id}, {"animation", animation}}, {}}},
     };
 }

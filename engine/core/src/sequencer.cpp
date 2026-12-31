@@ -329,6 +329,15 @@ void AudioProcessor::apply_music(const Message& message) noexcept
     };
     switch (message.op) {
     case Op::play_music:
+        // Decided here, where the state is never a block out of date.
+        if (message.transition.keep_current && deck.song == message.song &&
+            deck.state != MusicState::stopped && !deck.stop_when_silent) {
+            pending_ = {};
+            for (auto& each : decks_) {
+                if (each.state == MusicState::paused) each.state = MusicState::playing;
+            }
+            return;
+        }
         if (message.transition.sync == MusicSync::immediate ||
             deck.state == MusicState::stopped) {
             start_song(message.song, message.transition);

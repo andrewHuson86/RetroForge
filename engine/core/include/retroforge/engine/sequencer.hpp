@@ -30,6 +30,10 @@ struct MusicTransition {
     MusicSync sync{MusicSync::immediate};
     std::uint32_t fade_ms{}; // Linear crossfade, 0 (cut) to 60000.
     int priority{1};
+    // Asking for the song that is already current does not restart it: a waiting
+    // switch is dropped and a paused song resumes. A stopped or fading-out song
+    // is not current.
+    bool keep_current{};
 };
 
 // One note of the arranged song.

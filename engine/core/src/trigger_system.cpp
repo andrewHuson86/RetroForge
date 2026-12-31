@@ -216,8 +216,12 @@ struct Describe {
 // Whether a game's notification only has fields its category carries.
 bool well_formed(const GameplayNotification& notification) {
     const auto category = notification.category;
-    // Every reputation, quest and progression category follows this one.
-    if (category >= TriggerCategory::reputation_value_changed) return false;
+    // The categories from here have their own notification types, except the
+    // last, which SequencePlayer sends this way.
+    if (category >= TriggerCategory::reputation_value_changed &&
+        category != TriggerCategory::sequence_completed) {
+        return false;
+    }
     return std::all_of(
         notification.fields.begin(), notification.fields.end(), [&](const auto& field) {
             const auto type = core::payload_field(category, field.first);

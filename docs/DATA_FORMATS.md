@@ -707,6 +707,23 @@ an `event` or `trigger` object:
   with scope `runtime` in the document.
 - `quest.report` takes `type` (text), and optionally `target` (id), `key`
   (text), `count` (integer) and `delivery` (id).
+- Audio actions (optional parameters marked `?`):
+  - `audio.play_sound`: `sound` (id of a `sound_effect_definition`), `volume?`,
+    `pan?`.
+  - `audio.play_music`: `music` (id of a `music_definition`), `sync?`
+    (`immediate`, `bar`, `loop_end`), `fade_ms?` (crossfade), `restart?`.
+  - `audio.stop_music`: `fade_ms?`. `audio.pause_music`, `audio.resume_music`:
+    none.
+  - `audio.fade_music`: `volume`, `duration_ms`. `audio.set_tempo`: `bpm`.
+    `audio.set_loop`: `start`, `end` (ticks; both 0 removes the loop).
+  - `audio.set_bus_volume` (`bus`, `volume`), `audio.set_bus_pan` (`bus`,
+    `pan`), `audio.set_bus_muted` (`bus`, `muted`). Bus: `music`, `effects`,
+    `ambience`, `ui`.
+  - `audio.set_effects`: `bus` and any `BusEffects` field name. It replaces all
+    effects of the bus; omitted ones take their default.
+  - `volume`, `pan`, `bpm` and fractional effect values have type `number`;
+    `bits`, `downsample`, times and ticks have type `integer`.
+  - Before Phase 18.6, `sound` and `music` required the `audio` asset kind.
 - Unknown members are rejected.
 
 Standalone forms are `{"format_version": 1, "event": {...}}`, the same with

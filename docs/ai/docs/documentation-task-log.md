@@ -9,8 +9,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-000 | Workstream handoff foundation | merged | Merged in PR #67. |
 | DOC-001 | Shared-core guide | merged | Merged in PR #68. |
 | DOC-002 | Engine-core subsystem map | merged | Merged in PR #69. |
-| DOC-003 | Unit-test index | awaiting-review | Groups all unit-test source files by subsystem and summarizes coverage and the registered CMake/CTest workflow. |
-| DOC-004 | Sample asset catalog | pending | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
+| DOC-003 | Unit-test index | merged | Merged in PR #70. |
+| DOC-004 | Sample asset catalog | in-progress | Inventory samples, asset kinds, dependencies, and demonstrated behavior. |
 | DOC-005 | Runtime launcher guide | pending | Document the current launcher and demo flow, not future project tooling. |
 | DOC-006 | Editor framework guide | pending | Document only the existing framework foundation. |
 | DOC-007 | Future-area proposals | pending | Propose boundaries for dialogue, audio, project manager, packaging, and demo games. |
@@ -19,14 +19,14 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 
 ## Current handoff
 
-- **Current task:** DOC-003 — Unit-test index
-- **Branch:** `docs/unit-test-index`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/70
-- **Files changed:** `docs/ai/docs/unit-test-index.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `tests/unit/CMakeLists.txt`; all 51 registered unit-test source paths; representative Catch2 cases in foundation/core, asset/validation, platform/input, rendering, entity/gameplay, inventory/equipment, progression, event, and integration test files; root `CMakeLists.txt`; `CMakePresets.json`; workstream instructions and opportunity queue.
-- **Validation:** Verified all 51 indexed test sources against the explicit CMake target list; no registered source was omitted or added. Checked coverage descriptions against Catch2 test-case names in representative files, validated all 56 relative links against the repository tree, and confirmed the three changed paths stay under docs/ai/docs/. No engine build or tests were run; documentation-only task.
-- **Unresolved questions:** Coverage summaries are intentionally high-level; consult the linked test source for exact assertions. The suite links SDL3 and the EditorFramework library, so the index does not characterize every test as headless.
-- **Next task:** DOC-004 — Sample asset catalog
+- **Current task:** DOC-004 — Sample asset catalog
+- **Branch:** `docs/sample-asset-catalog`
+- **Pull request:** Pending creation
+- **Files changed:** `docs/ai/docs/sample-asset-catalog.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** All 19 JSON files under `samples/`; common asset-envelope implementation in `shared/core/src/json_asset_definition_codec.cpp`; character, equipment, map, tile, and map-piece definitions/codecs; sample-loading tests in `tests/unit/test_tile_definition.cpp`, `test_map.cpp`, `test_equipment.cpp`, and `test_character.cpp`; map-piece fixture coverage in `test_map_piece_definition.cpp`; relevant sections of `docs/DATA_FORMATS.md`.
+- **Validation:** Inventory and dependency descriptions checked against the actual JSON documents. Test claims checked against the named Catch2 cases. Explicitly distinguished the map-piece fixture test from loading the sample file, and noted that the texture sample is metadata only (no image file). Markdown links and changed-path isolation are being checked before PR creation. No engine build or tests run.
+- **Unresolved questions:** The current sample set does not include a media image for the texture metadata. The map-piece sample is catalogued but is not loaded by the current map-piece unit test.
+- **Next task:** DOC-005 — Runtime launcher guide
 
 ## Pass completion rules
 

@@ -208,3 +208,11 @@
   cancellation, rate, pitch and loop-region changes, voice rate, and per-bus
   distortion, bit/rate crush, filters, delay and reverb. New demo keys: N, B, H,
   G, V, C.
+
+## 0.1.0 — Phase 18.6 gameplay audio
+- Added `GameAudio` and handlers for the `audio.*` event actions, with new actions
+  for pause, resume, fades, tempo, loop, buses and effects. Repeating the current
+  song no longer restarts it through this API.
+- `audio.play_sound` and `audio.play_music` now reference sound effect and music
+  definitions instead of `audio` assets.
+- Fixed triggers never firing on `sequence_completed`.

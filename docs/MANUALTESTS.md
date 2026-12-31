@@ -139,6 +139,10 @@ Start with K, then P. Each step applies while the music plays.
   four-bar loop.
 - Press H: the music fades out over two seconds and stops. P restarts it.
 
+## Gameplay audio (Phase 18.6)
+The runtime does not run audio events yet, so there is nothing new to try. Repeat
+the Music sequencer and Music transitions checks: N and P must behave as before.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

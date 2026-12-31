@@ -1394,3 +1394,26 @@ audio and were stopped by an 8 second timeout.
 
 **Not run:** Windows/MSVC, audible output, the new keys, sanitizers, GitHub
 Actions.
+
+## Phase 18.6 — gameplay and event integration
+
+**Branch:** phase-18-6-audio-events
+
+**Added:** `GameAudio`, audio event action handlers and schemas,
+`MusicTransition::keep_current`; 7 test cases.
+
+**Fixed:** `TriggerSystem` refused `sequence_completed`, and `payload_field` did
+not give it `key`, so scene triggers never fired.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, Ninja Multi-Config,
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and Release builds of
+the test and runtime targets; CTest passed 418/418 in each. Each test binary run
+directly passed 417 of 418 (known `SDL_SetHint` issue). Both runtimes started
+with dummy video and audio and were stopped by an 8 second timeout.
+
+**Limitations:** the runtime does not use the event interpreter, so audio actions
+are covered only by device-free tests; songs cannot be unloaded from
+`GameAudio`.
+
+**Not run:** Windows/MSVC, audible output, manual key checks, sanitizers, GitHub
+Actions.

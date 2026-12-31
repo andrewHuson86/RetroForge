@@ -71,7 +71,7 @@ Audio is optional in the demo. If `AudioSystem::initialize` fails, the launcher 
 The repository [Testing Guide](../../TESTING_GUIDE.md) documents the supported Windows/MSVC configure, build, and CTest commands. After building the Debug configuration, its example launch path is:
 
 ```powershell
-.\\build\\runtime\\game_launcher\\Debug\\retroforge_runtime.exe
+.\build\runtime\game_launcher\Debug\retroforge_runtime.exe
 ```
 
 The precise output directory can vary by generator. Run the executable on a desktop to exercise the SDL window, rendering, input, menu, and optional audio paths; close the window to check orderly shutdown. Headless unit tests do not replace this interactive runtime smoke test.

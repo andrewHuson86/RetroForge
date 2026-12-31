@@ -1291,3 +1291,25 @@ the known `SDL_SetHint` check. The Debug and Release runtimes started with the
 dummy video and software render drivers and were stopped after 3 seconds.
 
 **Not run:** Windows/MSVC, interactive runtime checks, GitHub Actions.
+
+## 2026-12-30 — Phase 18.1 audio backend
+
+**Branch:** phase-18-1-audio-backend
+
+**Added:** `AudioSystem`, `AudioBackend`, `AudioProcessor`, the SDL3 backend, a
+test tone on T in the runtime, and `tests/unit/test_audio.cpp`.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, Ninja, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and
+Wayland off):** Debug and Release CTest passed, 380/380 each. The Release test
+binary run directly failed one of 380, the known `SDL_SetHint` check. The audio
+tests alone passed 30 repeated runs, and once each under TSan and ASan/UBSan
+(leak detection off; SDL and Catch2 not instrumented). Debug and Release runtimes
+started with dummy video, software render and dummy audio and were stopped after
+3 seconds; without the audio hint, Release reported no audio device and kept
+running.
+
+**Limitations:** `SDL_PutAudioStreamData` is called in the callback and SDL may
+lock or allocate inside it.
+
+**Not run:** Windows/MSVC, audible output, the T key, real audio devices, GitHub
+Actions.

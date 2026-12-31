@@ -86,6 +86,17 @@ Run these in order after starting the runtime.
   message is shown. Likewise load an empty slot, press Escape and reopen Load
   game.
 
+## Audio test tone
+- Press T: the console says the tone is on and a steady, quiet 440 Hz tone
+  plays from both speakers, without crackles or gaps. T again stops it.
+- With the tone on, move the sprite, open the menu, resize the window, drag it
+  by its title bar and toggle F11. The tone does not stutter or change pitch.
+- Close the window while the tone plays. The sound stops and the runtime exits
+  without hanging or an error.
+- With every playback device disabled in Windows, start the runtime. It must
+  still run and close normally. If it printed an audio error at start, T reports
+  that audio is not initialized; otherwise T only changes the console message.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

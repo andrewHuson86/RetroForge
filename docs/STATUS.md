@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 18.1 audio backend (`docs/prompts/phase-18-1.md`)
+- **Current task:** Phase 18.2 mixer, voices and samples (`docs/prompts/phase-18-2.md`)
 - **State:** not started
-- **Last completed:** Phase 17 review (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 18.1 audio backend (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
@@ -14,6 +14,7 @@
 - Dropped items are removed; nothing appears in the world.
 - Menu sounds are names only; demo saves and settings are not written to disk.
 - The demo layouts only fit the 320x180 canvas at UI scale 1 (by design for inventory).
+- Audio is only a test tone; device loss is not reported.
 - No `LICENSE` file yet (owner's decision).
 - Loops through deferred events from effect notifications are not limited.
 - `Character::statistics()` and requirements ignore effect modifiers.

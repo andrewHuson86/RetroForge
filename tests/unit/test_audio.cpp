@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 #include <thread>
+#include <vector>
 
 namespace engine = retroforge::engine;
 namespace core = retroforge::core;
@@ -148,6 +149,213 @@ TEST_CASE("Audio rejects invalid commands and configuration", "[audio]")
     REQUIRE(audio.submit(bad).error().code == "audio.command.amplitude");
     bad.type = static_cast<engine::AudioCommandType>(99);
     REQUIRE(audio.submit(bad).error().code == "audio.command.type");
+}
+
+namespace {
+
+engine::AudioSample constant(float value, std::size_t frames = 64)
+{
+    return {8000, 1, std::vector<float>(frames, value)};
+}
+
+bool close_to(float a, float b) { return std::abs(a - b) < 0.0001F; }
+
+} // namespace
+
+TEST_CASE("Mixer adds voices with voice, bus and master controls", "[audio][mixer]")
+{
+    engine::AudioProcessor mixer{{8000, 2}, 16};
+    const auto quarter = mixer.load_sample(constant(0.25F)).value();
+    const auto half = mixer.load_sample(constant(0.5F)).value();
+    std::array<float, 4> block{};
+
+    const auto a = mixer.play(quarter).value();
+    REQUIRE(mixer.play(half, {.bus = engine::AudioBus::music}));
+    mixer.render(block);
+    REQUIRE(close_to(block[0], 0.75F));
+    REQUIRE(close_to(block[1], 0.75F));
+
+    REQUIRE(mixer.set_voice_volume(a, 0.0F));
+    REQUIRE(mixer.set_bus_volume(engine::AudioBus::music, 0.5F));
+    REQUIRE(mixer.set_bus_pan(engine::AudioBus::music, 1.0F));
+    mixer.render(block);
+    REQUIRE(block[0] == 0.0F);
+    REQUIRE(close_to(block[1], 0.25F));
+
+    REQUIRE(mixer.set_voice_volume(a, 1.0F));
+    REQUIRE(mixer.set_voice_pan(a, -1.0F));
+    REQUIRE(mixer.set_bus_muted(engine::AudioBus::music, true));
+    REQUIRE(mixer.set_master_volume(0.5F));
+    mixer.render(block);
+    REQUIRE(close_to(block[0], 0.125F));
+    REQUIRE(block[1] == 0.0F);
+
+    REQUIRE(mixer.set_bus_muted(engine::AudioBus::music, false));
+    REQUIRE(mixer.set_master_volume(1.0F));
+    mixer.render(block);
+    REQUIRE(close_to(block[1], 0.25F)); // The bus volume and pan were kept.
+
+    REQUIRE(mixer.stop_all());
+    mixer.render(block);
+    for (const float value : block) REQUIRE(value == 0.0F);
+    REQUIRE(mixer.active_voices() == 0);
+
+    const auto loud = mixer.load_sample(constant(0.8F)).value();
+    REQUIRE(mixer.play(loud));
+    REQUIRE(mixer.play(loud));
+    mixer.render(block);
+    REQUIRE(block[0] == 1.0F); // The mix is clamped.
+}
+
+TEST_CASE("Mixer voices pause, restart, loop and end", "[audio][mixer]")
+{
+    engine::AudioProcessor mixer{{8000, 1}, 16};
+    const auto ramp = mixer.load_sample({8000, 1, {0.1F, 0.2F, 0.3F}}).value();
+    std::array<float, 2> block{};
+
+    const auto once = mixer.play(ramp).value();
+    mixer.render(block);
+    REQUIRE(close_to(block[1], 0.2F));
+    REQUIRE(mixer.voice_active(once));
+    REQUIRE(mixer.pause(once));
+    mixer.render(block);
+    REQUIRE(block[0] == 0.0F);
+    REQUIRE(mixer.voice_active(once));
+    REQUIRE(mixer.resume(once));
+    mixer.render(block);
+    REQUIRE(close_to(block[0], 0.3F));
+    REQUIRE(block[1] == 0.0F);
+    REQUIRE_FALSE(mixer.voice_active(once));
+    REQUIRE(mixer.restart(once)); // Ended: ignored.
+
+    const auto looped = mixer.play(ramp, {.loop = true}).value();
+    std::array<float, 7> longer{};
+    mixer.render(longer);
+    for (std::size_t i = 0; i < longer.size(); ++i) {
+        REQUIRE(close_to(longer[i], 0.1F * static_cast<float>(i % 3 + 1)));
+    }
+    REQUIRE(mixer.restart(looped));
+    mixer.render(block);
+    REQUIRE(close_to(block[0], 0.1F));
+    REQUIRE(mixer.stop(looped));
+    mixer.render(block);
+    REQUIRE(block[0] == 0.0F);
+    REQUIRE_FALSE(mixer.voice_active(looped));
+}
+
+TEST_CASE("Mixer resamples and maps channels", "[audio][mixer]")
+{
+    engine::AudioProcessor slow{{16000, 1}, 4};
+    const auto id = slow.load_sample({8000, 2, {0.0F, 0.2F, 0.4F, 0.6F}}).value();
+    REQUIRE(slow.play(id));
+    std::array<float, 5> block{};
+    slow.render(block);
+    REQUIRE(close_to(block[0], 0.1F));
+    REQUIRE(close_to(block[1], 0.3F)); // Halfway between the two frames.
+    REQUIRE(close_to(block[2], 0.5F));
+    REQUIRE(close_to(block[3], 0.5F)); // The last frame holds.
+    REQUIRE(block[4] == 0.0F);
+}
+
+TEST_CASE("Mixer voice limit follows priority then age", "[audio][mixer]")
+{
+    engine::AudioProcessor mixer{{8000, 1}, 16, 2};
+    const auto id = mixer.load_sample(constant(0.1F)).value();
+    std::array<float, 1> block{};
+    const auto important = mixer.play(id, {.priority = 5}).value();
+    const auto older = mixer.play(id).value();
+    mixer.render(block);
+
+    const auto newer = mixer.play(id).value();
+    mixer.render(block);
+    REQUIRE(mixer.voice_active(important));
+    REQUIRE_FALSE(mixer.voice_active(older));
+    REQUIRE(mixer.voice_active(newer));
+
+    const auto weak = mixer.play(id, {.priority = -1}).value();
+    mixer.render(block);
+    REQUIRE_FALSE(mixer.voice_active(weak));
+    REQUIRE(mixer.rejected_voices() == 1);
+    REQUIRE(mixer.active_voices() == 2);
+}
+
+TEST_CASE("Mixer frees a sample only after render stops using it", "[audio][mixer]")
+{
+    engine::AudioProcessor mixer{{8000, 1}, 2};
+    const auto id = mixer.load_sample(constant(0.5F)).value();
+    std::array<float, 4> block{};
+    const auto voice = mixer.play(id, {.loop = true}).value();
+    mixer.render(block);
+
+    REQUIRE(mixer.stop_all());
+    REQUIRE(mixer.stop_all());
+    REQUIRE(mixer.unload_sample(id).error().code == "audio.queue_full");
+    mixer.render(block);
+    const auto again = mixer.play(id, {.loop = true}).value(); // Still loaded.
+    REQUIRE(mixer.unload_sample(id));
+    REQUIRE(mixer.resident_samples() == 1); // Not yet seen by render().
+    REQUIRE(mixer.play(id).error().code == "audio.sample_not_loaded");
+    REQUIRE(mixer.unload_sample(id).error().code == "audio.sample_not_loaded");
+    mixer.render(block);
+    REQUIRE(block[0] == 0.0F);
+    REQUIRE_FALSE(mixer.voice_active(voice));
+    REQUIRE_FALSE(mixer.voice_active(again));
+    REQUIRE(mixer.resident_samples() == 0);
+}
+
+TEST_CASE("Mixer works while another thread renders", "[audio][mixer]")
+{
+    engine::AudioProcessor mixer{{8000, 2}, 8, 4};
+    std::atomic<bool> done{};
+    std::thread consumer([&] {
+        std::array<float, 64> block{};
+        while (!done) mixer.render(block);
+        mixer.render(block);
+    });
+    int finished = 0;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (finished < 500 && std::chrono::steady_clock::now() < deadline) {
+        const auto id = mixer.load_sample(constant(0.5F, 256)).value();
+        static_cast<void>(mixer.play(id, {.loop = true}));
+        while (!mixer.unload_sample(id)) std::this_thread::yield();
+        ++finished;
+    }
+    done = true;
+    consumer.join();
+    REQUIRE(finished == 500);
+    REQUIRE(mixer.resident_samples() == 0);
+    REQUIRE(mixer.active_voices() == 0);
+}
+
+TEST_CASE("Mixer rejects bad input and keeps ids across restarts", "[audio][mixer]")
+{
+    FakeState state;
+    engine::AudioSystem audio{std::make_unique<FakeBackend>(state)};
+    REQUIRE(audio.mixer() == nullptr);
+    REQUIRE(audio.initialize({0, 0, 4, 0}).error().code == "audio.config.max_voices");
+    REQUIRE(audio.initialize({0, 0, 4, 257}).error().code == "audio.config.max_voices");
+    REQUIRE(audio.initialize());
+    auto* mixer = audio.mixer();
+
+    for (const auto& bad : std::vector<engine::AudioSample>{{7999, 1, {0.0F}}, {8000, 3, {0.0F, 0.0F, 0.0F}},
+             {8000, 1, {}}, {8000, 2, {0.0F}}, {8000, 1, {1.5F}},
+             {8000, 1, {std::numeric_limits<float>::quiet_NaN()}}}) {
+        REQUIRE(mixer->load_sample(bad).error().code == "audio.sample_invalid");
+    }
+    const auto first = mixer->load_sample(constant(0.1F)).value();
+    REQUIRE(mixer->play(first, {.volume = 2.0F}).error().code == "audio.volume");
+    REQUIRE(mixer->play(first, {.pan = -2.0F}).error().code == "audio.pan");
+    REQUIRE(mixer->play(first, {.bus = static_cast<engine::AudioBus>(9)}).error().code ==
+            "audio.bus");
+    REQUIRE(mixer->set_bus_volume(static_cast<engine::AudioBus>(-1), 1.0F).error().code ==
+            "audio.bus");
+    REQUIRE(mixer->stop({}).error().code == "audio.voice");
+
+    audio.shutdown();
+    REQUIRE(audio.initialize());
+    const auto second = audio.mixer()->load_sample(constant(0.1F)).value();
+    REQUIRE(second.value > first.value);
+    REQUIRE(audio.mixer()->play(first).error().code == "audio.sample_not_loaded");
 }
 
 TEST_CASE("Audio system negotiates, fails and shuts down safely", "[audio]")

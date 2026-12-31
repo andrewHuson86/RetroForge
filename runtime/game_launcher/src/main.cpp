@@ -351,6 +351,28 @@ int main()
     }
     bool tone_on = false;
 
+    // Generated demo sounds until sample assets can be loaded from disk.
+    const auto demo_sample = [&audio](float frequency, float seconds, bool fade) {
+        engine::AudioSample sample;
+        const auto frames = static_cast<int>(seconds * static_cast<float>(sample.sample_rate));
+        for (int i = 0; i < frames; ++i) {
+            const float time = static_cast<float>(i) / static_cast<float>(sample.sample_rate);
+            const float level = fade ? 0.3F * (1.0F - time / seconds) : 0.1F;
+            sample.data.push_back(level * std::sin(6.2831853F * frequency * time));
+        }
+        engine::SampleId id;
+        if (auto* mixer = audio.mixer()) {
+            if (const auto loaded = mixer->load_sample(std::move(sample))) {
+                id = loaded.value();
+            }
+        }
+        return id;
+    };
+    const auto beep = demo_sample(880.0F, 0.4F, true);
+    const auto hum = demo_sample(220.0F, 1.0F, false); // Whole cycles, so it loops cleanly.
+    engine::VoiceId hum_voice;
+    float beep_pan = -1.0F;
+
     int menu_scale = 1;
     bool in_game = false;   // Started from the title, so M and Start pause.
     bool menu_locked = false; // At the title or game over, which M cannot close.
@@ -373,6 +395,29 @@ int main()
                     std::cout << (tone_on ? "Test tone on.\n" : "Test tone off.\n");
                 } else {
                     std::cerr << sent.error().message << '\n';
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::y) {
+                if (auto* mixer = audio.mixer()) {
+                    if (const auto played = mixer->play(beep, {.pan = beep_pan}); played) {
+                        beep_pan = -beep_pan;
+                    } else {
+                        std::cerr << played.error().message << '\n';
+                    }
+                }
+            } else if (event.type == WindowEventType::key_pressed &&
+                       event.key == engine::Key::u) {
+                if (auto* mixer = audio.mixer()) {
+                    if (hum_voice.value != 0) {
+                        if (mixer->stop(hum_voice)) {
+                            hum_voice = {};
+                        }
+                    } else if (const auto played = mixer->play(
+                                   hum, {.bus = engine::AudioBus::ambience, .loop = true})) {
+                        hum_voice = played.value();
+                    } else {
+                        std::cerr << played.error().message << '\n';
+                    }
                 }
             } else if (event.type == WindowEventType::key_pressed &&
                        event.key == engine::Key::m) {

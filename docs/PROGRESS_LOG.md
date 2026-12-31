@@ -1313,3 +1313,25 @@ lock or allocate inside it.
 
 **Not run:** Windows/MSVC, audible output, the T key, real audio devices, GitHub
 Actions.
+
+## 2026-12-30 — Phase 18.2 mixer, voices and samples
+
+**Branch:** phase-18-2-mixer
+
+**Added:** mixing, voices and in-memory samples in `AudioProcessor`
+(`AudioSystem::mixer()`), Y and U demo sounds in the runtime, mixer tests.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, Ninja, `SDL_UNIX_CONSOLE_BUILD=ON`, X11 and
+Wayland off):** Debug and Release CTest passed, 387/387 each. The Release test
+binary run directly failed one of 387. The audio tests passed 30 repeated runs,
+and once each under ASan/UBSan (leak detection off) and TSan (SDL and Catch2 not
+instrumented). Debug and Release runtimes started with dummy video, software
+render and dummy audio and were stopped after 3 seconds.
+
+**Limitations:** no sample asset file format or loader; no loop points, position
+query or gain ramping.
+
+**Not run:** Windows/MSVC, audible output, the Y, U and T keys, real audio
+devices, GitHub Actions.
+
+The push failed (no GitHub credentials); delivered as `phase-18-2-mixer.patch`.

@@ -160,6 +160,38 @@ core::Result<VoiceId> AudioProcessor::play(SampleId sample, const VoiceParams& p
     return core::Result<VoiceId>::failure(missing_sample());
 }
 
+core::Result<VoiceId> AudioProcessor::play_note(const core::InstrumentData& instrument,
+                                                const SynthNote& note, const VoiceParams& params)
+{
+    collect();
+    core::Result<void> checked = core::validate_instrument(instrument);
+    const float limit = static_cast<float>(format_.sample_rate) / 2.0F;
+    // Written so that NaN fails.
+    if (!checked) {}
+    else if (!(note.frequency > 0.0F && note.frequency < limit)) {
+        checked = bad("audio.note.frequency",
+                      "Frequency must be above 0 and below half the sample rate.");
+    } else if (note.gate_ms == 0 || note.gate_ms > core::max_synth_time_ms) {
+        checked = bad("audio.note.gate", "A note must last from 1 to 10000 ms.");
+    } else if (!(note.slide_semitones >= -48.0F && note.slide_semitones <= 48.0F)) {
+        checked = bad("audio.note.slide", "Slide must be from -48 to 48 semitones.");
+    } else if (!valid_bus(params.bus)) checked = bad_bus();
+    else if (!valid_volume(params.volume)) checked = bad_volume();
+    else if (!valid_pan(params.pan)) checked = bad_pan();
+    else if (params.loop) checked = bad("audio.note.loop", "A note cannot loop.");
+    if (!checked) {
+        return core::Result<VoiceId>::failure(checked.error());
+    }
+    const auto id = last_id_ + 1;
+    const auto sent = push({.op = Op::play, .voice = id, .params = params,
+                            .instrument = instrument, .note = note});
+    if (!sent) {
+        return core::Result<VoiceId>::failure(sent.error());
+    }
+    last_id_ = id;
+    return core::Result<VoiceId>::success({id});
+}
+
 core::Result<void> AudioProcessor::push_voice(Op op, VoiceId voice, VoiceParams params)
 {
     collect();
@@ -239,7 +271,10 @@ void AudioProcessor::start_voice(const Message& message) noexcept
         rejected_.fetch_add(1, std::memory_order_relaxed);
         return;
     }
-    *target = {message.voice, message.sample, message.params, 0.0, false};
+    *target = {message.voice, message.sample, message.params, 0.0, false, {}};
+    if (message.sample == nullptr) {
+        target->synth.start(message.instrument, message.note, format_.sample_rate);
+    }
 }
 
 void AudioProcessor::apply(const Message& message) noexcept
@@ -275,10 +310,43 @@ void AudioProcessor::apply(const Message& message) noexcept
         if (message.op == Op::stop) voice = {};
         else if (message.op == Op::pause) voice.paused = true;
         else if (message.op == Op::resume) voice.paused = false;
-        else if (message.op == Op::restart) voice.position = 0.0;
+        else if (message.op == Op::restart) {
+            voice.position = 0.0;
+            if (voice.sample == nullptr) voice.synth.restart();
+        }
         else if (message.op == Op::voice_volume) voice.params.volume = message.params.volume;
         else if (message.op == Op::voice_pan) voice.params.pan = message.params.pan;
         return;
+    }
+}
+
+AudioProcessor::Gains AudioProcessor::gains(const Voice& voice) const noexcept
+{
+    const Bus& bus = buses_[static_cast<std::size_t>(voice.params.bus)];
+    const float gain = bus.muted ? 0.0F : voice.params.volume * bus.volume * master_;
+    // Balance: panning one way turns down the other side.
+    return {gain,
+            gain * std::min(1.0F, 1.0F - voice.params.pan) * std::min(1.0F, 1.0F - bus.pan),
+            gain * std::min(1.0F, 1.0F + voice.params.pan) * std::min(1.0F, 1.0F + bus.pan)};
+}
+
+// Muted notes keep advancing.
+void AudioProcessor::mix_note(Voice& voice, std::span<float> samples) noexcept
+{
+    const auto output = static_cast<std::size_t>(format_.channels);
+    const auto [gain, left, right] = gains(voice);
+    for (std::size_t at = 0; at < samples.size(); at += output) {
+        const float value = voice.synth.next();
+        if (output == 2) {
+            samples[at] += value * left;
+            samples[at + 1] += value * right;
+        } else {
+            samples[at] += value * gain;
+        }
+        if (voice.synth.finished()) {
+            voice = {};
+            return;
+        }
     }
 }
 
@@ -290,13 +358,7 @@ void AudioProcessor::mix(Voice& voice, std::span<float> samples) noexcept
     const auto output = static_cast<std::size_t>(format_.channels);
     const auto length = sample.data.size() / source;
     const double step = static_cast<double>(sample.sample_rate) / format_.sample_rate;
-    const Bus& bus = buses_[static_cast<std::size_t>(voice.params.bus)];
-    const float gain = bus.muted ? 0.0F : voice.params.volume * bus.volume * master_;
-    // Balance: panning one way turns down the other side.
-    const float left = gain * std::min(1.0F, 1.0F - voice.params.pan) *
-                       std::min(1.0F, 1.0F - bus.pan);
-    const float right = gain * std::min(1.0F, 1.0F + voice.params.pan) *
-                        std::min(1.0F, 1.0F + bus.pan);
+    const auto [gain, left, right] = gains(voice);
 
     for (std::size_t at = 0; at < samples.size(); at += output) {
         const auto index = static_cast<std::size_t>(voice.position);
@@ -354,7 +416,9 @@ void AudioProcessor::render(std::span<float> samples) noexcept
     for (std::size_t i = 0; i < voices_.size(); ++i) {
         Voice& voice = voices_[i];
         if (voice.id != 0 && !voice.paused) {
-            mix(voice, samples.first(frames * channels));
+            const auto block = samples.first(frames * channels);
+            if (voice.sample != nullptr) mix(voice, block);
+            else mix_note(voice, block);
         }
         playing_[i].store(voice.id, std::memory_order_relaxed);
     }

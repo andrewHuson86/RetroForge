@@ -48,6 +48,8 @@ const char* asset_kind_name(AssetKind kind) noexcept {
     case AssetKind::recipe_definition: return "recipe_definition";
     case AssetKind::dialogue_definition: return "dialogue_definition";
     case AssetKind::sequence_definition: return "sequence_definition";
+    case AssetKind::instrument_definition: return "instrument_definition";
+    case AssetKind::sound_effect_definition: return "sound_effect_definition";
     case AssetKind::unknown: return nullptr;
     }
     return nullptr;
@@ -67,7 +69,8 @@ bool parse_asset_kind(const std::string& value, AssetKind& kind) noexcept {
              AssetKind::ability_definition, AssetKind::skill_tree_definition,
              AssetKind::effect_definition, AssetKind::spell_definition,
              AssetKind::recipe_definition, AssetKind::dialogue_definition,
-             AssetKind::sequence_definition}) {
+             AssetKind::sequence_definition, AssetKind::instrument_definition,
+             AssetKind::sound_effect_definition}) {
         if (value == asset_kind_name(candidate)) {
             kind = candidate;
             return true;

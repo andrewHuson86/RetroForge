@@ -719,3 +719,9 @@ There are no alternate or random outcomes and no crafting save state.
   thread drains it at the start of each block and owns all playback state.
 - Shutdown closes the device first, so the callback has ended before the state is
   destroyed.
+
+## Synthesizer (Phase 18.3)
+
+- Instrument and sound-effect data and codecs are in shared core. `SynthVoice`
+  in the engine generates notes on the audio thread, one per mixer voice, so no
+  sample is rendered or stored.

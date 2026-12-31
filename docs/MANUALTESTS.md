@@ -105,6 +105,15 @@ Run these in order after starting the runtime.
   the sprite, resizing or opening the menu does not disturb them.
 - Close the window while the hum plays. The runtime exits without an error.
 
+## Synthesizer
+- Press I five times, about a second apart: each half-second A4 note sounds
+  different, and the console names it: square, triangle, sawtooth, sine with
+  vibrato (wavering pitch, longer fade), noise. A sixth press is square again.
+- Press O three times: jump (rising), laser (falling fast), explosion (noise
+  getting lower).
+- Press I or O quickly while moving and with the hum on: sounds overlap without
+  dropouts.
+
 ## Closing
 - These apply with the menu closed.
 - The controller's Back (View) button closes the window.

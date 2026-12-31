@@ -193,3 +193,8 @@
 - Added in-memory sample playback with four buses, volume, pan, mute, master
   volume, looping, pause/resume/restart, voice priority and a voice limit.
 - The runtime plays a demo beep on Y and toggles a looping hum on U.
+
+## 0.1.0 — Phase 18.3 synthesizer and instruments
+- Added synthesized notes (pulse, triangle, sawtooth, sine, noise, ADSR,
+  tuning, vibrato, pitch slide) and saved instrument and sound-effect
+  definitions. I and O preview them in the runtime.

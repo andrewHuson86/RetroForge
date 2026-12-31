@@ -881,3 +881,17 @@ scale supplies a larger canvas or its own layouts.
 | `item_actions` | | `title`, `weight`, `capacity`, `detail`, `description`, `status` | `use`, `equip`, `drop`, `drop_all`, `transfer` |
 | `equipment` | `slots` | `weight`, `detail`, `description`, `status` | |
 | `storage` | `stored` | `weight`, `capacity`, `detail`, `description`, `status` | |
+
+## Instruments and sound effects (Phase 18.3)
+
+Both are the common asset document with one added object; every field is
+required.
+
+- Kind `instrument_definition`, object `instrument`: `waveform` (`pulse`,
+  `triangle`, `sawtooth`, `sine`, `noise`), `pulse_duty` (0.05-0.95; 0.5 is
+  square), `attack_ms`, `decay_ms`, `release_ms` (0-10000), `sustain` and
+  `volume` (0-1), `tune_cents` (-2400 to 2400), `vibrato_hz` (0-40),
+  `vibrato_cents` (0-1200), `noise_seed` (unsigned 32-bit).
+- Kind `sound_effect_definition`, object `sound_effect`: `note` (MIDI 0-127,
+  69 is A4), `duration_ms` (1-10000), `slide_semitones` (-48 to 48). It has
+  exactly one dependency with role `instrument`.

@@ -549,3 +549,12 @@ not touch learned abilities or call the event interpreter.
 - `AudioSource::render` runs on the audio thread: no blocking, allocation,
   logging or file I/O. After `AudioBackend::close` returns it is not called.
 - Device loss is not reported yet.
+
+## Synthesizer (Phase 18.3)
+
+- `AudioProcessor::play_note` copies the instrument and note into the queue and
+  uses a normal voice: buses, volume, pan, priority, pause, restart and stop
+  apply. The note ends after its gate and release; `loop` is rejected.
+- `stop` cuts the note without its release.
+- `SynthVoice` never allocates. The same instrument, note and rate give the same
+  samples within one build; matching across compilers is not promised.

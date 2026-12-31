@@ -160,6 +160,57 @@ Done PlayerManager::set_companion(const core::AssetId& character, CompanionSetti
     return apply();
 }
 
+PlayerState PlayerManager::state() const
+{
+    PlayerState result;
+    for (const auto& [id, human] : humans_) {
+        result.seats.push_back(human.character == nullptr
+                                   ? std::nullopt
+                                   : std::optional{human.character->instance_id()});
+    }
+    for (const auto& [character, companion] : party_) {
+        result.companions.emplace(character->instance_id(), companion);
+    }
+    return result;
+}
+
+Done PlayerManager::restore(const PlayerState& state)
+{
+    const auto bad = [] {
+        return Done::failure(error("player.invalid_state", "The saved players do not fit the party."));
+    };
+    const auto find = [this](const core::AssetId& id) -> Member* { return member(id); };
+    std::vector<core::AssetId> seated;
+    for (const auto& seat : state.seats) {
+        if (!seat) continue;
+        for (const auto& other : seated) {
+            if (other == *seat) return bad();
+        }
+        if (find(*seat) == nullptr) return bad();
+        seated.push_back(*seat);
+    }
+    for (const auto& [id, companion] : state.companions) {
+        const bool follow = companion.mode == CharacterAiMode::follow;
+        if (find(id) == nullptr || (!follow && companion.mode != CharacterAiMode::stay) ||
+            (companion.target &&
+             (!follow || *companion.target == id || find(*companion.target) == nullptr))) {
+            return bad();
+        }
+    }
+    for (const auto& [id, companion] : state.companions) {
+        member(id)->companion = companion;
+    }
+    std::size_t seat = 0;
+    for (auto& [id, human] : humans_) {
+        human.character = nullptr;
+        if (seat < state.seats.size() && state.seats[seat]) {
+            human.character = member(*state.seats[seat])->character;
+        }
+        ++seat;
+    }
+    return apply();
+}
+
 std::vector<PlayerId> PlayerManager::players() const
 {
     std::vector<PlayerId> result;

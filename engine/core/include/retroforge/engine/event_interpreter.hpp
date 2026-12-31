@@ -132,6 +132,7 @@ public:
     [[nodiscard]] bool idle() const noexcept {
         return executions_.empty() && notifications_.empty();
     }
+    [[nodiscard]] bool updating() const noexcept { return updating_; }
     // Notifications dropped because the queue was full.
     [[nodiscard]] std::size_t dropped_notifications() const noexcept { return dropped_; }
 

@@ -148,3 +148,7 @@ the Music sequencer and Music transitions checks: N and P must behave as before.
 - The controller's Back (View) button closes the window.
 - Escape closes the window.
 - The window's close button closes it too.
+
+## Save games
+- Nothing to check yet: the runtime does not save or load (the Save and Load
+  menus remain demo only). Saving is covered by CTest.

@@ -376,9 +376,10 @@ core::Result<std::string> TriggerSystem::serialize() const {
                               .dump());
 }
 
-Done TriggerSystem::load(std::string_view serialized) {
+core::Result<TriggerSystem::State> TriggerSystem::parse(std::string_view serialized) const {
     const auto bad = [] {
-        return event_reject("trigger.save", "The trigger state is malformed.");
+        return core::Result<State>::failure(
+            event_reject("trigger.save", "The trigger state is malformed.").error());
     };
     const Json document = Json::parse(serialized, nullptr, false);
     if (!document.is_object() || document.size() != 4 || !document.contains("format_version") ||
@@ -401,16 +402,34 @@ Done TriggerSystem::load(std::string_view serialized) {
         enabled[id.value()] = value.get<bool>();
     }
     auto definitions = core::parse_runtime_definitions(document["definitions"].dump());
-    if (!definitions) return Done::failure(definitions.error());
-    if (const auto loaded = events_.load_runtime_definitions(std::move(definitions.value()));
+    if (!definitions) return core::Result<State>::failure(definitions.error());
+    if (const auto valid = core::validate_runtime_definitions(definitions.value(),
+                                                              events_.schemas(), registry_);
+        !valid) {
+        return core::Result<State>::failure(valid.error());
+    }
+    return core::Result<State>::success(
+        {std::move(spent), std::move(enabled), std::move(definitions.value())});
+}
+
+core::Result<void> TriggerSystem::check(std::string_view serialized) const {
+    const auto state = parse(serialized);
+    return state ? Done::success() : Done::failure(state.error());
+}
+
+Done TriggerSystem::load(std::string_view serialized) {
+    auto state = parse(serialized);
+    if (!state) return Done::failure(state.error());
+    if (const auto loaded =
+            events_.load_runtime_definitions(std::move(state.value().definitions));
         !loaded) {
         return loaded;
     }
     // State of triggers the project no longer has is dropped.
-    for (const auto& [id, value] : enabled) {
+    for (const auto& [id, value] : state.value().enabled) {
         static_cast<void>(events_.set_trigger_enabled(id, value));
     }
-    spent_ = std::move(spent);
+    spent_ = std::move(state.value().spent);
     return Done::success();
 }
 

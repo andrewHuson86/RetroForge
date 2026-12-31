@@ -1,14 +1,16 @@
 # Status
 
-- **Current task:** Phase 18.7 save-game system (`docs/prompts/phase-18-7.md`)
+- **Current task:** Phase 18 review (`docs/prompts/phase-18-review.md`)
 - **State:** not started
-- **Last completed:** Phase 18.6 gameplay and event integration (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
+- **Last completed:** Phase 18.7 save-game system (checks in `PROGRESS_LOG.md`; Windows not run by the agent)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
 - Input profiles are not saved to disk.
-- Player assignments are not saved; characters save only their control and AI state.
-- The runtime does not draw dialogue yet; conversations are not saved.
+- The runtime does not save or load games.
+- Saves omit game-created entities, inventories outside characters and containers, and world object components other than position.
+- Saves are not forced to disk (no fsync), keep no backup, and have no lock against two writers.
+- The runtime does not draw dialogue yet; conversations are never saved.
 - The runtime does not draw or play sequences; their audio references are not played.
 - The runtime does not run events, so it does not use `GameAudio`.
 - The runtime does not use `PlayerManager` or `SplitScreen` yet.

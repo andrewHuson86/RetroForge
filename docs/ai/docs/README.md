@@ -19,5 +19,6 @@ Use this short command in a new AI coding-agent chat:
 - [Unit-test index](unit-test-index.md): unit-test sources grouped by subsystem, coverage summaries, and CMake/CTest execution.
 - [Sample asset catalog](sample-asset-catalog.md): current sample JSON inventory, declared dependencies, and sample-loading test evidence.
 - [Runtime launcher guide](runtime-launcher-guide.md): current executable composition, demo assets, input/UI flow, and implementation boundaries.
+- [Editor framework guide](editor-framework-guide.md): the minimal implemented editor library foundation, public identity API, build integration, and test evidence.
 
 The task log is the handoff source between chats. A new pass should start from the latest `main` only after the previous workstream PR has been merged by the owner.

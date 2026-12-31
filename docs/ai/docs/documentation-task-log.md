@@ -10,8 +10,8 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-001 | Shared-core guide | merged | Merged in PR #68. |
 | DOC-002 | Engine-core subsystem map | merged | Merged in PR #69. |
 | DOC-003 | Unit-test index | merged | Merged in PR #70. |
-| DOC-004 | Sample asset catalog | awaiting-review | Adds a 19-file inventory with declared dependencies and test evidence; awaiting owner review in PR #75. |
-| DOC-005 | Runtime launcher guide | pending | Document the current launcher and demo flow, not future project tooling. |
+| DOC-004 | Sample asset catalog | merged | Merged in PR #75. |
+| DOC-005 | Runtime launcher guide | awaiting-review | Documents the implemented launcher, demo flow, asset-copy behavior, and limitations; awaiting owner review in PR #76. |
 | DOC-006 | Editor framework guide | pending | Document only the existing framework foundation. |
 | DOC-007 | Future-area proposals | pending | Propose boundaries for dialogue, audio, project manager, packaging, and demo games. |
 
@@ -19,14 +19,14 @@ Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blo
 
 ## Current handoff
 
-- **Current task:** DOC-004 — Sample asset catalog
-- **Branch:** `docs/sample-asset-catalog`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/75
-- **Files changed:** `docs/ai/docs/sample-asset-catalog.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** All 19 JSON files under `samples/`; common asset-envelope implementation in `shared/core/src/json_asset_definition_codec.cpp`; character, equipment, map, tile, and map-piece definitions/codecs; sample-loading tests in `tests/unit/test_tile_definition.cpp`, `test_map.cpp`, `test_equipment.cpp`, and `test_character.cpp`; map-piece fixture coverage in `test_map_piece_definition.cpp`; relevant sections of `docs/DATA_FORMATS.md`.
-- **Validation:** Inventory and dependency descriptions checked against the actual JSON documents. Test claims checked against the named Catch2 cases. Explicitly distinguished the map-piece fixture test from loading the sample file, and noted that the texture sample is metadata only (no image file). Validated all 27 relative Markdown links against the repository tree (including the samples directory link); all resolve. Compared the branch with main and confirmed the only three changed files are under docs/ai/docs/. No engine build or tests were run.
-- **Unresolved questions:** The current sample set does not include a media image for the texture metadata. The map-piece sample is catalogued but is not loaded by the current map-piece unit test.
-- **Next task:** DOC-005 — Runtime launcher guide
+- **Current task:** DOC-005 — Runtime launcher guide
+- **Branch:** `docs/runtime-launcher-guide`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/76
+- **Files changed:** `docs/ai/docs/runtime-launcher-guide.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `runtime/game_launcher/src/main.cpp`; `runtime/game_launcher/CMakeLists.txt`; root `CMakeLists.txt`; `runtime/game_launcher/assets/demo_ui.json`; launcher-referenced `demo_sprite.png` and `demo_sheet.png` paths; `docs/TESTING_GUIDE.md`; `docs/DATA_FORMATS.md`; `tests/unit/CMakeLists.txt` and the existing unit-test index.
+- **Validation:** Confirmed the target is `retroforge_runtime`, links Core and Engine, and copies the runtime asset directory beside the executable on each build. Checked the launcher's actual startup, in-memory definition/registry construction, input and UI flows, optional audio path, loop, and shutdown against source. Cross-checked launch and smoke-test instructions against the Testing Guide. No launcher-specific unit-test executable is documented/registered; the interactive app remains a manual smoke test. Confirmed the branch was created from `main`; the PR reports only three changed files, all under `docs/ai/docs/`. No engine build or tests were run.
+- **Unresolved questions:** None for the documented current behavior. The launcher has no dedicated unit-test target; Windows desktop runtime validation remains an owner-side smoke test.
+- **Next task:** DOC-006 — Editor framework guide
 
 ## Pass completion rules
 

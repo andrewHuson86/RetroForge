@@ -17,5 +17,6 @@ Use this short command in a new AI coding-agent chat:
 - [Shared-core guide](shared-core-guide.md): current shared-core responsibilities, contracts, and verification links.
 - [Engine-core subsystem map](engine-core-subsystem-map.md): runtime modules, public entry points, implementations, and focused tests.
 - [Unit-test index](unit-test-index.md): unit-test sources grouped by subsystem, coverage summaries, and CMake/CTest execution.
+- [Sample asset catalog](sample-asset-catalog.md): current sample JSON inventory, declared dependencies, and sample-loading test evidence.
 
 The task log is the handoff source between chats. A new pass should start from the latest `main` only after the previous workstream PR has been merged by the owner.

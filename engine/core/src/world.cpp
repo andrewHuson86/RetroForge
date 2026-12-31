@@ -1,6 +1,7 @@
 #include <retroforge/engine/world.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -51,6 +52,96 @@ void World::close() noexcept {
     data_ = {};
     current_.clear();
     registry_ = nullptr;
+}
+
+WorldState World::capture() const {
+    WorldState state;
+    state.current = current_;
+    for (const auto& [name, instance] : instances_) {
+        if (!instance.visited) continue;
+        auto& objects = state.visited[name];
+        for (const auto& [object, saved] : instance.objects) {
+            const Entity* entity = entities_.find(saved.id);
+            const auto* transform = components_.find<TransformComponent>(saved.id);
+            if (!entity || entity->destroy_requested || !transform) continue;
+            // Objects of sections that are not loaded are all inactive.
+            objects.emplace(object, WorldObjectState{transform->position,
+                                                     name == current_ ? entity->active
+                                                                      : saved.active});
+        }
+    }
+    return state;
+}
+
+core::Result<void> World::check(const WorldState& state) const {
+    const auto bad = [] {
+        return fail("world.invalid_state", "The saved state does not fit this world.");
+    };
+    if (!registry_) return fail("world.not_open", "No world is open.");
+    if (!state.current.empty() && !state.visited.contains(state.current)) return bad();
+    for (const auto& [name, objects] : state.visited) {
+        const auto found = instances_.find(name);
+        if (found == instances_.end()) return bad();
+        for (const auto& [object, saved] : objects) {
+            if (!named(found->second.piece->data().map.objects, object) ||
+                !std::isfinite(saved.position.x) || !std::isfinite(saved.position.y)) {
+                return bad();
+            }
+        }
+    }
+    return core::Result<void>::success();
+}
+
+core::Result<void> World::restore(const WorldState& state) {
+    if (const auto valid = check(state); !valid) return valid;
+    std::map<std::string, std::map<std::string, Object>> spawned;
+    const auto discard = [&] {
+        for (const auto& [name, objects] : spawned) {
+            for (const auto& [object, made] : objects) (void)entities_.destroy(made.id);
+        }
+    };
+    for (const auto& [name, objects] : state.visited) {
+        const Instance& instance = instances_.find(name)->second;
+        for (const auto& [object, saved] : objects) {
+            const auto* placed = named(instance.piece->data().map.objects, object);
+            const auto id = entities_.create({object, placed->asset_id}, false);
+            spawned[name].emplace(object, Object{id, saved.active});
+            TransformComponent transform;
+            transform.position = saved.position;
+            if (const auto attached = components_.attach<TransformComponent>(id, transform);
+                !attached) {
+                discard();
+                return core::Result<void>::failure(attached.error());
+            }
+        }
+    }
+    if (state.current.empty()) {
+        map_.unload();
+    } else {
+        const Instance& target = instances_.find(state.current)->second;
+        auto metadata = target.piece->metadata();
+        metadata.kind = core::AssetKind::map;
+        if (const auto loaded = map_.load({std::move(metadata), target.piece->data().map},
+                                          *registry_, target.placement.position);
+            !loaded) {
+            discard();
+            return loaded;
+        }
+    }
+
+    // Nothing below can fail.
+    for (auto& [name, instance] : instances_) {
+        for (const auto& [object, old] : instance.objects) (void)entities_.destroy(old.id);
+        instance.objects = std::move(spawned[name]);
+        instance.visited = state.visited.contains(name);
+    }
+    current_ = state.current;
+    if (!current_.empty()) {
+        for (const auto& [name, made] : instances_.find(current_)->second.objects) {
+            (void)entities_.set_active(made.id, made.active);
+        }
+    }
+    return core::Result<void>::success();
 }
 
 core::Result<void> World::enter(core::EntityId player, std::string_view instance,

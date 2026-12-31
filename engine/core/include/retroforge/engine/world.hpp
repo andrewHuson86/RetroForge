@@ -10,13 +10,27 @@
 
 namespace retroforge::engine {
 
+// The state of one object in a visited section.
+struct WorldObjectState {
+    core::Vec2f position{};
+    bool active{true};
+};
+
+// What a World changes as it is played. A visited section lists only the objects
+// that still exist. current is empty if no section is loaded.
+struct WorldState {
+    std::string current;
+    std::map<std::string, std::map<std::string, WorldObjectState>> visited;
+};
+
 // A world of placed map pieces with one section (instance) loaded at a time.
 //
 // The loaded section has its colliders and an active entity, with a
 // TransformComponent, for each object placement. Leaving a section removes the
 // colliders and deactivates the objects instead of destroying them, so their
 // components last and a later visit reuses them. An object the game destroys
-// stays destroyed. State lasts while the world is open; it is not saved.
+// stays destroyed. State lasts while the world is open; capture and restore carry
+// object positions, activity and destruction across saves.
 //
 // A transition only sets the position of the player's transform. The player
 // must be the game's own entity, not a world object. The entities, components,
@@ -36,6 +50,14 @@ public:
                                           const core::AssetRegistry& registry);
     // Unloads the section and destroys every object entity of the world.
     void close() noexcept;
+
+    [[nodiscard]] WorldState capture() const;
+    // Success if restore would accept the state. Changes nothing.
+    [[nodiscard]] core::Result<void> check(const WorldState& state) const;
+    // Replaces the object entities of the open world with new ones in the saved
+    // state; other components the game attached to them must be attached again.
+    // Does not move the player. On failure nothing changes.
+    [[nodiscard]] core::Result<void> restore(const WorldState& state);
 
     // Transitions. Each loads the target section if needed, then moves the
     // player there. On failure nothing changes.

@@ -26,6 +26,13 @@ struct CompanionSetting {
     std::optional<core::AssetId> target;           // A party character's instance ID.
 };
 
+// Who plays what, for saving. Input devices are not part of it.
+struct PlayerState {
+    // The character of each joined human, in player ID order.
+    std::vector<std::optional<core::AssetId>> seats;
+    std::map<core::AssetId, CompanionSetting> companions; // By party character.
+};
+
 // Assigns human players to the party's characters. It sets only each character's
 // control and AI mode, so inventory and other state are never reset or copied.
 // Party characters are referenced, not owned, and must outlive this. An
@@ -53,6 +60,12 @@ public:
 
     [[nodiscard]] core::Result<void> set_companion(const core::AssetId& character,
                                                    CompanionSetting setting);
+
+    [[nodiscard]] PlayerState state() const;
+    // Applies saved state to the joined humans in ID order; extra seats are
+    // ignored and extra humans get no character. The party must already hold
+    // every character named. On failure nothing changes.
+    [[nodiscard]] core::Result<void> restore(const PlayerState& state);
 
     // The joined players, in ID order.
     [[nodiscard]] std::vector<PlayerId> players() const;

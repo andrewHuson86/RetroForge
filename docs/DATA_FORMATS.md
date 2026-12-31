@@ -930,3 +930,27 @@ required.
 - Kind `sound_effect_definition`, object `sound_effect`: `note` (MIDI 0-127,
   69 is A4), `duration_ms` (1-10000), `slide_semitones` (-48 to 48). It has
   exactly one dependency with role `instrument`.
+
+## Save games (Phase 18.7)
+
+Compact UTF-8 JSON, separate from asset definitions, at most 64 MiB:
+`{"format":"retroforge.save","version":1,"checksum":"<16 hex digits>","payload":{...}}`
+
+`checksum` is FNV-1a (64-bit) of the compact payload. It detects accidental
+damage, not deliberate edits.
+
+`payload` holds:
+
+- `characters`, `containers`: their own documents.
+- `stores`: `reputation`, `quests`, `triggers` and, if the game uses them,
+  `progression`, `skills`, `spells`, `effects`, each in its own format.
+- `wallets`: owner ID to wallet document.
+- `world`: `null`, or `current` section and `visited` sections with each
+  remaining object's `x`, `y` and `active`.
+- `positions`: character ID to `instance`, `x`, `y`.
+- `variables`: `actor` (may be empty), `name`, `value` tagged with its type.
+- `settings`: an object.
+- `players`: `seats` (character ID or empty) and `companions`.
+
+A newer `version` is refused. An older one needs a `SaveMigrations` step for
+each version up to the current one; a step rewrites the payload only.

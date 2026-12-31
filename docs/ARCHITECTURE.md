@@ -742,3 +742,10 @@ There are no alternate or random outcomes and no crafting save state.
 - `BusProcessor` holds one bus's effects. Its delay and reverb memory is
   allocated with the mixer (about 1.5 MB for four stereo buses at 48 kHz). A bus
   without effects is mixed straight to the output.
+
+## Save games (Phase 18.7)
+
+`save_game` is a layer over the existing serializers. Stores are replaced in
+place; characters and containers are returned new. Everything is read and
+checked first; triggers load last because their snapshot omits transient runtime
+definitions, so it cannot serve as a rollback.

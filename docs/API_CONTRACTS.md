@@ -612,3 +612,19 @@ not touch learned abilities or call the event interpreter.
   `AudioSystem::shutdown`.
 - Tempo and loop act on the playing song, not a waiting one, and are ignored
   while music is stopped.
+
+## Save games (Phase 18.7, `save_game.hpp`)
+
+- `save_game` / `write_save` fail with `save.busy` unless
+  `EventInterpreter::idle()`; `load_game` / `read_save` also refuse during an
+  update.
+- A failed load leaves the stores unchanged. `save.rollback_failed` means they
+  could not be put back and the game must be discarded.
+- The loading game must register its actions, open the same world definition and
+  supply the same optional stores and wallet owners (`save.mismatch`).
+- Loading returns new characters and containers. The game replaces the old ones
+  before its next update, reattaches listeners and world object components, and
+  applies positions, variables, settings and `PlayerManager::restore`.
+- Other errors: `save.corrupted`, `save.unsupported_version`,
+  `save.no_migration`, `save.invalid_contents`, and the error of the store or
+  asset that refused its part.

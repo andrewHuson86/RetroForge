@@ -49,8 +49,16 @@ public:
     // Replaces that state and the runtime definitions, cancelling all
     // executions. On failure nothing changes. Fails during update.
     [[nodiscard]] core::Result<void> load(std::string_view serialized);
+    // Success if load would accept the text. Changes nothing.
+    [[nodiscard]] core::Result<void> check(std::string_view serialized) const;
 
 private:
+    struct State {
+        std::set<core::AssetId> spent;
+        std::map<core::AssetId, bool> enabled;
+        core::RuntimeDefinitions definitions;
+    };
+    [[nodiscard]] core::Result<State> parse(std::string_view serialized) const;
     [[nodiscard]] std::vector<EventRequest> route(const DomainNotification& notification);
     [[nodiscard]] bool saved(const core::AssetId& id) const;
 

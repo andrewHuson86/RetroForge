@@ -1417,3 +1417,25 @@ are covered only by device-free tests; songs cannot be unloaded from
 
 **Not run:** Windows/MSVC, audible output, manual key checks, sanitizers, GitHub
 Actions.
+
+## Phase 18.7 — save-game system
+
+**Branch:** phase-18-7-save-game
+
+**Added:** `save_game.hpp` (versioned, checksummed document, migrations, atomic
+file write, rollback), `World::capture/check/restore`,
+`PlayerManager::state/restore`, `TriggerSystem::check`,
+`EventInterpreter::updating`; 5 test cases.
+
+**Ran (Ubuntu 24.04, GCC 13.3.0, CMake 4.5.2, Ninja Multi-Config,
+`SDL_UNIX_CONSOLE_BUILD=ON`, X11 and Wayland off):** Debug and
+Release builds of the test and runtime targets; CTest passed 423/423 in each.
+Each test binary run directly passed 422 of 423 (the failure inspected was the
+known `SDL_SetHint` check). Both runtimes started with dummy video and audio and
+were stopped by an 8 second timeout. `git diff --check` was clean.
+
+**Limitations:** progression, skill, spell and effect stores are saved in
+the tests only while empty (their serializers have their own tests); the runtime
+does not use the save system.
+
+**Not run:** Windows/MSVC, manual checks, sanitizers, GitHub Actions.

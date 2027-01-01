@@ -1614,3 +1614,21 @@ passed 465/465.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
 GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 texture image files
+
+**Branch:** phase-20-1-texture-files
+
+**Done:** Texture assets may name a PNG (`texture.file`, from the project root):
+typed definition, codec and validator in shared core. Asset operations and the
+editor check that the file is inside the project, exists and has a PNG
+signature. Updated the capability registry, formats, contracts, editor preview
+note and manual checks; 2 tests added. Media import, remove and preview remain.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** built (resumed after command time limits); CTest
+passed 467/467. The editor opened `samples` with the dummy video driver and ran
+until stopped after 3 s.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
+GitHub Actions.

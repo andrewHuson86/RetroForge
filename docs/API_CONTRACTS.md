@@ -82,7 +82,7 @@
 - Each configured rule can be disabled or assigned a severity override (`info`, `warning`, or `error`). Overrides change the resulting diagnostic severity and therefore affect `ValidationResult::can_compile()`.
 - Empty diagnostic codes are rejected with a structured `invalid_argument` result. Reconfiguring a code replaces its prior settings.
 - `ValidationRunner` retains its original overloads, which use the strict build profile, and adds overloads accepting an explicit profile.
-- The editor profile reports missing dependency targets and dependency cycles as warnings so incomplete work remains visible without blocking an editor workflow. Runtime and build profiles retain validator-assigned severities; dependency graph errors therefore remain compilation-blocking.
+- The editor profile reports missing dependency targets and dependency cycles (and missing texture image files) as warnings so incomplete work remains visible without blocking an editor workflow. Runtime and build profiles retain validator-assigned severities; dependency graph errors therefore remain compilation-blocking.
 - Profiles are applied after validators execute. They do not change validator behavior, mutate assets, or alter registry contents.
 
 
@@ -664,6 +664,9 @@ without the editor UI. There is no command-line tool.
 | `create` | relative path, document text | `WriteReport`; writes a new file |
 | `update` | asset ID, document text | `WriteReport`; replaces that file |
 
+- `validate`, `validate_asset`, `check`, `create`, `update` and
+  `Project::issues` also check that each texture's image file is a PNG inside
+  the project (see DATA_FORMATS.md).
 - `asset_operations()` lists every operation. `remove`, `import_media` and
   `export_media` are unsupported and fail with `unsupported_operation`.
 - `WriteReport` holds `status` (`Result<void>`), `diagnostics` and, once the

@@ -67,6 +67,8 @@ ValidationProfile ValidationProfile::editor() {
         "project.dependency.missing", {true, ValidationSeverity::warning});
     (void)profile.configure_rule(
         "project.dependency.cycle", {true, ValidationSeverity::warning});
+    (void)profile.configure_rule(
+        "asset.texture.file_missing", {true, ValidationSeverity::warning});
     return profile;
 }
 

@@ -8,6 +8,7 @@ add_library(retroforge_core STATIC
     src/json_asset_definition_codec.cpp
     src/validation.cpp
     src/built_in_validators.cpp
+    src/texture_definition.cpp
     src/sprite_definition.cpp
     src/animation_definition.cpp
     src/tile_definition.cpp

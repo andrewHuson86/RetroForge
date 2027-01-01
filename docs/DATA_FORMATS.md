@@ -133,6 +133,22 @@ editor profile downgrades missing-dependency and dependency-cycle diagnostics
 to warnings; runtime and build profiles retain their original severities.
 Profiles are configured in code and are not written into asset JSON.
 
+## Texture definitions (Phase 20.1)
+
+`JsonTextureDefinitionCodec` reads an optional `texture` object inside `asset`.
+Without it the texture has no image yet.
+
+```json
+"texture": {"file": "textures/tileset.png"}
+```
+
+- `file` is required in the object. It is a `.png` path (any letter case) from
+  the project root, not from the asset's folder, with `/` separators. It cannot
+  contain `\`, `:`, control characters, or empty, `.` or `..` parts.
+- Asset operations report `asset.texture.file_missing` (a warning in the editor
+  profile, otherwise an error), `asset.texture.file_not_png` and
+  `asset.texture.file_outside_project`. Only the PNG signature is read.
+
 ## Sprite definitions (Phase 5.2)
 
 `JsonSpriteDefinitionCodec` adds a required `sprite` object inside `asset`. The
@@ -211,8 +227,8 @@ All fields except `interaction` are required.
 - `layer` is `background`, `ground`, `decoration` or `foreground`.
 - `interaction.action` is not blank; `range` is finite and non-negative.
 
-Sample assets are in `samples/tiles/`. Their texture asset is metadata only; no
-image is included.
+Sample assets are in `samples/tiles/`. Their texture asset names no image; none is
+included.
 
 ## Map definitions (Phase 9.2)
 

@@ -35,6 +35,7 @@
 #include <retroforge/core/spell_definition.hpp>
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/synth_definition.hpp>
+#include <retroforge/core/texture_definition.hpp>
 #include <retroforge/core/tile_definition.hpp>
 #include <retroforge/core/version.hpp>
 
@@ -60,7 +61,6 @@ std::unique_ptr<IAssetDefinitionCodec> make() { return std::make_unique<Codec>()
 std::unique_ptr<IAssetDefinitionCodec> codec(const std::string& name, const std::string& kind) {
     if (name == "JsonAssetDefinitionCodec") {
         const std::map<std::string, AssetKind> envelope_only{
-            {"texture", AssetKind::texture},
             {"entity_definition", AssetKind::entity_definition},
             {"audio", AssetKind::audio}};
         const auto found = envelope_only.find(kind);
@@ -69,7 +69,7 @@ std::unique_ptr<IAssetDefinitionCodec> codec(const std::string& name, const std:
     }
 #define CODEC(type) {#type, &make<type>}
     const std::map<std::string, std::unique_ptr<IAssetDefinitionCodec> (*)()> typed{
-        CODEC(JsonSpriteDefinitionCodec), CODEC(JsonAnimationDefinitionCodec),
+        CODEC(JsonTextureDefinitionCodec), CODEC(JsonSpriteDefinitionCodec), CODEC(JsonAnimationDefinitionCodec),
         CODEC(JsonTileDefinitionCodec), CODEC(JsonMapDefinitionCodec),
         CODEC(JsonMapPieceDefinitionCodec), CODEC(JsonItemDefinitionCodec),
         CODEC(JsonCurrencyDefinitionCodec), CODEC(JsonEquipmentLayoutCodec),

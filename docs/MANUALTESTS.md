@@ -175,6 +175,13 @@ folder somewhere outside the repository and edit the copy.
   current project stays open.
 - The text stays sharp and readable at Windows display scaling above 100%.
 
+Texture image files (Phase 20.1), in the copy:
+- In `tiles\tileset.texture.json`, add `"texture": {"file": "tiles/tileset.png"}`
+  after `dependencies` (with a comma) and reopen: Errors warns that the image is
+  missing.
+- Save any text file as `tiles\tileset.png` and reopen: Errors reports that it is
+  not a PNG. Replace it with a real PNG and reopen: the finding is gone.
+
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
 - In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the

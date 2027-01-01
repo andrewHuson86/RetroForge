@@ -1,5 +1,6 @@
 add_library(retroforge_editor_framework STATIC
     src/agent_tasks.cpp
+    src/asset_duplicates.cpp
     src/asset_operations.cpp
     src/framework_identity.cpp
     src/history.cpp

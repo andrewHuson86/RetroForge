@@ -8,8 +8,6 @@
 #include <nlohmann/json.hpp>
 
 #include <retroforge/core/animation_definition.hpp>
-#include <retroforge/core/asset_registry.hpp>
-#include <retroforge/core/built_in_validators.hpp>
 #include <retroforge/core/character_definition.hpp>
 #include <retroforge/core/container_definition.hpp>
 #include <retroforge/core/currency_definition.hpp>
@@ -33,6 +31,8 @@
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/synth_definition.hpp>
 #include <retroforge/core/tile_definition.hpp>
+
+#include "run_validators.hpp"
 
 namespace retroforge::editor {
 namespace {
@@ -207,12 +207,7 @@ std::vector<std::size_t> Project::filter(std::string_view text) const {
 
 core::ValidationResult Project::issues() const {
     auto result = load_issues_;
-    core::AssetRegistry registry;
-    for (const auto& entry : assets_) (void)registry.register_asset(entry.definition);
-    result.append(core::ValidationRunner::validate_project(registry,
-        {std::make_shared<core::AssetMetadataValidator>()},
-        {std::make_shared<core::AssetDependencyGraphValidator>()},
-        core::ValidationProfile::editor()));
+    result.append(run_validators(assets_, core::ValidationProfile::editor()));
     return result;
 }
 

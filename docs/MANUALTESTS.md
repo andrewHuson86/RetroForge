@@ -177,6 +177,9 @@ folder somewhere outside the repository and edit the copy.
 
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
+- In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the
+  mud tile's ID (`00000000-0000-4000-9000-000000000021`) and reopen the project:
+  Errors reports the wrong reference. Restore it before continuing.
 - Selecting Terrain blink shows the preview switching between the grass and mud
   sprite layouts every half second. Restart returns to frame 1.
 - Copy beside an asset's ID puts the ID on the clipboard.

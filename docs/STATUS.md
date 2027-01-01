@@ -1,15 +1,15 @@
 # Status
 
-- **Current task:** Phase 19 review (`docs/prompts/phase-19-review.md`)
+- **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
 - **State:** not started
-- **Last completed:** Phase 19.7 shared editor widgets
+- **Last completed:** Phase 19 review
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
 - Agent tasks are in memory only: no task file loading or saving, permissions or orchestration.
 - The validation workflow has no command line, checks no media content and omits the engine revision from reports.
 - Asset operations cannot delete, import or export, have no command line and take no lock against other writers.
-- The editor's Errors panel runs only metadata and dependency validators, not all those the asset operations run.
+- `docs/DEVELOPMENT_ROADMAP.md` calls Phase 20 audio authoring tools; `README.md` calls it individual editors, starting with the asset manager. Task files follow `README.md`; the owner should confirm.
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.
 - The editor preview shows sprite rectangles only: texture assets name no image file.

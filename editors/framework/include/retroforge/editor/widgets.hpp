@@ -60,4 +60,19 @@ struct SpriteLayout {
 };
 [[nodiscard]] std::optional<SpriteLayout> sprite_layout(const Project& project, core::AssetId id);
 
+// The image file of a texture, or of the texture a sprite is cut from. Fails if
+// there is none or it is missing or outside the project. It is not decoded.
+[[nodiscard]] core::Result<std::filesystem::path> preview_image_path(
+    const Project& project, core::AssetId id);
+
+// The part of a decoded image a sprite shows, as texture coordinates.
+struct ImageRegion {
+    float width{};  // Display pixels.
+    float height{};
+    float u0{}, v0{}, u1{1}, v1{1}; // Swapped when flipped.
+};
+// Empty if the source rectangle does not fit the image.
+[[nodiscard]] std::optional<ImageRegion> image_region(
+    const core::SpriteData& sprite, int image_width, int image_height);
+
 } // namespace retroforge::editor

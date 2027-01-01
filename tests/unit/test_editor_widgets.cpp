@@ -1,6 +1,9 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 
 #include <retroforge/core/animation_definition.hpp>
 #include <retroforge/core/identifiers.hpp>
@@ -55,6 +58,48 @@ TEST_CASE("widget selections and references resolve", "[editor][widgets]") {
     CHECK_FALSE(editor::is_project_folder(""));
     CHECK(editor::issue_text(&project, {core::ValidationSeverity::warning, "a.code", "Message.",
         sprite, "", "", ""}) == "warning  tiles/grass.sprite.json  a.code: Message.");
+}
+
+TEST_CASE("image previews resolve the file and the sprite region", "[editor][widgets]") {
+    TempProject temp;
+    const auto texture = core::AssetId::parse("00000000-0000-4000-9000-000000000001").value();
+    const auto document = temp.path / "tiles/tileset.texture.json";
+    const auto path_of = [&](core::AssetId id) {
+        const auto opened = editor::Project::open(temp.path);
+        REQUIRE(opened);
+        return editor::preview_image_path(opened.value(), id);
+    };
+    CHECK(path_of(sprite).error().code == "image_not_set");
+    CHECK(path_of(tile).error().code == "texture_not_found");
+
+    std::ifstream input(document);
+    std::string text{std::istreambuf_iterator<char>(input), {}};
+    input.close();
+    const auto at = text.find("\"dependencies\"");
+    REQUIRE(at != std::string::npos);
+    text.insert(at, "\"texture\": {\"file\": \"tiles/tileset.png\"}, ");
+    std::ofstream(document) << text;
+    CHECK(path_of(sprite).error().code == "image_not_found");
+
+    std::ofstream(temp.path / "tiles/tileset.png") << "not decoded here";
+    REQUIRE(path_of(sprite));
+    CHECK(path_of(sprite).value() == temp.path / "tiles/tileset.png");
+    CHECK(path_of(texture).value() == temp.path / "tiles/tileset.png");
+
+    core::SpriteData data;
+    const auto whole = editor::image_region(data, 32, 16);
+    REQUIRE(whole);
+    CHECK(whole->width == 32);
+    CHECK(whole->u1 == 1);
+
+    data.source = {16, 0, 16, 16};
+    data.flip_horizontal = true;
+    const auto flipped = editor::image_region(data, 32, 16);
+    REQUIRE(flipped);
+    CHECK(flipped->u0 == 1);
+    CHECK(flipped->u1 == 0.5f);
+    CHECK_FALSE(editor::image_region(data, 31, 16));
+    CHECK_FALSE(editor::image_region(data, 0, 0));
 }
 
 TEST_CASE("numeric, enumeration and color values persist", "[editor][widgets]") {

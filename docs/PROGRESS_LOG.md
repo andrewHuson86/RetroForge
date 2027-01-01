@@ -1661,3 +1661,20 @@ built and passed CTest 468/468; this branch built and passed CTest 470/470.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
 GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 image preview
+
+**Branch:** phase-20-1-preview
+
+**Done:** The editor previews texture images and draws sprites from their
+texture's image, with nearest sampling. Added `preview_image_path` and
+`image_region` to the display-free widgets; 1 test added. Updated contracts, AI
+docs and manual checks. Import and remove in the editor UI remain.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** built (resumed after command time limits); CTest
+passed 471/471. Texture and sprite previews were checked in screenshots from the
+dummy video driver, using a temporary hook that was not committed.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
+GitHub Actions.

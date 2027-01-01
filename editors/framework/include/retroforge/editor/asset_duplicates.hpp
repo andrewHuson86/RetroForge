@@ -15,4 +15,10 @@ namespace retroforge::editor {
 [[nodiscard]] std::vector<std::vector<core::AssetId>>
 find_duplicate_names(std::span<const AssetInfo> assets);
 
+// Groups of two or more assets whose documents hold the same JSON, ignoring the
+// asset's ID, display name and description. Member order and formatting do not
+// matter. Documents that are not a JSON asset are ignored. Ordered as above.
+[[nodiscard]] std::vector<std::vector<core::AssetId>>
+find_duplicate_content(std::span<const AssetInfo> assets);
+
 } // namespace retroforge::editor

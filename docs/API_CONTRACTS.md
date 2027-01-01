@@ -689,3 +689,18 @@ without the editor UI. There is no command-line tool.
   keep their own codes.
 - It is a snapshot without locking. `update` refuses a file changed since it was
   read; other outside changes are seen after `reload`.
+
+## Duplicate assets (Phase 20.1, `editors/framework`, `asset_duplicates.hpp`)
+
+Both functions take a span of `AssetInfo`, such as the result of
+`AssetOperations::query`, and return groups of two or more asset IDs. Each group
+keeps the input order; groups are ordered by their first asset. They change
+nothing and read no files.
+
+- `find_duplicate_names` groups assets with the same kind and display name,
+  case-insensitive for ASCII only. Empty names are ignored.
+- `find_duplicate_content` groups assets whose documents hold the same JSON,
+  ignoring `asset.id`, `asset.display_name` and `asset.description`. Member order
+  and formatting do not matter; array order and unknown members do. Documents
+  without an `asset` object are ignored. Texture assets name no image file, so
+  textures with otherwise equal documents are grouped.

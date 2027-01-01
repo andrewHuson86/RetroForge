@@ -1595,3 +1595,22 @@ CTest passed 461/461 in each. Both editor builds opened `samples` with the dummy
 video driver and ran until stopped after 3 s.
 
 **Not run:** Windows/MSVC, manual GUI checks, sanitizers, GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 duplicate detection
+
+**Branch:** phase-20-1-content-duplicates
+
+**Done:** `find_duplicate_names` (merged earlier without a log entry): groups
+assets by kind and ASCII case-insensitive display name, ignoring empty names;
+2 tests. Added `find_duplicate_content`: groups assets with equal JSON apart
+from ID, display name and description; 2 tests. Added the API contracts for
+both. Neither has a UI, asset operation or capability registry entry yet.
+Textures name no image file, so otherwise equal texture documents are grouped.
+No manual checks added (no runtime behaviour changed).
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** built (resumed after command time limits); CTest
+passed 465/465.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
+GitHub Actions.

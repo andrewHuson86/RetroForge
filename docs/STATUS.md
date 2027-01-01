@@ -1,7 +1,7 @@
 # Status
 
 - **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
-- **State:** not started
+- **State:** in progress; duplicate-name detection added (no UI). Next: content duplicates, texture image file format, then import, remove and preview. PROGRESS_LOG.md entry for this slice is still to be added.
 - **Last completed:** Phase 19 review
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 

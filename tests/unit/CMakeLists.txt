@@ -64,6 +64,7 @@ add_executable(retroforge_tests
     test_save_game.cpp
     test_editor_framework.cpp
     test_asset_operations.cpp
+    test_asset_duplicates.cpp
     test_agent_tasks.cpp
     test_capability_registry.cpp
     test_agent_prompts.cpp

@@ -30,8 +30,8 @@ The task log controls priority and status. Each item below should be handled as 
 | Unit tests | Test-suite index grouped by subsystem, with execution expectations. | Test sources and CMake configuration. |
 | Samples | Catalog of sample assets, kinds, dependencies, and demonstrated behavior. | Sample files, parsers/validators, data-format docs. |
 | Runtime launcher | Guide to the current launcher entry point, composition, and demo asset flow. | Launcher source, target configuration, samples. |
-| Editor framework | Guide to the currently implemented editor framework foundation. | Current editor source, public interfaces, tests. |
-| Future areas | Proposed boundaries for dialogue/cutscenes, audio, project management, packaging, and demo games. | Existing contracts and roadmap intent; clearly mark proposals as non-implemented. |
+| Editor framework | Refresh the guide for the Phase 19 desktop app, project/session services, asset operations, task graph, validation workflow, widgets, and limitations. | Editor app/framework source, capability registry, task/validation contracts, focused tests, CMake. |
+| Future areas | Reconcile proposals with Phase 19's partial project/editor/task/validation implementation; retain clear boundaries for unimplemented authoring, media, build, and packaging. | Current editor/project/task source, capability registry, API/data docs, focused tests. |
 
 ## Phase-group context
 
@@ -45,6 +45,8 @@ The task log controls priority and status. Each item below should be handled as 
 | 14: progression/quests/events/skills/spells/effects/crafting | Architecture, data formats, partial API coverage. | Progression-and-events guide. |
 | 15: input/player assignment/camera/split-screen | Source/tests; documentation coverage varies. | Document only verified contracts and limitations. |
 | 16: UI and menus | Architecture, data formats, API, manual tests, source/tests. | UI subsystem guide. |
+| 17–18: dialogue, sequences, and audio | Runtime definitions, runners, audio backend, gameplay integration, and focused tests; authoring/media pipelines remain partial or proposed. | Keep future-area boundaries aligned with implemented runtime contracts. |
+| 19: editor and AI production workflow | Desktop editor, project discovery, asset operations, task graph, validation/revision workflow, capability registry, role prompts, and shared widgets. | Refresh the editor guide and test index; map implemented library services separately from app UI and remaining workflow gaps. |
 
 This table does not declare every milestone complete. Do not infer completion from the presence of code or documentation, and do not resolve discrepancies in phase status in this workstream.
 
@@ -62,3 +64,18 @@ These are proposals only; do not create source directories or placeholder files.
 ## Evidence limitation
 
 This is an opportunity map, not a verification of every subsystem or sample. Each task must inspect its own relevant source, tests, and canonical documentation before making detailed claims.
+
+
+## Post-Phase 19 review
+
+The Phase 19 implementation changes the earlier editor-framework opportunity substantially. The framework is no longer only an identity library: it now has project/session/history/settings, structured asset operations, agent task graph, validation/revision workflow, and widget helpers, alongside a desktop editor executable. The editor is still partial: its visible inspector edits common metadata, previews are limited, and media import/export and several asset operations remain unsupported. The capability registry and focused tests are the starting evidence for any follow-up documentation; do not infer a complete authoring or orchestration workflow from the framework APIs.
+
+
+### Related AI-guidance follow-up outside this workstream's edit boundary
+
+The Phase 19 review also found two adjacent files under `docs/ai/` that should be reconciled by their owning documentation task, but they are outside this workstream's permitted `docs/ai/docs/` change boundary:
+
+- `docs/ai/AGENT_GUIDE.md` still says not to assume an editor, renderer, or audio backend exists. The repository now has a desktop editor and implemented rendering/audio foundations; the guidance should instead direct agents to check the current capability registry and distinguish partial support from absence.
+- `docs/ai/VALIDATION.md` still introduces the machine-readable report as a future proposal, although Phase 19 implements `ValidationReport::to_json` and documents its version-1 fields later in the same file. Clarify that the report exists and identify the fields still absent (including engine revision and a separate output-artifact inventory).
+
+These files were inspected for context but intentionally not modified here.

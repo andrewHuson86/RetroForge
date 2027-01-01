@@ -60,6 +60,13 @@ This is a navigation index, not a claim that every feature is complete or that e
 | Events and triggers | [test_event_definition.cpp](../../../tests/unit/test_event_definition.cpp) | Event/trigger asset round-trips, conditions, action parameters, and validation. |
 | Events and triggers | [test_event_interpreter.cpp](../../../tests/unit/test_event_interpreter.cpp) | Event actions, branches, variables, delays, chaining, cancellation, and failure handling. |
 | Events and triggers | [test_trigger_system.cpp](../../../tests/unit/test_trigger_system.cpp) | Trigger conditions, activation, and event dispatch. |
+| Editor framework | [test_editor_framework.cpp](../../../tests/unit/test_editor_framework.cpp) | Project opening, metadata edits, save, undo/redo, external-file conflict protection, load issues, failed-open behavior, and settings round-trips. |
+| Editor asset operations | [test_asset_operations.cpp](../../../tests/unit/test_asset_operations.cpp) | Asset reads/queries/dependency resolution, create/update, path and identity safety, validation, repair, and unsupported operations. |
+| Agent task framework | [test_agent_tasks.cpp](../../../tests/unit/test_agent_tasks.cpp) | Task schema/parser agreement, dependency graph/order, status transitions, blockers, evidence, retries/revisions, downstream impact, and asset tracing. |
+| Agent prompts and capability registry | [test_capability_registry.cpp](../../../tests/unit/test_capability_registry.cpp) | Registry agreement with codecs, validators, dependency roles, diagnostic codes, and listed feature metadata. |
+| Agent prompts and capability registry | [test_agent_prompts.cpp](../../../tests/unit/test_agent_prompts.cpp) | Role-prompt completeness and parsing of embedded task and asset examples. |
+| Editor validation workflow | [test_validation_workflow.cpp](../../../tests/unit/test_validation_workflow.cpp) | Task-output/project checks, incomplete/failed reports, revision findings, history, and downstream revalidation. |
+| Editor widgets | [test_editor_widgets.cpp](../../../tests/unit/test_editor_widgets.cpp) | Asset choices/references, JSON value and color editing, invalid edits, animation playback, and diagnostic consistency. |
 | Cross-system integration | [test_gameplay_integration.cpp](../../../tests/unit/test_gameplay_integration.cpp) | Combined event, quest, trigger, reputation, reward, and save/restore scenarios. |
 
 ## Build and run

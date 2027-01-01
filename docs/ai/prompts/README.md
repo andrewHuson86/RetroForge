@@ -1,6 +1,6 @@
 # Agent prompt library
 
-**Library version: 1.** Increase it when a prompt changes meaning. Review the
+**Library version: 2.** Increase it when a prompt changes meaning. Review the
 library whenever an asset format, task format or capability changes.
 
 Use: give an agent [shared.md](shared.md), one role prompt and its task document.

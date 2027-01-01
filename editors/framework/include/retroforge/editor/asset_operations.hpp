@@ -45,6 +45,8 @@ struct WriteReport {
 class AssetOperations {
 public:
     [[nodiscard]] static core::Result<AssetOperations> open(const std::filesystem::path& root);
+    [[nodiscard]] const std::string& project_name() const { return project_.name(); }
+    [[nodiscard]] const std::filesystem::path& project_root() const { return project_.root(); }
     // Takes a new snapshot. On failure the old one is kept.
     [[nodiscard]] core::Result<void> reload();
 

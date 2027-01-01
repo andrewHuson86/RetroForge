@@ -20,5 +20,51 @@ A future machine report should include report format/version, project identifier
 ## Completion policy
 An asset task passes only when mandatory checks pass and acceptance criteria have evidence. Retain and surface warnings. A project is not fully validated if a required check was skipped. Distinguish validation passed, not validated and validation failed.
 
-## Future tooling requirements
-Project tooling should expose deterministic machine-readable validation and a human-readable summary. A command such as retroforge validate <project> --json is a design example only; it must not be documented as available until implemented and tested.
+## Validation workflow
+
+`validation_workflow.hpp` in `editors/framework` is a C++ library with no command
+line. The caller reads and writes task files.
+
+| Function | Effect |
+|---|---|
+| `validate_task` | Reloads assets and reports; changes no task. |
+| `validate_and_record` | Also appends the report to the task's history. |
+| `request_revision` | From `review`: records, then returns the task to `ready`. Needs an error attributed to the task. |
+| `complete_task` | From `review`: records, then completes. Refuses `failed`, and `not_validated` unless the caller accepts it. Acceptance evidence is still required. |
+| `revalidate` | Records reports for the changed, producing and downstream tasks in `review` or `complete`; lists the others in `not_run`. Changes no status. |
+
+Checks: `task_document`, `task_dependencies`, `output` (one per declared output),
+`output_content` (media, always unavailable) and `project` (every engine
+validator). `output` runs the asset's codec, metadata, payload and reference
+checks. A declared `validation` step of kind `schema` or `asset_references` with
+target `outputs` is covered by these. Any other step runs the validator the caller
+registers for its kind in `ValidationOptions`, or is reported `unavailable`.
+Acceptance criteria and preview, runtime and game layers are not judged.
+
+### Report format
+
+`ValidationReport::to_json` writes `format` `retroforge.validation_report`,
+`format_version` 1:
+
+| Field | Meaning |
+|---|---|
+| `project`, `task_id`, `revision` | What was validated. |
+| `outcome` | `failed` if any check failed, else `not_validated` if any did not run, else `passed`. |
+| `check_counts`, `severity_counts` | Totals by state and severity. |
+| `checks[]` | `check`, `target`, `state` (`passed`, `warning`, `failed`, `skipped`, `unavailable`), `reason` if not run, `findings[]`. |
+| `findings[]` | `id`, `severity`, `code`, `message`, `asset_id` (or null), `object_type`, `file`, `field`, `task_id`, `agent`. |
+| `downstream` | Tasks that depend on this one's work. |
+| `resolved` | Finding IDs in the last recorded report that a check which ran no longer finds. |
+
+A finding ID is built from check, code, asset, file and field. `task_id` is the
+task under validation for its own output checks, otherwise the first task whose
+outputs list the asset or file, or empty. A history record is
+`{"revision": n, "validation": <report>}`; a revision request's reason names the
+finding IDs, and a later report lists them in `resolved`.
+
+Codes added by the workflow: `validation.output.missing`,
+`validation.output.mismatch`, `validation.output.outside_project` and
+`validation.task.not_ready`.
+
+Not in the report: engine revision. A command such as
+`retroforge validate <project> --json` does not exist.

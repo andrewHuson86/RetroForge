@@ -174,3 +174,12 @@ folder somewhere outside the repository and edit the copy.
 - Open a folder without `retroforge.project.json`: Log shows an error and the
   current project stays open.
 - The text stays sharp and readable at Windows display scaling above 100%.
+
+Shared widgets (Phase 19.7). Before opening the copy, also copy
+`tests\data\terrain_blink.animation.json` into it.
+- Selecting Terrain blink shows the preview switching between the grass and mud
+  sprite layouts every half second. Restart returns to frame 1.
+- Copy beside an asset's ID puts the ID on the clipboard.
+- Clicking a dependency (for example on the Grass tile) selects that asset.
+- With no project open, Open path is disabled for a folder without
+  `retroforge.project.json` and enabled for the copy.

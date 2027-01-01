@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include <retroforge/editor/widgets.hpp>
+
 namespace retroforge::editor {
 namespace {
 core::Result<void> missing(const char* code, const char* message) {
@@ -55,6 +57,18 @@ core::Result<void> Session::set_field(AssetField field, std::string_view value) 
     const std::string label = std::string(field == AssetField::display_name ? "Rename " : "Describe ") +
         metadata.display_name;
     return report(history_.execute({label,
+        [this, id, text = std::move(after).value()] { return project_->replace_text(id, text); },
+        [this, id, text = entry->text] { return project_->replace_text(id, text); }}));
+}
+
+core::Result<void> Session::set_value(std::string_view pointer, std::string_view json_value) {
+    const auto* entry = selected();
+    if (!entry) return report(missing("no_selection", "No asset is selected."));
+    const auto id = entry->definition->id();
+    auto after = with_value(*entry, pointer, json_value);
+    if (!after) return report(core::Result<void>::failure(after.error()));
+    if (after.value() == entry->text) return core::Result<void>::success();
+    return report(history_.execute({"Edit " + entry->definition->metadata().display_name,
         [this, id, text = std::move(after).value()] { return project_->replace_text(id, text); },
         [this, id, text = entry->text] { return project_->replace_text(id, text); }}));
 }

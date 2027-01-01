@@ -637,6 +637,16 @@ Contract, states and codes: `docs/ai/TASK_FORMAT.md`.
 
 Contract, report format and codes: `docs/ai/VALIDATION.md`.
 
+## Editor widgets (Phase 19.7, `editors/framework`, `widgets.hpp`)
+
+Display-free widget logic: asset choices by kind, reference resolution, issue
+text, project folder check and sprite layout. `read_value`, `with_value` and
+`Session::set_value` read and replace an existing document value by JSON pointer
+(numbers, enumerations, colors, references). The shared codec checks the result;
+a rejected value changes nothing. Dependencies are not updated automatically.
+Drawing is in `editors/app/src/widgets.hpp`. Animation preview uses the engine's
+`AnimationController`.
+
 ## Asset operations (Phase 19.3, `editors/framework`, `asset_operations.hpp`)
 
 `retroforge::editor::AssetOperations` is the library interface for asset work

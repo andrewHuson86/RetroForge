@@ -1,0 +1,128 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include <filesystem>
+
+#include <retroforge/core/animation_definition.hpp>
+#include <retroforge/core/identifiers.hpp>
+#include <retroforge/editor/session.hpp>
+#include <retroforge/editor/widgets.hpp>
+#include <retroforge/engine/animation.hpp>
+
+using namespace retroforge;
+namespace fs = std::filesystem;
+
+namespace {
+struct TempProject {
+    fs::path path = fs::temp_directory_path() /
+        ("retroforge-widgets-" + core::AssetId::generate().value().to_string());
+    TempProject() { fs::copy(RETROFORGE_SAMPLES_DIR, path, fs::copy_options::recursive); }
+    ~TempProject() {
+        std::error_code ignored;
+        fs::remove_all(path, ignored);
+    }
+};
+const auto sprite = core::AssetId::parse("00000000-0000-4000-9000-000000000010").value();
+const auto tile = core::AssetId::parse("00000000-0000-4000-9000-000000000020").value();
+} // namespace
+
+TEST_CASE("widget selections and references resolve", "[editor][widgets]") {
+    const auto opened = editor::Project::open(RETROFORGE_SAMPLES_DIR);
+    REQUIRE(opened);
+    const auto& project = opened.value();
+
+    const auto sprites = editor::asset_choices(project, core::AssetKind::sprite, "grass");
+    REQUIRE(sprites.size() == 1);
+    CHECK(sprites[0].id == sprite);
+    CHECK(editor::asset_choices(project, core::AssetKind::event_definition).empty());
+
+    const auto references = editor::reference_list(project, *project.find(tile));
+    REQUIRE(references.size() == 1);
+    CHECK(references[0].id == sprite);
+    CHECK(references[0].role == "sprite");
+    CHECK(references[0].state == editor::ReferenceState::resolved);
+    CHECK(editor::resolve_reference(project, sprite, core::AssetKind::tile).state ==
+          editor::ReferenceState::wrong_kind);
+    CHECK(editor::resolve_reference(project, core::AssetId::generate().value()).state ==
+          editor::ReferenceState::missing);
+
+    const auto layout = editor::sprite_layout(project, sprite);
+    REQUIRE(layout);
+    CHECK(layout->width > 0);
+    CHECK_FALSE(editor::sprite_layout(project, tile));
+
+    CHECK(editor::is_project_folder(RETROFORGE_SAMPLES_DIR));
+    CHECK_FALSE(editor::is_project_folder(""));
+    CHECK(editor::issue_text(&project, {core::ValidationSeverity::warning, "a.code", "Message.",
+        sprite, "", "", ""}) == "warning  tiles/grass.sprite.json  a.code: Message.");
+}
+
+TEST_CASE("numeric, enumeration and color values persist", "[editor][widgets]") {
+    TempProject temp;
+    editor::Session session;
+    REQUIRE(session.open(temp.path));
+    session.select(tile);
+
+    REQUIRE(session.set_value("/asset/tile/movement/speed_scale", "0.5"));
+    REQUIRE(session.set_value("/asset/tile/layer", "\"decoration\""));
+    const core::Color color{1, 2, 3, 4};
+    REQUIRE(session.set_value("/asset/tile/visual/tint", editor::color_value(color)));
+    REQUIRE(session.save_all());
+
+    editor::Session reopened;
+    REQUIRE(reopened.open(temp.path));
+    reopened.select(tile);
+    const auto& entry = *reopened.selected();
+    CHECK(editor::read_value(entry, "/asset/tile/movement/speed_scale").value() == "0.5");
+    CHECK(editor::read_value(entry, "/asset/tile/layer").value() == "\"decoration\"");
+    const auto read = editor::read_color(entry, "/asset/tile/visual/tint");
+    REQUIRE(read);
+    CHECK(read.value() == color);
+
+    REQUIRE(session.undo());
+    CHECK(editor::read_color(*session.selected(), "/asset/tile/visual/tint").value() ==
+          core::Color{255, 255, 255, 255});
+}
+
+TEST_CASE("invalid widget values are reported and change nothing", "[editor][widgets]") {
+    TempProject temp;
+    editor::Session session;
+    REQUIRE(session.open(temp.path));
+    session.select(tile);
+    const auto before = session.selected()->text;
+
+    CHECK_FALSE(session.set_value("/asset/tile/layer", "\"roof\""));
+    CHECK_FALSE(session.set_value("/asset/tile/movement/speed_scale", "\"fast\""));
+    CHECK_FALSE(session.set_value("/asset/tile/visual/tint/red", "256"));
+    CHECK_FALSE(session.set_value("/asset/tile/missing", "1"));
+    CHECK_FALSE(session.set_value("not a pointer", "1"));
+    CHECK_FALSE(session.set_value("/asset/tile/layer", "{"));
+    CHECK_FALSE(session.set_value("/asset/id", "\"00000000-0000-4000-9000-0000000000ff\""));
+    CHECK_FALSE(editor::read_color(*session.selected(), "/asset/tile/layer"));
+
+    CHECK(session.selected()->text == before);
+    CHECK_FALSE(session.history().can_undo());
+    CHECK_FALSE(session.log().entries().empty());
+}
+
+TEST_CASE("the sample animation plays over resolvable sprites", "[editor][widgets]") {
+    TempProject temp;
+    fs::copy_file(fs::path(RETROFORGE_SOURCE_DIR) / "tests/data/terrain_blink.animation.json",
+                  temp.path / "terrain_blink.animation.json");
+    const auto opened = editor::Project::open(temp.path);
+    REQUIRE(opened);
+    const auto& project = opened.value();
+    const auto id = core::AssetId::parse("00000000-0000-4000-9000-0000000000a0").value();
+    REQUIRE(project.find(id));
+    const auto animation = std::dynamic_pointer_cast<const core::AnimationDefinition>(
+        project.find(id)->definition);
+    REQUIRE(animation);
+
+    engine::AnimationController player;
+    REQUIRE(player.change(animation));
+    CHECK(player.sprite_id() == sprite);
+    (void)player.update(std::chrono::milliseconds{500});
+    REQUIRE(player.sprite_id());
+    CHECK(*player.sprite_id() != sprite);
+    CHECK(editor::sprite_layout(project, *player.sprite_id()));
+    CHECK(project.issues().empty());
+}

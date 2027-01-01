@@ -41,6 +41,8 @@ public:
     void select(std::optional<core::AssetId> id);
 
     [[nodiscard]] core::Result<void> set_field(AssetField field, std::string_view value);
+    // Replaces one value of the selected asset; see with_value() in widgets.hpp.
+    [[nodiscard]] core::Result<void> set_value(std::string_view pointer, std::string_view json_value);
     [[nodiscard]] core::Result<void> undo();
     [[nodiscard]] core::Result<void> redo();
     [[nodiscard]] core::Result<void> save_all();

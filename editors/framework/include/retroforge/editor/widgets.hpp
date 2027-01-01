@@ -1,0 +1,63 @@
+#pragma once
+
+// Display-free logic behind the shared editor widgets. Nothing here holds asset
+// rules: values are written through Session::set_value and checked by the codecs.
+
+#include <array>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <retroforge/core/math.hpp>
+#include <retroforge/core/sprite_definition.hpp>
+#include <retroforge/editor/project.hpp>
+
+namespace retroforge::editor {
+
+// Asset, event, character and item selection: pass the wanted kind.
+struct AssetChoice {
+    core::AssetId id;
+    std::string label; // Name, "*" if unsaved, and kind.
+    std::string relative_path;
+};
+[[nodiscard]] std::vector<AssetChoice> asset_choices(const Project& project,
+    std::optional<core::AssetKind> kind = std::nullopt, std::string_view filter = {});
+
+enum class ReferenceState { resolved, missing, wrong_kind };
+struct Reference {
+    core::AssetId id;
+    std::string role;
+    std::string label;
+    ReferenceState state{ReferenceState::resolved};
+};
+[[nodiscard]] Reference resolve_reference(const Project& project, core::AssetId id,
+    std::optional<core::AssetKind> expected = std::nullopt);
+// The asset's dependencies, in document order.
+[[nodiscard]] std::vector<Reference> reference_list(const Project& project, const AssetEntry& entry);
+
+// "error  path  code: message".
+[[nodiscard]] std::string issue_text(const Project* project, const core::ValidationMessage& issue);
+
+// File selection: whether the folder holds a project file.
+[[nodiscard]] bool is_project_folder(std::string_view path);
+
+// The value at a JSON pointer such as "/asset/tile/layer", as JSON text.
+// Numeric and enumeration widgets read and write these.
+[[nodiscard]] core::Result<std::string> read_value(const AssetEntry& entry, std::string_view pointer);
+// The document with an existing value replaced; nothing is modified.
+[[nodiscard]] core::Result<std::string> with_value(
+    const AssetEntry& entry, std::string_view pointer, std::string_view json_value);
+
+// Color selection, for {"red","green","blue","alpha"} objects.
+[[nodiscard]] core::Result<core::Color> read_color(const AssetEntry& entry, std::string_view pointer);
+[[nodiscard]] std::string color_value(core::Color color);
+
+// Image preview: what a sprite looks like without its image file.
+struct SpriteLayout {
+    core::SpriteData data;
+    int width{};  // 0 means the whole image, size unknown.
+    int height{};
+};
+[[nodiscard]] std::optional<SpriteLayout> sprite_layout(const Project& project, core::AssetId id);
+
+} // namespace retroforge::editor

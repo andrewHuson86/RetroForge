@@ -68,6 +68,7 @@ add_executable(retroforge_tests
     test_capability_registry.cpp
     test_agent_prompts.cpp
     test_validation_workflow.cpp
+    test_editor_widgets.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"

@@ -29,7 +29,7 @@ The sample project manifest is [`samples/retroforge.project.json`](../../../samp
 
 - `Project::open(root)` opens a project folder and loads asset documents. An unusable project file fails the open; asset-load problems are retained as issues.
 - `assets()`, `find(id)`, and `filter(text)` expose loaded entries. Filters match asset name, kind, or relative path.
-- `issues()` combines load problems with metadata and dependency diagnostics.
+- `issues()` combines load problems with every engine validator's findings under the editor validation profile; the desktop Errors panel displays this result.
 - `replace_text`, `with_field`, `add`, and `save` support validated in-memory edits and file writes. Save refuses to overwrite a file changed on disk since it was read.
 - `decode_asset` selects a shared codec from the document's declared kind.
 

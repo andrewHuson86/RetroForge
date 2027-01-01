@@ -9,24 +9,26 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-000 | Workstream handoff foundation | merged | Merged in PR #67. |
 | DOC-001 | Shared-core guide | merged | Merged in PR #68. |
 | DOC-002 | Engine-core subsystem map | merged | Merged in PR #69. |
-| DOC-003 | Unit-test index | merged | Merged in PR #70. |
+| DOC-003 | Unit-test index | merged | Initial index merged in PR #70; expanded in this pass for Phase 19 editor and workflow tests. |
 | DOC-004 | Sample asset catalog | merged | Merged in PR #75. |
 | DOC-005 | Runtime launcher guide | merged | Merged in PR #76. |
-| DOC-006 | Editor framework guide | merged | Merged in PR #78. |
-| DOC-007 | Future-area proposals | awaiting-review | Refreshed after Phase 18; distinguishes implemented dialogue/sequence and audio runtime foundations from remaining proposed tooling and pipeline work. PR #79 was intentionally closed without merging because it predated Phase 18; this refreshed pass supersedes that attempt and is in PR #86. |
+| DOC-006 | Editor framework guide | merged | Initial guide merged in PR #78; substantially refreshed for Phase 19 in DOC-008. |
+| DOC-007 | Future-area proposals | merged | Refreshed after Phase 18 and merged in PR #86; Phase 19 project/editor boundaries are refreshed in DOC-008. |
+| DOC-008 | Phase 19 editor and workflow documentation refresh | awaiting-review | Refreshes the editor guide, unit-test index, opportunity audit, and future-area proposals for the partial editor/project/task/validation implementation. PR #95. |
+| DOC-009 | AI production workflow integration guide | pending | Map how the capability registry, task schema, role prompts, task graph, and validation workflow fit together; distinguish implemented library services from caller-owned orchestration and remaining limitations. |
 
 Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blocked`.
 
 ## Current handoff
 
-- **Current task:** DOC-007 — Future-area proposals (post-Phase 18 refresh)
-- **Branch:** `docs-future-area-proposals-phase18`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/86
-- **Files changed:** `docs/ai/docs/future-area-proposals.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `AGENTS.md`; workstream process and agent guidance; documentation opportunity audit; `docs/API_CONTRACTS.md`; `docs/DATA_FORMATS.md`; `docs/TESTING_GUIDE.md`; shared dialogue and sequence definition headers; engine dialogue/sequence runner headers and implementations; `tests/unit/test_dialogue.cpp`; `tests/unit/test_sequence.cpp`; audio and gameplay-audio headers/implementations; `tests/unit/test_audio.cpp`; `tests/unit/test_game_audio.cpp`; `tests/unit/test_synth.cpp`; `tests/unit/test_sequencer.cpp`; `tests/unit/test_music_transitions.cpp`; `tests/unit/CMakeLists.txt`; root and launcher CMake; launcher source; existing runtime/editor guides.
-- **Validation:** Confirmed dialogue/sequence runtime responsibilities and their presentation/persistence boundaries against current interfaces and implementations; checked focused tests for the behavior described. Confirmed Phase 18 audio runtime and gameplay integration and the registered audio test surface. Confirmed root CMake currently composes shared core, engine core, editor framework, and one runtime launcher; launcher asset copying is not a general packaging pipeline. Compared branch with latest `main` (base SHA `24280051a81c7ad2d2f0382c7c21011d7886de8d`): exactly three changed files, all under `docs/ai/docs/`. Checked repository links and the changed-file boundary. Documentation-only; no engine build or tests were run.
-- **Unresolved questions:** Future project-manifest, import, package, editor-authoring, and demo-project contracts remain intentionally open for owner/implementation decisions. No unsupported formats, APIs, or target locations were specified.
-- **Next task:** After PR #86 is reviewed and merged, perform a fresh documentation opportunity audit against the then-current repository and propose the next queue item; there are no other pending tasks in the current queue.
+- **Current task:** DOC-008 — Phase 19 editor and workflow documentation refresh
+- **Branch:** `docs-phase19-editor-review`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/95
+- **Files changed:** `docs/ai/docs/editor-framework-guide.md`, `docs/ai/docs/unit-test-index.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-opportunities.md`, `docs/ai/docs/future-area-proposals.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `AGENTS.md`; `docs/ai/AGENT_GUIDE.md`; `docs/ai/CAPABILITIES.md`; `docs/ai/capabilities.json`; `docs/ai/TASK_FORMAT.md`; `docs/ai/VALIDATION.md`; `docs/API_CONTRACTS.md`; `docs/DATA_FORMATS.md`; `docs/prompts/phase-19-review.md`; editor framework public headers and implementations for project, session, settings, history, asset operations, agent tasks, validation workflow, and widgets; desktop editor app source and CMake; `tests/unit/CMakeLists.txt`; and the seven Phase 19 editor/agent-workflow test sources.
+- **Validation:** Confirmed the new guide's API and app claims against current public headers/implementations and the capability registry. Confirmed all seven test-index additions are explicitly registered in `tests/unit/CMakeLists.txt` and inspected their test cases. Checked repository paths and source names against current `main`. Compared the branch with the latest `main`; changes are limited to six files under `docs/ai/docs/`. Documentation-only; no engine build or tests were run.
+- **Unresolved questions:** The editor capability remains partial. The task graph and validation workflow are library APIs with caller-owned task-file I/O; the desktop app does not expose agent orchestration. Media import/export, full payload authoring, actual texture previews, and general build/package workflows remain unimplemented.
+- **Next task:** DOC-009 — AI production workflow integration guide, after PR #95 is reviewed and merged.
 
 ## Pass completion rules
 

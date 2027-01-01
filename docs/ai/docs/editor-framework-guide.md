@@ -4,7 +4,7 @@
 
 The editor is now a **partial, implemented desktop application and supporting C++ framework**, introduced across Phase 19. It can open a project, discover and inspect asset definitions, edit common metadata, save changes, undo/redo, show project diagnostics, and preview sprite layouts and animations.
 
-It is not yet a complete asset-authoring environment or production pipeline. The application inspector currently edits only `display_name` and `description`; media import/export and asset deletion are unsupported; sprite previews show layout rather than actual texture pixels; and agent task orchestration is a library API rather than an integrated application workflow. The capability registry at [`docs/ai/capabilities.json`](../capabilities.json) is the concise machine-readable maturity reference.
+It is not yet a complete asset-authoring environment or production pipeline. The application inspector currently edits only `display_name` and `description`; media import is PNG only, media export is unsupported and the application offers neither import nor deletion; sprite previews show layout rather than actual texture pixels; and agent task orchestration is a library API rather than an integrated application workflow. The capability registry at [`docs/ai/capabilities.json`](../capabilities.json) is the concise machine-readable maturity reference.
 
 ## Build targets and dependencies
 
@@ -54,7 +54,7 @@ An `AssetEntry` keeps the current document text, last-saved text, decoded immuta
 - Check a proposed document without writing.
 - Create and update asset documents with validation and write-safety checks.
 
-The library reports `remove`, `import_media`, and `export_media` as unsupported. Updates cannot change an asset's ID or kind. Writes that introduce new validation errors are rejected; missing references may remain as diagnostics for repair workflows. The application does not currently expose a complete create/delete/import workflow.
+The library reports `export_media` as unsupported; `import_media` takes PNG textures and `remove` refuses assets that others depend on. Updates cannot change an asset's ID or kind. Writes that introduce new validation errors are rejected; missing references may remain as diagnostics for repair workflows. The application does not currently expose a complete create/delete/import workflow.
 
 ### Agent task graph
 

@@ -1645,3 +1645,19 @@ No editor UI, so no manual runtime checks. Remove and preview remain.
 **Not run:** nothing was built or tested (no checkout available), Windows/MSVC,
 GitHub Actions. The patch was written from files read through the GitHub API
 and was not applied to a real clone.
+
+## 2027-01-01 — Phase 20.1 asset removal
+
+**Branch:** phase-20-1-asset-remove
+
+**Done:** `AssetOperations::remove` deletes an asset's document, returns a
+`WriteReport` and refuses assets in use or changed on disk. Images stay. Updated
+the capability registry, contracts and AI docs; 2 tests added. No editor UI, so
+no manual runtime checks. Preview remains.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** `main` (including the previously unbuilt PNG import)
+built and passed CTest 468/468; this branch built and passed CTest 470/470.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
+GitHub Actions.

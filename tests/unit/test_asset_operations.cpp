@@ -188,7 +188,6 @@ TEST_CASE("missing references warn and a broken asset can be repaired", "[asset_
 TEST_CASE("unsupported operations are listed and reported", "[asset_operations]") {
     TempProject temp;
     auto operations = open(temp.path);
-    CHECK(operations.remove(grass).error().code == "unsupported_operation");
     CHECK(operations.export_media(grass, "a.png").error().code == "unsupported_operation");
     CHECK(operations.read(grass));
 
@@ -256,4 +255,44 @@ TEST_CASE("import_media copies a PNG and creates its texture", "[asset_operation
     REQUIRE(FileSystem::write_text_file(temp.path / "art/taken.texture.json", "{}"));
     CHECK(code(source, "art/taken.png") == "asset_path_exists");
     CHECK_FALSE(fs::exists(temp.path / "art/taken.png"));
+}
+
+TEST_CASE("remove deletes only an unused, unchanged asset document", "[asset_operations]") {
+    TempProject temp;
+    auto operations = open(temp.path);
+    CHECK(operations.remove(absent).status.error().code == "asset_not_found");
+
+    const auto used = operations.remove(grass);
+    REQUIRE_FALSE(used.status);
+    CHECK(used.status.error().code == "asset_in_use");
+    CHECK(has_code(used.diagnostics, "asset_in_use"));
+    CHECK(fs::exists(temp.path / "tiles/grass.sprite.json"));
+
+    const auto file = temp.path / "copy.sprite.json";
+    REQUIRE(operations.create("copy.sprite.json", copy_of_grass(operations).dump(2)).status);
+    const auto text = read_file(file);
+    REQUIRE(FileSystem::write_text_file(file, "changed"));
+    CHECK(operations.remove(fresh).status.error().code == "file_changed_on_disk");
+    CHECK(read_file(file) == "changed");
+    CHECK(operations.read(fresh));
+
+    REQUIRE(FileSystem::write_text_file(file, text));
+    CHECK(operations.remove(fresh).status);
+    CHECK_FALSE(fs::exists(file));
+    CHECK(operations.read(fresh).error().code == "asset_not_found");
+    CHECK_FALSE(open(temp.path).read(fresh));
+}
+
+TEST_CASE("remove leaves an imported image in place", "[asset_operations]") {
+    TempProject temp;
+    TempProject outside;
+    const auto source = outside.path / "hero.png";
+    REQUIRE(FileSystem::write_text_file(source, "\x89PNG\r\n\x1a\n"));
+    auto operations = open(temp.path);
+    const auto imported = operations.import_media(source, "art/hero.png");
+    REQUIRE(imported.status);
+
+    CHECK(operations.remove(*imported.id).status);
+    CHECK_FALSE(fs::exists(temp.path / "art/hero.texture.json"));
+    CHECK(fs::exists(temp.path / "art/hero.png"));
 }

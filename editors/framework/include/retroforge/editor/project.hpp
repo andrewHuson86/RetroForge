@@ -54,6 +54,9 @@ public:
     [[nodiscard]] core::Result<core::AssetId> add(std::string_view relative_path, std::string text);
     // Refuses to overwrite a file that changed on disk since it was read.
     [[nodiscard]] core::Result<void> save(core::AssetId id);
+    // Deletes the asset's document file; other files stay. Refuses a file that
+    // changed on disk since it was read. Dependents are not checked.
+    [[nodiscard]] core::Result<void> remove(core::AssetId id);
     // Files that open() could not load.
     [[nodiscard]] const core::ValidationResult& load_issues() const { return load_issues_; }
 

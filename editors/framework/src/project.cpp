@@ -310,4 +310,29 @@ core::Result<void> Project::save(core::AssetId id) try {
     return core::Result<void>::failure(fail("save_failed", exception.what(), ErrorCategory::io));
 }
 
+core::Result<void> Project::remove(core::AssetId id) try {
+    const auto* entry = find(id);
+    if (!entry)
+        return core::Result<void>::failure(fail("asset_not_found", "No such asset.", ErrorCategory::not_found));
+    if (!entry->saved_text.empty()) { // A new, unsaved asset has no file.
+        const auto inside = core::FileSystem::resolve_project_path(
+            root_, entry->path.lexically_relative(root_));
+        if (!inside) return core::Result<void>::failure(inside.error());
+        const auto disk = core::FileSystem::read_text_file(entry->path);
+        if (!disk) return core::Result<void>::failure(disk.error());
+        if (disk.value() != entry->saved_text)
+            return core::Result<void>::failure(fail("file_changed_on_disk",
+                "Not removed, the file changed outside the editor: " + entry->relative_path,
+                ErrorCategory::io));
+        std::error_code error;
+        if (!std::filesystem::remove(entry->path, error) || error)
+            return core::Result<void>::failure(fail("remove_failed",
+                "The asset file could not be deleted: " + entry->relative_path, ErrorCategory::io));
+    }
+    assets_.erase(assets_.begin() + (entry - assets_.data()));
+    return core::Result<void>::success();
+} catch (const std::exception& exception) {
+    return core::Result<void>::failure(fail("remove_failed", exception.what(), ErrorCategory::io));
+}
+
 } // namespace retroforge::editor

@@ -1,14 +1,14 @@
 # Status
 
 - **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
-- **State:** in progress; duplicate detection (no UI) texture image file references with validation, and PNG import (library only) done. Next: remove and preview.
+- **State:** in progress; duplicate detection (no UI) texture image file references with validation, PNG import and remove (both library only) done. Next: preview.
 - **Last completed:** Phase 19 review
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
 - Agent tasks are in memory only: no task file loading or saving, permissions or orchestration.
 - The validation workflow has no command line, checks no media content and omits the engine revision from reports.
-- Asset operations cannot delete or export, import only PNG textures, have no command line and take no lock against other writers.
+- Asset operations cannot export, import only PNG textures, keep images when removing assets, have no command line and take no lock against other writers.
 - `docs/DEVELOPMENT_ROADMAP.md` calls Phase 20 audio authoring tools; `README.md` calls it individual editors, starting with the asset manager. Task files follow `README.md`; the owner should confirm.
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.

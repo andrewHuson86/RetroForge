@@ -100,7 +100,7 @@
    {"id": "update", "supported": true},
    {"id": "validate", "supported": true},
    {"id": "query", "supported": true},
-   {"id": "remove", "supported": false},
+   {"id": "remove", "supported": true},
    {"id": "import_media", "supported": true},
    {"id": "export_media", "supported": false}
   ]

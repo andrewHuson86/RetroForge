@@ -52,7 +52,7 @@ constexpr OperationSupport operations[] = {
     {AssetOperation::update, "update", true},
     {AssetOperation::validate, "validate", true},
     {AssetOperation::query, "query", true},
-    {AssetOperation::remove, "remove", false},
+    {AssetOperation::remove, "remove", true},
     {AssetOperation::import_media, "import_media", true},
     {AssetOperation::export_media, "export_media", false},
 };
@@ -319,8 +319,25 @@ WriteReport AssetOperations::update(AssetId id, std::string document) {
     return report;
 }
 
-core::Result<void> AssetOperations::remove(AssetId) {
-    return unsupported("Deleting assets is not implemented.");
+WriteReport AssetOperations::remove(AssetId id) {
+    WriteReport report;
+    report.id = id;
+    const auto* entry = project_.find(id);
+    if (!entry) return fail(report, not_found());
+    auto dependents = describe(project_, *entry).dependents;
+    std::erase(dependents, id);
+    if (!dependents.empty()) {
+        std::string message = "Other assets depend on this one:";
+        for (const auto& dependent : dependents)
+            message += ' ' + project_.find(dependent)->relative_path;
+        return fail(report, {ErrorCategory::invalid_argument, "asset_in_use", message});
+    }
+    auto after = project_.assets();
+    std::erase_if(after, [&](const AssetEntry& item) { return item.definition->id() == id; });
+    judge(report, project_.root(), project_.assets(), after);
+    if (!report.status) return report;
+    if (const auto removed = project_.remove(id); !removed) return fail(report, removed.error());
+    return report;
 }
 
 WriteReport AssetOperations::import_media(

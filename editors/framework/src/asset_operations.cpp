@@ -29,6 +29,8 @@
 #include <retroforge/core/synth_definition.hpp>
 #include <retroforge/core/tile_definition.hpp>
 
+#include "run_validators.hpp"
+
 namespace retroforge::editor {
 namespace {
 
@@ -62,8 +64,10 @@ std::vector<std::shared_ptr<const Base>> make_all() {
     return {std::make_shared<Validators>()...};
 }
 
-ValidationResult run_validators(const std::vector<AssetEntry>& assets,
-                                const core::ValidationProfile& profile) {
+} // namespace
+
+core::ValidationResult run_validators(
+    const std::vector<AssetEntry>& assets, const core::ValidationProfile& profile) {
     using namespace core;
     static const auto object_validators = make_all<IObjectValidator,
         AssetMetadataValidator, SpriteDefinitionValidator, AnimationDefinitionValidator,
@@ -95,6 +99,8 @@ ValidationResult run_validators(const std::vector<AssetEntry>& assets,
     }
     return result;
 }
+
+namespace {
 
 bool concerns(const ValidationMessage& message, AssetId id) {
     // A cycle is filed under one member but names them all.

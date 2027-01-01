@@ -4,6 +4,7 @@
 
 #include <retroforge/core/animation_definition.hpp>
 #include <retroforge/core/identifiers.hpp>
+#include <retroforge/editor/asset_operations.hpp>
 #include <retroforge/editor/session.hpp>
 #include <retroforge/editor/widgets.hpp>
 #include <retroforge/engine/animation.hpp>
@@ -125,4 +126,23 @@ TEST_CASE("the sample animation plays over resolvable sprites", "[editor][widget
     CHECK(*player.sprite_id() != sprite);
     CHECK(editor::sprite_layout(project, *player.sprite_id()));
     CHECK(project.issues().empty());
+}
+
+TEST_CASE("the editor reports the same findings as asset operations", "[editor][widgets]") {
+    TempProject temp;
+    editor::Session session;
+    REQUIRE(session.open(temp.path));
+    CHECK(session.project()->issues().empty());
+    session.select(tile);
+
+    // Only the typed reference validator sees a dependency on the wrong kind.
+    REQUIRE(session.set_value("/asset/dependencies/0/asset_id",
+                              "\"00000000-0000-4000-9000-000000000021\""));
+    const auto shown = session.project()->issues();
+    CHECK(shown.has_errors());
+    REQUIRE(session.save_all());
+
+    const auto operations = editor::AssetOperations::open(temp.path);
+    REQUIRE(operations);
+    CHECK(shown.messages() == operations.value().validate().messages());
 }

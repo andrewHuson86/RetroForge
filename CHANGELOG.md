@@ -233,3 +233,6 @@
 ## 0.1.0 — Phase 19.6 validation and revision workflow
 - Added task output validation with a machine-readable report, revision
   requests, gated completion and revalidation of affected tasks.
+
+## 0.1.0 — Phase 19 review
+- Fixed the editor's Errors panel skipping most engine validators.

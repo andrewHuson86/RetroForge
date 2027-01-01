@@ -1576,3 +1576,22 @@ after 3 s.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
 GitHub Actions.
+
+## 2027-01-01 — Phase 19 review
+
+**Branch:** phase-19-review
+
+**Done:** reviewed `editors/` against README Phase 19. Fixed one defect: the
+Errors panel (`Project::issues`) ran only metadata and dependency validators, so
+typed reference errors were not shown. It now shares the validator list with
+asset operations; 1 test, seen to fail before the fix. Added the 20.1 task and a
+manual check. Remaining gaps are in `STATUS.md`; the 19.7 widgets without a
+drawn control are left for the Phase 20 editors. `docs/ai/` was covered by its
+existing tests, not reread line by line.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, editor on, SDL console build without
+X11 or Wayland:** Debug and Release built (resumed after command time limits);
+CTest passed 461/461 in each. Both editor builds opened `samples` with the dummy
+video driver and ran until stopped after 3 s.
+
+**Not run:** Windows/MSVC, manual GUI checks, sanitizers, GitHub Actions.

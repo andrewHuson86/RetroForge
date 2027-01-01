@@ -69,8 +69,8 @@ it, so it cannot be read from the repository. From a clean tree it:
    renames the file so it is not applied twice.
 3. Configures with the `windows-msvc` preset, then builds and tests Debug and
    Release, stopping at the first failure.
-4. Shows `docs/MANUALTESTS.md`, launches the Release runtime and asks whether to
-   continue.
+4. Shows `docs/MANUALTESTS.md`, launches both the Release runtime and editor 
+    and asks whether to continue.
 5. Pushes the branch.
 
 It does not open a pull request or merge. In the reply, give only the invocation:

@@ -1,6 +1,9 @@
 #include <retroforge/editor/asset_operations.hpp>
 
 #include <algorithm>
+#include <array>
+#include <exception>
+#include <fstream>
 #include <utility>
 
 #include <retroforge/core/animation_definition.hpp>
@@ -14,6 +17,7 @@
 #include <retroforge/core/effect_definition.hpp>
 #include <retroforge/core/equipment_definition.hpp>
 #include <retroforge/core/event_definition.hpp>
+#include <retroforge/core/filesystem.hpp>
 #include <retroforge/core/item_definition.hpp>
 #include <retroforge/core/map_definition.hpp>
 #include <retroforge/core/map_piece_definition.hpp>
@@ -27,6 +31,7 @@
 #include <retroforge/core/spell_definition.hpp>
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/synth_definition.hpp>
+#include <retroforge/core/texture_definition.hpp>
 #include <retroforge/core/tile_definition.hpp>
 
 #include "run_validators.hpp"
@@ -64,13 +69,48 @@ std::vector<std::shared_ptr<const Base>> make_all() {
     return {std::make_shared<Validators>()...};
 }
 
+// Whether each named image is a PNG file inside the project. Only the signature is read.
+ValidationResult check_texture_files(
+    const std::filesystem::path& root, const std::vector<AssetEntry>& assets) {
+    ValidationResult result;
+    for (const auto& entry : assets) {
+        const auto* texture =
+            dynamic_cast<const core::TextureDefinition*>(entry.definition.get());
+        if (!texture || texture->data().file.empty() || !texture->validate()) continue;
+        const auto report = [&](const char* code, const char* problem) {
+            result.add({ValidationSeverity::error, code, problem + texture->data().file,
+                        texture->id(), "TextureDefinition", "texture.file", entry.relative_path});
+        };
+        try {
+            const auto relative = from_utf8(texture->data().file);
+            if (!core::FileSystem::resolve_project_path(root, relative)) {
+                report("asset.texture.file_outside_project", "Image is outside the project: ");
+                continue;
+            }
+            std::error_code error;
+            if (!std::filesystem::is_regular_file(root / relative, error)) {
+                report("asset.texture.file_missing", "Image file not found: ");
+                continue;
+            }
+            std::array<char, 8> header{};
+            std::ifstream file(root / relative, std::ios::binary);
+            file.read(header.data(), header.size());
+            if (!file || std::string_view(header.data(), header.size()) != "\x89PNG\r\n\x1a\n")
+                report("asset.texture.file_not_png", "Image is not a readable PNG: ");
+        } catch (const std::exception&) {
+            report("asset.texture.file_missing", "Image file not readable: ");
+        }
+    }
+    return result;
+}
+
 } // namespace
 
 core::ValidationResult run_validators(
-    const std::vector<AssetEntry>& assets, const core::ValidationProfile& profile) {
+    const std::filesystem::path& root, const std::vector<AssetEntry>& assets, const core::ValidationProfile& profile) {
     using namespace core;
     static const auto object_validators = make_all<IObjectValidator,
-        AssetMetadataValidator, SpriteDefinitionValidator, AnimationDefinitionValidator,
+        AssetMetadataValidator, TextureDefinitionValidator, SpriteDefinitionValidator, AnimationDefinitionValidator,
         TileDefinitionValidator, MapDefinitionValidator, MapPieceDefinitionValidator,
         ItemDefinitionValidator, CurrencyDefinitionValidator, EquipmentValidator,
         CharacterDefinitionValidator, ContainerDefinitionValidator, ReputationDefinitionValidator,
@@ -97,6 +137,7 @@ core::ValidationResult run_validators(
             if (message.asset_id == entry.definition->id()) message.file_path = entry.relative_path;
         result.add(std::move(message));
     }
+    result.append(profile.apply(check_texture_files(root, assets)));
     return result;
 }
 
@@ -109,12 +150,13 @@ bool concerns(const ValidationMessage& message, AssetId id) {
 }
 
 // Refuses a change only for errors it adds, so a broken asset can still be repaired.
-void judge(WriteReport& report, const std::vector<AssetEntry>& before,
+void judge(WriteReport& report, const std::filesystem::path& root,
+           const std::vector<AssetEntry>& before,
            const std::vector<AssetEntry>& after) {
     const auto profile = core::ValidationProfile::editor();
-    auto old = run_validators(before, profile).messages();
+    auto old = run_validators(root, before, profile).messages();
     bool rejected = false;
-    const auto found = run_validators(after, profile);
+    const auto found = run_validators(root, after, profile);
     for (const auto& message : found.messages()) {
         const auto same = std::find(old.begin(), old.end(), message);
         const bool added = same == old.end();
@@ -212,14 +254,15 @@ core::Result<std::vector<AssetId>> AssetOperations::required_assets(AssetId id) 
 
 ValidationResult AssetOperations::validate(const core::ValidationProfile& profile) const {
     auto result = profile.apply(project_.load_issues());
-    result.append(run_validators(project_.assets(), profile));
+    result.append(run_validators(project_.root(), project_.assets(), profile));
     return result;
 }
 
 core::Result<ValidationResult> AssetOperations::validate_asset(AssetId id) const {
     if (!project_.find(id)) return core::Result<ValidationResult>::failure(not_found());
     ValidationResult result;
-    const auto found = run_validators(project_.assets(), core::ValidationProfile::editor());
+    const auto found = run_validators(
+        project_.root(), project_.assets(), core::ValidationProfile::editor());
     for (const auto& message : found.messages())
         if (concerns(message, id)) result.add(message);
     return core::Result<ValidationResult>::success(std::move(result));
@@ -242,7 +285,7 @@ WriteReport AssetOperations::check(std::string_view document) const {
                                  "An edit cannot change an asset's ID or kind."});
         found->definition = definition.value();
     }
-    judge(report, project_.assets(), after);
+    judge(report, project_.root(), project_.assets(), after);
     return report;
 }
 
@@ -252,7 +295,7 @@ WriteReport AssetOperations::create(std::string_view relative_path, std::string 
     const auto added = changed.add(relative_path, std::move(document));
     if (!added) return fail(report, added.error());
     report.id = added.value();
-    judge(report, project_.assets(), changed.assets());
+    judge(report, project_.root(), project_.assets(), changed.assets());
     if (!report.status) return report;
     if (const auto saved = changed.save(*report.id); !saved) return fail(report, saved.error());
     project_ = std::move(changed);
@@ -265,7 +308,7 @@ WriteReport AssetOperations::update(AssetId id, std::string document) {
     auto changed = project_;
     const auto replaced = changed.replace_text(id, std::move(document));
     if (!replaced) return fail(report, replaced.error());
-    judge(report, project_.assets(), changed.assets());
+    judge(report, project_.root(), project_.assets(), changed.assets());
     if (!report.status) return report;
     if (const auto saved = changed.save(id); !saved) return fail(report, saved.error());
     project_ = std::move(changed);

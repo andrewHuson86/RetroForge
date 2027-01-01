@@ -305,7 +305,7 @@ private:
             ImGui::TextWrapped("The sprite is missing or is not a sprite.");
             return;
         }
-        ImGui::TextWrapped("Sprite layout only: texture assets do not name an image file yet.");
+        ImGui::TextWrapped("Sprite layout only: the editor does not draw texture images yet.");
         ImGui::SliderFloat("Zoom", &zoom_, 1.0f, 16.0f, "%.0fx");
         widgets::image_preview(*sprite, zoom_);
     }

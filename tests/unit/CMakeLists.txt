@@ -33,6 +33,7 @@ add_executable(retroforge_tests
     test_component_manager.cpp
     test_collision.cpp
     test_movement.cpp
+    test_texture_definition.cpp
     test_tile_definition.cpp
     test_map.cpp
     test_map_piece_definition.cpp

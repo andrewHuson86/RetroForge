@@ -158,24 +158,40 @@
   {
    "id": "texture",
    "maturity": "partial",
-   "codec": "JsonAssetDefinitionCodec",
+   "codec": "JsonTextureDefinitionCodec",
    "schema_version": {
     "major": 1,
     "minor": 0,
     "patch": 0
    },
-   "documentation": "JSON asset definition format (Phase 2.2)",
+   "documentation": "Texture definitions (Phase 20.1)",
    "sources": [
-    "shared/core/src/json_asset_definition_codec.cpp"
+    "shared/core/src/texture_definition.cpp",
+    "editors/framework/src/asset_operations.cpp"
    ],
    "dependency_roles": [],
    "validators": [
     "AssetMetadataValidator",
+    "TextureDefinitionValidator",
     "AssetDependencyGraphValidator"
    ],
-   "payloads": {},
-   "diagnostic_prefixes": [],
-   "diagnostic_codes": [],
+   "payloads": {
+    "texture": [
+     {
+      "name": "file",
+      "type": "string",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.texture."
+   ],
+   "diagnostic_codes": [
+    "asset.texture.file_outside_project",
+    "asset.texture.file_missing",
+    "asset.texture.file_not_png"
+   ],
    "example": {
     "format": "retroforge.asset",
     "format_version": 1,
@@ -189,11 +205,14 @@
      },
      "display_name": "Example",
      "description": "",
-     "dependencies": []
+     "dependencies": [],
+     "texture": {
+      "file": "textures/example.png"
+     }
     }
    },
    "limitations": [
-    "Metadata envelope only: no typed payload, media file reference or media import."
+    "The texture object is optional. Only the PNG signature is checked; no media import, preview or runtime loading from assets."
    ]
   },
   {

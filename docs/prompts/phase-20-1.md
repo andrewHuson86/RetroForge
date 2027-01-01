@@ -18,5 +18,5 @@ framework in `editors/`.
 Import and locate assets, preview files, detect duplicates and validate
 references, with tests that run without a display.
 
-Texture assets name no image file yet, so decide that format before media import
-and preview. Split the step if it is too large for one task.
+Textures name their image with `texture.file` (`docs/DATA_FORMATS.md`), which
+media import must write. Split the step if it is too large for one task.

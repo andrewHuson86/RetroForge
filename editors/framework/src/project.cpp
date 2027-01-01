@@ -30,6 +30,7 @@
 #include <retroforge/core/spell_definition.hpp>
 #include <retroforge/core/sprite_definition.hpp>
 #include <retroforge/core/synth_definition.hpp>
+#include <retroforge/core/texture_definition.hpp>
 #include <retroforge/core/tile_definition.hpp>
 
 #include "run_validators.hpp"
@@ -64,7 +65,7 @@ Decoded decode_metadata(std::string_view text) {
 
 // Kinds without a typed codec are read as metadata only.
 const Kind kinds[] = {
-    {AssetKind::texture, "texture", decode_metadata<AssetKind::texture>},
+    {AssetKind::texture, "texture", decode_with<core::JsonTextureDefinitionCodec>},
     {AssetKind::sprite, "sprite", decode_with<core::JsonSpriteDefinitionCodec>},
     {AssetKind::animation, "animation", decode_with<core::JsonAnimationDefinitionCodec>},
     {AssetKind::map, "map", decode_with<core::JsonMapDefinitionCodec>},
@@ -207,7 +208,7 @@ std::vector<std::size_t> Project::filter(std::string_view text) const {
 
 core::ValidationResult Project::issues() const {
     auto result = load_issues_;
-    result.append(run_validators(assets_, core::ValidationProfile::editor()));
+    result.append(run_validators(root_, assets_, core::ValidationProfile::editor()));
     return result;
 }
 

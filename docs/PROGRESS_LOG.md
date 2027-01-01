@@ -1632,3 +1632,16 @@ until stopped after 3 s.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
 GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 PNG import
+
+**Branch:** phase-20-1-media-import
+
+**Done:** `AssetOperations::import_media` copies a PNG into the project and
+creates its texture asset. It now takes a destination path and returns a
+`WriteReport`. Updated the capability registry and contracts; 1 test added.
+No editor UI, so no manual runtime checks. Remove and preview remain.
+
+**Not run:** nothing was built or tested (no checkout available), Windows/MSVC,
+GitHub Actions. The patch was written from files read through the GitHub API
+and was not applied to a real clone.

@@ -667,8 +667,13 @@ without the editor UI. There is no command-line tool.
 - `validate`, `validate_asset`, `check`, `create`, `update` and
   `Project::issues` also check that each texture's image file is a PNG inside
   the project (see DATA_FORMATS.md).
-- `asset_operations()` lists every operation. `remove`, `import_media` and
-  `export_media` are unsupported and fail with `unsupported_operation`.
+- `import_media(source, relative_path)` copies a PNG to a new `.png` path in the
+  project and writes `<name>.texture.json` beside it, returning a `WriteReport`.
+  It overwrites nothing. Errors include `media_not_found`, `media_not_png`,
+  `media_path_exists`, `media_copy_failed` and `asset_path_exists`. A failed
+  import leaves no files, though it may leave new folders.
+- `asset_operations()` lists every operation. `remove` and `export_media` are
+  unsupported and fail with `unsupported_operation`.
 - `WriteReport` holds `status` (`Result<void>`), `diagnostics` and, once the
   document decodes, `id`. Nothing is written unless `status` succeeds.
 - Writes are judged with the editor profile: a change is refused

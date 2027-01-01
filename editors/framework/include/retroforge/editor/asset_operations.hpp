@@ -41,7 +41,7 @@ struct WriteReport {
     std::optional<core::AssetId> id; // Set once the document decodes.
 };
 
-// A snapshot of one project. Only create() and update() write to disk.
+// A snapshot of one project. Only create(), update() and import_media() write to disk.
 class AssetOperations {
 public:
     [[nodiscard]] static core::Result<AssetOperations> open(const std::filesystem::path& root);
@@ -67,9 +67,13 @@ public:
     // Replaces an asset's document. Its ID and kind cannot change.
     [[nodiscard]] WriteReport update(core::AssetId id, std::string document);
 
+    // Copies a PNG to relative_path, a new ".png" path inside the project, and
+    // creates a texture asset beside it (".texture.json") that names it.
+    [[nodiscard]] WriteReport import_media(
+        const std::filesystem::path& source, std::string_view relative_path);
+
     // Not implemented: each fails with unsupported_operation.
     [[nodiscard]] core::Result<void> remove(core::AssetId id);
-    [[nodiscard]] core::Result<void> import_media(const std::filesystem::path& source);
     [[nodiscard]] core::Result<void> export_media(
         core::AssetId id, const std::filesystem::path& destination) const;
 

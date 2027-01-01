@@ -53,7 +53,7 @@ constexpr OperationSupport operations[] = {
     {AssetOperation::validate, "validate", true},
     {AssetOperation::query, "query", true},
     {AssetOperation::remove, "remove", false},
-    {AssetOperation::import_media, "import_media", false},
+    {AssetOperation::import_media, "import_media", true},
     {AssetOperation::export_media, "export_media", false},
 };
 
@@ -67,6 +67,13 @@ core::Result<void> unsupported(const char* message) {
 template <typename Base, typename... Validators>
 std::vector<std::shared_ptr<const Base>> make_all() {
     return {std::make_shared<Validators>()...};
+}
+
+bool has_png_signature(const std::filesystem::path& path) {
+    std::array<char, 8> header{};
+    std::ifstream file(path, std::ios::binary);
+    file.read(header.data(), header.size());
+    return file && std::string_view(header.data(), header.size()) == "\x89PNG\r\n\x1a\n";
 }
 
 // Whether each named image is a PNG file inside the project. Only the signature is read.
@@ -92,10 +99,7 @@ ValidationResult check_texture_files(
                 report("asset.texture.file_missing", "Image file not found: ");
                 continue;
             }
-            std::array<char, 8> header{};
-            std::ifstream file(root / relative, std::ios::binary);
-            file.read(header.data(), header.size());
-            if (!file || std::string_view(header.data(), header.size()) != "\x89PNG\r\n\x1a\n")
+            if (!has_png_signature(root / relative))
                 report("asset.texture.file_not_png", "Image is not a readable PNG: ");
         } catch (const std::exception&) {
             report("asset.texture.file_missing", "Image file not readable: ");
@@ -319,8 +323,70 @@ core::Result<void> AssetOperations::remove(AssetId) {
     return unsupported("Deleting assets is not implemented.");
 }
 
-core::Result<void> AssetOperations::import_media(const std::filesystem::path&) {
-    return unsupported("Media import is not implemented.");
+WriteReport AssetOperations::import_media(
+    const std::filesystem::path& source, std::string_view relative_path) {
+    WriteReport report;
+    const auto refuse = [&](const char* code, const char* message,
+                            ErrorCategory category = ErrorCategory::invalid_argument) {
+        return fail(report, {category, code, message});
+    };
+    try {
+        const auto relative = from_utf8(relative_path).lexically_normal();
+        const auto inside = core::FileSystem::resolve_project_path(project_.root(), relative);
+        if (!inside) return fail(report, inside.error());
+
+        core::AssetMetadata metadata;
+        metadata.id = AssetId::generate().value();
+        metadata.kind = core::AssetKind::texture;
+        metadata.display_name = utf8(relative.stem());
+        const core::TextureDefinition texture(metadata, {utf8(relative)});
+        if (const auto valid = texture.validate(); !valid) return fail(report, valid.error());
+        const auto document = core::JsonTextureDefinitionCodec{}.serialize(texture);
+        if (!document) return fail(report, document.error());
+
+        std::error_code error;
+        if (!std::filesystem::is_regular_file(source, error))
+            return refuse("media_not_found", "The source file was not found.",
+                          ErrorCategory::not_found);
+        if (!has_png_signature(source))
+            return refuse("media_not_png", "Only PNG images can be imported.");
+        const auto destination = project_.root() / relative;
+        if (std::filesystem::exists(std::filesystem::symlink_status(destination)))
+            return refuse("media_path_exists", "A file already has this path.",
+                          ErrorCategory::already_exists);
+
+        // Adding first checks the asset's path before anything is written.
+        auto document_path = relative;
+        document_path.replace_extension(".texture.json");
+        auto changed = project_;
+        const auto added = changed.add(utf8(document_path), document.value());
+        if (!added) return fail(report, added.error());
+        report.id = added.value();
+
+        if (const auto made = core::FileSystem::create_directories(destination.parent_path()); !made)
+            return fail(report, made.error());
+        const auto discard = [&] {
+            std::error_code ignored;
+            std::filesystem::remove(destination, ignored);
+        };
+        if (!std::filesystem::copy_file(source, destination, error)) {
+            if (error != std::errc::file_exists) discard();
+            return refuse("media_copy_failed", "The image could not be copied.", ErrorCategory::io);
+        }
+        judge(report, project_.root(), project_.assets(), changed.assets());
+        if (!report.status) {
+            discard();
+            return report;
+        }
+        if (const auto saved = changed.save(*report.id); !saved) {
+            discard();
+            return fail(report, saved.error());
+        }
+        project_ = std::move(changed);
+        return report;
+    } catch (const std::exception& exception) {
+        return fail(report, {ErrorCategory::io, "media_import_failed", exception.what()});
+    }
 }
 
 core::Result<void> AssetOperations::export_media(AssetId, const std::filesystem::path&) const {

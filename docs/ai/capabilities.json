@@ -1,7 +1,7 @@
 {
  "format": "retroforge.capabilities",
  "format_version": 1,
- "registry_revision": 5,
+ "registry_revision": 6,
  "engine_version": "0.1.0",
  "maturity_levels": {
   "implemented": "Codec, validation and tests exist. Runtime use may still be limited; see limitations.",
@@ -101,7 +101,7 @@
    {"id": "validate", "supported": true},
    {"id": "query", "supported": true},
    {"id": "remove", "supported": false},
-   {"id": "import_media", "supported": false},
+   {"id": "import_media", "supported": true},
    {"id": "export_media", "supported": false}
   ]
  },
@@ -132,9 +132,9 @@
   ]
  },
  "media": {
-  "import": [],
+  "import": ["png"],
   "export": [],
-  "notes": "No image, audio or other media files are imported or exported. Texture and audio assets are metadata only."
+  "notes": "PNG images can be imported as texture assets. Audio is not imported and nothing is exported. Audio assets are metadata only."
  },
  "features": [
   {
@@ -151,7 +151,7 @@
   },
   {
    "id": "media_import_export",
-   "maturity": "planned"
+   "maturity": "partial"
   }
  ],
  "asset_kinds": [
@@ -212,7 +212,7 @@
     }
    },
    "limitations": [
-    "The texture object is optional. Only the PNG signature is checked; no media import, preview or runtime loading from assets."
+    "The texture object is optional. Only the PNG signature is checked; no preview or runtime loading from assets."
    ]
   },
   {

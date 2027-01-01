@@ -13,9 +13,12 @@
 #include <imgui_internal.h> // Default dock layout and the toolbar's side bar.
 #include <imgui_stdlib.h>
 
-#include <retroforge/core/sprite_definition.hpp>
+#include <retroforge/core/animation_definition.hpp>
 #include <retroforge/editor/session.hpp>
 #include <retroforge/editor/settings.hpp>
+#include <retroforge/engine/animation.hpp>
+
+#include "widgets.hpp"
 
 using namespace retroforge;
 using editor::AssetField;
@@ -223,21 +226,20 @@ private:
                 ImGui::TextWrapped("Open a folder that holds retroforge.project.json.");
                 if (ImGui::Button("Browse...")) browse();
                 ImGui::InputText("Path", &path_);
-                if (ImGui::Button("Open path") && !path_.empty()) open(path_);
+                const bool valid = editor::is_project_folder(path_);
+                ImGui::BeginDisabled(!valid);
+                if (ImGui::Button("Open path")) open(path_);
+                ImGui::EndDisabled();
+                if (!valid && !path_.empty()) ImGui::TextWrapped("No project file in that folder.");
             } else {
                 ImGui::InputTextWithHint("##filter", "Filter by name, kind or path", &filter_);
-                for (const auto index : project->filter(filter_)) {
-                    const auto& entry = project->assets()[index];
-                    const auto id = entry.definition->id();
-                    const auto label = entry.definition->metadata().display_name +
-                        (entry.dirty() ? " *" : "") + "  [" +
-                        std::string(editor::kind_label(entry.definition->kind())) + "]##" + id.to_string();
-                    const auto* selected = session_.selected();
-                    if (ImGui::Selectable(label.c_str(), selected && selected->definition->id() == id)) {
-                        commit();
-                        session_.select(id);
-                    }
-                    ImGui::SetItemTooltip("%s", entry.relative_path.c_str());
+                const auto* selected = session_.selected();
+                const auto clicked = widgets::asset_list(
+                    editor::asset_choices(*project, std::nullopt, filter_),
+                    selected ? std::optional(selected->definition->id()) : std::nullopt);
+                if (clicked) {
+                    commit();
+                    session_.select(clicked);
                 }
             }
         }
@@ -258,7 +260,7 @@ private:
                 }
                 ImGui::PushID(metadata.id.to_string().c_str());
                 ImGui::TextWrapped("%s", entry->relative_path.c_str());
-                ImGui::Text("ID %s", metadata.id.to_string().c_str());
+                widgets::id_display(metadata.id);
                 ImGui::Text("Kind %s", std::string(editor::kind_label(metadata.kind)).c_str());
                 bool done = false;
                 name_edited_ |= ImGui::InputText("Name", &name_);
@@ -268,15 +270,11 @@ private:
                 editing_ |= ImGui::IsItemActive();
                 done |= ImGui::IsItemDeactivatedAfterEdit();
                 ImGui::SeparatorText("Dependencies");
-                for (const auto& dependency : metadata.dependencies) {
-                    const auto* target = session_.project()->find(dependency.asset_id);
-                    const auto text = dependency.role + ": " + (target
-                        ? target->definition->metadata().display_name
-                        : "missing " + dependency.asset_id.to_string());
-                    ImGui::BulletText("%s", text.c_str());
-                }
+                const auto go_to = widgets::reference_list(
+                    editor::reference_list(*session_.project(), *entry));
                 ImGui::PopID();
-                if (done) commit(); // Last: this replaces the definition used above.
+                if (done || go_to) commit(); // Last: this replaces the definition used above.
+                if (go_to) session_.select(go_to);
             } else {
                 ImGui::TextUnformatted("No asset selected.");
             }
@@ -287,35 +285,45 @@ private:
     void preview() {
         if (ImGui::Begin("Preview", &settings.show_preview, ImGuiWindowFlags_HorizontalScrollbar)) {
             const auto* entry = session_.selected();
-            const auto* sprite = entry
-                ? dynamic_cast<const core::SpriteDefinition*>(entry->definition.get()) : nullptr;
-            if (!sprite) {
-                ImGui::TextWrapped(entry ? "No preview for this kind yet." : "No asset selected.");
+            if (!entry) {
+                ImGui::TextWrapped("No asset selected.");
+            } else if (entry->definition->kind() == core::AssetKind::sprite) {
+                sprite_preview(entry->definition->id());
+            } else if (auto animation = std::dynamic_pointer_cast<const core::AnimationDefinition>(
+                           entry->definition)) {
+                animation_preview(std::move(animation));
             } else {
-                const auto& data = sprite->data();
-                const int width = data.display_size.x ? data.display_size.x : data.source.width;
-                const int height = data.display_size.y ? data.display_size.y : data.source.height;
-                ImGui::TextWrapped("Sprite layout only: texture assets do not name an image file yet.");
-                ImGui::Text("Source %d,%d %dx%d  Flip %s%s", data.source.x, data.source.y,
-                            data.source.width, data.source.height,
-                            data.flip_horizontal ? "H" : "-", data.flip_vertical ? "V" : "-");
-                ImGui::SliderFloat("Zoom", &zoom_, 1.0f, 16.0f, "%.0fx");
-                if (width > 0 && height > 0) {
-                    const ImVec2 at = ImGui::GetCursorScreenPos();
-                    const ImVec2 size(width * zoom_, height * zoom_);
-                    const ImVec2 origin(at.x + data.origin.x * zoom_, at.y + data.origin.y * zoom_);
-                    auto* draw = ImGui::GetWindowDrawList();
-                    draw->AddRectFilled(at, ImVec2(at.x + size.x, at.y + size.y), IM_COL32(60, 90, 140, 255));
-                    draw->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), IM_COL32_WHITE);
-                    draw->AddLine(ImVec2(origin.x - 6, origin.y), ImVec2(origin.x + 6, origin.y), IM_COL32(255, 220, 0, 255));
-                    draw->AddLine(ImVec2(origin.x, origin.y - 6), ImVec2(origin.x, origin.y + 6), IM_COL32(255, 220, 0, 255));
-                    ImGui::Dummy(size);
-                } else {
-                    ImGui::TextUnformatted("Whole image: size unknown.");
-                }
+                ImGui::TextWrapped("No preview for this kind yet.");
             }
         }
         ImGui::End();
+    }
+
+    void sprite_preview(core::AssetId id) {
+        const auto sprite = editor::sprite_layout(*session_.project(), id);
+        if (!sprite) {
+            ImGui::TextWrapped("The sprite is missing or is not a sprite.");
+            return;
+        }
+        ImGui::TextWrapped("Sprite layout only: texture assets do not name an image file yet.");
+        ImGui::SliderFloat("Zoom", &zoom_, 1.0f, 16.0f, "%.0fx");
+        widgets::image_preview(*sprite, zoom_);
+    }
+
+    // Plays with the runtime's controller, so timing matches the game.
+    void animation_preview(std::shared_ptr<const core::AnimationDefinition> animation) {
+        const auto changed = player_.change(std::move(animation));
+        if (!changed) {
+            ImGui::TextWrapped("%s", changed.error().message.c_str());
+            return;
+        }
+        (void)player_.update(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::duration<float>(ImGui::GetIO().DeltaTime)));
+        if (ImGui::Button("Restart")) (void)player_.restart();
+        if (const auto id = player_.sprite_id()) {
+            ImGui::Text("Frame %d", static_cast<int>(*player_.frame_index()) + 1);
+            sprite_preview(*id);
+        }
     }
 
     void log_panel() {
@@ -335,12 +343,7 @@ private:
         if (ImGui::Begin("Errors", &settings.show_errors)) {
             if (issues_.empty()) ImGui::TextUnformatted("No problems.");
             for (const auto& issue : issues_.messages()) {
-                std::string where = issue.file_path;
-                if (where.empty() && issue.asset_id && session_.project())
-                    if (const auto* entry = session_.project()->find(*issue.asset_id))
-                        where = entry->relative_path;
-                const auto text = std::string(issue.severity == core::ValidationSeverity::error
-                    ? "error" : "warning") + "  " + where + "  " + issue.code + ": " + issue.message;
+                const auto text = editor::issue_text(session_.project(), issue);
                 if (ImGui::Selectable(text.c_str()) && issue.asset_id) {
                     commit();
                     session_.select(issue.asset_id);
@@ -396,6 +399,7 @@ private:
     core::AssetId edit_id_{};
     bool editing_{}, name_edited_{}, description_edited_{}, reset_layout_{};
     float zoom_{8.0f};
+    engine::AnimationController player_;
 };
 
 void apply_scale(float scale) {

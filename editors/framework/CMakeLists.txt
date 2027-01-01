@@ -7,6 +7,7 @@ add_library(retroforge_editor_framework STATIC
     src/session.cpp
     src/settings.cpp
     src/validation_workflow.cpp
+    src/widgets.cpp
 )
 add_library(RetroForge::EditorFramework ALIAS retroforge_editor_framework)
 target_include_directories(retroforge_editor_framework PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)

@@ -1558,3 +1558,21 @@ CTest passed 456/456 in each.
 
 **Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
 No manual checks added (no runtime behaviour changed).
+
+## 2027-01-01 — Phase 19.7 shared editor widgets
+
+**Branch:** phase-19-7-editor-widgets
+
+**Done:** `editors/framework` `widgets.hpp`, `Session::set_value`, drawn widgets
+in `editors/app` (asset list, ID, references, sprite and animation preview,
+folder check, issue text), 4 tests with an animation fixture, manual checks,
+registry revision 5 and the Phase 19 review task. No drawn numeric, color,
+enumeration, event, character or item control: the editor cannot edit those.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+without X11 or Wayland:** built (resumed after command time limits); CTest passed
+460/460. The editor started with the dummy video driver and ran until stopped
+after 3 s.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
+GitHub Actions.

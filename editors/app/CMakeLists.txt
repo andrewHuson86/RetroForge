@@ -24,4 +24,4 @@ target_link_libraries(retroforge_imgui PUBLIC SDL3::SDL3)
 
 add_executable(retroforge_editor src/main.cpp)
 target_compile_features(retroforge_editor PRIVATE cxx_std_20)
-target_link_libraries(retroforge_editor PRIVATE RetroForge::EditorFramework retroforge_imgui)
+target_link_libraries(retroforge_editor PRIVATE RetroForge::EditorFramework RetroForge::Engine retroforge_imgui)

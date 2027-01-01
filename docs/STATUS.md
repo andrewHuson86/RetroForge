@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 19.7 shared editor widgets (`docs/prompts/phase-19-7-editor-widgets.md`)
+- **Current task:** Phase 19 review (`docs/prompts/phase-19-review.md`)
 - **State:** not started
-- **Last completed:** Phase 19.6 validation and revision workflow (`docs/ai/VALIDATION.md`)
+- **Last completed:** Phase 19.7 shared editor widgets
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
@@ -13,6 +13,7 @@
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.
 - The editor preview shows sprite rectangles only: texture assets name no image file.
+- Numeric, color, enumeration and kind-specific selection widgets have logic only; the editor draws none.
 - The editor's default font lacks many non-Latin characters.
 - The editor does not watch for files changed on disk; it only refuses to overwrite them.
 - Input profiles are not saved to disk.

@@ -1,11 +1,13 @@
 # Status
 
-- **Current task:** Phase 19.3 structured asset operations (`docs/prompts/phase-19-3-asset-operations.md`)
+- **Current task:** Phase 19.4 agent task framework (`docs/prompts/phase-19-4-agent-tasks.md`)
 - **State:** not started
-- **Last completed:** Phase 19.2 capability registry (`docs/ai/CAPABILITIES.md`)
+- **Last completed:** Phase 19.3 asset operations (`docs/API_CONTRACTS.md`)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
+- Asset operations cannot delete, import or export, have no command line and take no lock against other writers.
+- The editor's Errors panel runs only metadata and dependency validators, not all those the asset operations run.
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.
 - The editor preview shows sprite rectangles only: texture assets name no image file.

@@ -1,7 +1,7 @@
 {
  "format": "retroforge.capabilities",
  "format_version": 1,
- "registry_revision": 1,
+ "registry_revision": 2,
  "engine_version": "0.1.0",
  "maturity_levels": {
   "implemented": "Codec, validation and tests exist. Runtime use may still be limited; see limitations.",
@@ -89,6 +89,22 @@
    "Does not watch files changed on disk; only refuses to overwrite them."
   ]
  },
+ "asset_operations": {
+  "maturity": "partial",
+  "interface": "retroforge::editor::AssetOperations (C++ library; no command line)",
+  "header": "editors/framework/include/retroforge/editor/asset_operations.hpp",
+  "documentation": "docs/API_CONTRACTS.md, Asset operations",
+  "operations": [
+   {"id": "create", "supported": true},
+   {"id": "read", "supported": true},
+   {"id": "update", "supported": true},
+   {"id": "validate", "supported": true},
+   {"id": "query", "supported": true},
+   {"id": "remove", "supported": false},
+   {"id": "import_media", "supported": false},
+   {"id": "export_media", "supported": false}
+  ]
+ },
  "media": {
   "import": [],
   "export": [],
@@ -97,7 +113,7 @@
  "features": [
   {
    "id": "asset_operations_interface",
-   "maturity": "planned"
+   "maturity": "partial"
   },
   {
    "id": "agent_task_framework",

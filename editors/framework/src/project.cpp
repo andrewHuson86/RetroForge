@@ -249,6 +249,44 @@ core::Result<std::string> Project::with_field(
     }
 }
 
+core::Result<core::AssetId> Project::add(std::string_view relative_path, std::string text) try {
+    using Added = core::Result<core::AssetId>;
+    const auto invalid = [](const char* message) {
+        return Added::failure(fail("invalid_asset_path", message, ErrorCategory::invalid_argument));
+    };
+    const auto relative = from_utf8(relative_path).lexically_normal();
+    const auto inside = core::FileSystem::resolve_project_path(root_, relative);
+    if (!inside) return Added::failure(inside.error());
+    if (core::FileSystem::file_extension(relative) != ".json" ||
+        lower(utf8(relative.filename())) == project_file_name)
+        return invalid("An asset needs a \".json\" file name other than the project file's.");
+    // open() does not look inside linked directories.
+    auto parent = root_;
+    for (const auto& part : relative.parent_path()) {
+        parent /= part;
+        if (std::filesystem::is_symlink(parent))
+            return invalid("An asset cannot be placed in a linked directory.");
+    }
+    const auto path = root_ / relative;
+    if (std::filesystem::exists(std::filesystem::symlink_status(path)))
+        return Added::failure(fail("asset_path_exists", "A file already has this path.",
+                                   ErrorCategory::already_exists));
+
+    auto definition = decode_asset(text);
+    if (!definition) return Added::failure(definition.error());
+    const auto id = definition.value()->id();
+    if (find(id))
+        return Added::failure(fail("duplicate_asset_id", "Another file already uses this asset ID.",
+                                   ErrorCategory::already_exists));
+    const auto place = std::find_if(assets_.begin(), assets_.end(),
+        [&](const AssetEntry& entry) { return path < entry.path; });
+    assets_.insert(place, {path, utf8(relative), std::move(text), "", definition.value()});
+    return Added::success(id);
+} catch (const std::exception& exception) {
+    return core::Result<core::AssetId>::failure(
+        fail("asset_add_failed", exception.what(), ErrorCategory::io));
+}
+
 core::Result<void> Project::save(core::AssetId id) try {
     auto* entry = find_mutable(id);
     if (!entry)
@@ -256,11 +294,19 @@ core::Result<void> Project::save(core::AssetId id) try {
     const auto inside = core::FileSystem::resolve_project_path(
         root_, entry->path.lexically_relative(root_));
     if (!inside) return core::Result<void>::failure(inside.error());
-    const auto disk = core::FileSystem::read_text_file(entry->path);
-    if (!disk) return core::Result<void>::failure(disk.error());
-    if (disk.value() != entry->saved_text)
+    const auto changed = [&] {
         return core::Result<void>::failure(fail("file_changed_on_disk",
             "Not saved, the file changed outside the editor: " + entry->relative_path, ErrorCategory::io));
+    };
+    if (entry->saved_text.empty()) { // New: nothing may have taken its place.
+        if (std::filesystem::exists(std::filesystem::symlink_status(entry->path))) return changed();
+        auto made = core::FileSystem::create_directories(entry->path.parent_path());
+        if (!made) return made;
+    } else {
+        const auto disk = core::FileSystem::read_text_file(entry->path);
+        if (!disk) return core::Result<void>::failure(disk.error());
+        if (disk.value() != entry->saved_text) return changed();
+    }
     auto written = core::FileSystem::atomic_write_text_file(entry->path, entry->text);
     if (written) entry->saved_text = entry->text;
     return written;

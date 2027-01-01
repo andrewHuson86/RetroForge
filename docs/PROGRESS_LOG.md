@@ -1508,3 +1508,22 @@ command time limits; CTest passed 442/442 in each. `git diff --check` was clean.
 
 **Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
 No manual checks added (no runtime behaviour changed).
+
+## 2026-12-31 — Phase 19.4 agent task framework
+
+**Branch:** phase-19-4-agent-tasks
+
+**Done:** `editor::parse_task` and `TaskGraph` (validation, dependencies,
+readiness, ordering, transitions, evidence, affected tasks, asset tracing),
+optional `input_assets`, `evidence` and `blocked_reason` in the version 1
+schema (asset IDs must now be UUIDs), 7 tests, registry revision 3, docs and the
+19.5 task.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, editor off, SDL console build without
+X11 or Wayland:** Debug and Release built, resumed after command time limits;
+CTest passed 449/449 in each. The schema passed Python `jsonschema` 4.26 checks:
+the example conforms and nine invalid variants are rejected. `git diff --check`
+was clean.
+
+**Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
+No manual checks added (no runtime behaviour changed).

@@ -1,7 +1,7 @@
 {
  "format": "retroforge.capabilities",
  "format_version": 1,
- "registry_revision": 2,
+ "registry_revision": 3,
  "engine_version": "0.1.0",
  "maturity_levels": {
   "implemented": "Codec, validation and tests exist. Runtime use may still be limited; see limitations.",
@@ -105,6 +105,20 @@
    {"id": "export_media", "supported": false}
   ]
  },
+ "agent_tasks": {
+  "maturity": "partial",
+  "interface": "retroforge::editor::TaskGraph (C++ library; no command line)",
+  "header": "editors/framework/include/retroforge/editor/agent_tasks.hpp",
+  "documentation": "docs/ai/TASK_FORMAT.md",
+  "schema": "docs/ai/schemas/task.schema.json",
+  "limitations": [
+   "Tasks are held in memory; the library does not discover, read or write task files.",
+   "Validation steps are not run; evidence is what the caller reports.",
+   "Asset and input changes are not detected; the caller names them.",
+   "File references in inputs are not checked for availability.",
+   "No permissions, locking, agent assignment or orchestration."
+  ]
+ },
  "media": {
   "import": [],
   "export": [],
@@ -117,7 +131,7 @@
   },
   {
    "id": "agent_task_framework",
-   "maturity": "planned"
+   "maturity": "partial"
   },
   {
    "id": "media_import_export",

@@ -225,3 +225,7 @@
 ## 0.1.0 — Phase 19.3 asset operations
 - Added the `AssetOperations` library API: create, read, update, validate and
   query assets; delete and media import/export report `unsupported_operation`.
+
+## 0.1.0 — Phase 19.4 agent task framework
+- Added task document validation, dependency ordering, state transitions and
+  downstream impact detection (`TaskGraph`); extended the task schema.

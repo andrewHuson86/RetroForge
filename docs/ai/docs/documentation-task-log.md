@@ -12,21 +12,21 @@ This file is the source of truth for the parallel documentation queue. Complete 
 | DOC-003 | Unit-test index | merged | Merged in PR #70. |
 | DOC-004 | Sample asset catalog | merged | Merged in PR #75. |
 | DOC-005 | Runtime launcher guide | merged | Merged in PR #76. |
-| DOC-006 | Editor framework guide | awaiting-review | Documents only the implemented minimal framework library and its foundation test; awaiting owner review in PR #78. |
-| DOC-007 | Future-area proposals | pending | Propose boundaries for dialogue, audio, project manager, packaging, and demo games. |
+| DOC-006 | Editor framework guide | merged | Merged in PR #78. |
+| DOC-007 | Future-area proposals | awaiting-review | Refreshed after Phase 18; distinguishes implemented dialogue/sequence and audio runtime foundations from remaining proposed tooling and pipeline work. PR #79 was intentionally closed without merging because it predated Phase 18; this refreshed pass supersedes that attempt and is in PR #86. |
 
 Allowed statuses: `pending`, `in-progress`, `awaiting-review`, `merged`, or `blocked`.
 
 ## Current handoff
 
-- **Current task:** DOC-006 — Editor framework guide
-- **Branch:** `docs/editor-framework-guide`
-- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/78
-- **Files changed:** `docs/ai/docs/editor-framework-guide.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
-- **Evidence reviewed:** `editors/framework/CMakeLists.txt`; `editors/framework/include/retroforge/editor/framework_identity.hpp`; `editors/framework/src/framework_identity.cpp`; root `CMakeLists.txt`; `tests/unit/test_project_foundation.cpp`; `tests/unit/CMakeLists.txt`.
-- **Validation:** Confirmed the static target `retroforge_editor_framework` and alias `RetroForge::EditorFramework`, its public include path, C++20 requirement, and public Core dependency. Verified the sole public function and returned identity string against its implementation. Confirmed the foundation test is part of `retroforge_tests` and links the editor framework; it does not establish editor UI or authoring behavior. Checked all new relative links against repository paths and confirmed PR #78 contains only three files, all under `docs/ai/docs/`. Branch was created from latest `main` (base SHA `8d4fefb9031a525ec23c54456dc6c7298d97f1a9`). No engine build or tests were run.
-- **Unresolved questions:** None for the documented foundation. There is no implemented editor application, authoring workflow, or dedicated editor test suite in the inspected target.
-- **Next task:** DOC-007 — Future-area proposals (begin only after PR #78 is merged).
+- **Current task:** DOC-007 — Future-area proposals (post-Phase 18 refresh)
+- **Branch:** `docs-future-area-proposals-phase18`
+- **Pull request:** https://github.com/andrewHuson86/RetroForge/pull/86
+- **Files changed:** `docs/ai/docs/future-area-proposals.md`, `docs/ai/docs/README.md`, `docs/ai/docs/documentation-task-log.md`
+- **Evidence reviewed:** `AGENTS.md`; workstream process and agent guidance; documentation opportunity audit; `docs/API_CONTRACTS.md`; `docs/DATA_FORMATS.md`; `docs/TESTING_GUIDE.md`; shared dialogue and sequence definition headers; engine dialogue/sequence runner headers and implementations; `tests/unit/test_dialogue.cpp`; `tests/unit/test_sequence.cpp`; audio and gameplay-audio headers/implementations; `tests/unit/test_audio.cpp`; `tests/unit/test_game_audio.cpp`; `tests/unit/test_synth.cpp`; `tests/unit/test_sequencer.cpp`; `tests/unit/test_music_transitions.cpp`; `tests/unit/CMakeLists.txt`; root and launcher CMake; launcher source; existing runtime/editor guides.
+- **Validation:** Confirmed dialogue/sequence runtime responsibilities and their presentation/persistence boundaries against current interfaces and implementations; checked focused tests for the behavior described. Confirmed Phase 18 audio runtime and gameplay integration and the registered audio test surface. Confirmed root CMake currently composes shared core, engine core, editor framework, and one runtime launcher; launcher asset copying is not a general packaging pipeline. Compared branch with latest `main` (base SHA `24280051a81c7ad2d2f0382c7c21011d7886de8d`): exactly three changed files, all under `docs/ai/docs/`. Checked repository links and the changed-file boundary. Documentation-only; no engine build or tests were run.
+- **Unresolved questions:** Future project-manifest, import, package, editor-authoring, and demo-project contracts remain intentionally open for owner/implementation decisions. No unsupported formats, APIs, or target locations were specified.
+- **Next task:** After PR #86 is reviewed and merged, perform a fresh documentation opportunity audit against the then-current repository and propose the next queue item; there are no other pending tasks in the current queue.
 
 ## Pass completion rules
 

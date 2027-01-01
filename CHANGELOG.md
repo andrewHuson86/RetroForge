@@ -216,3 +216,8 @@
 - `audio.play_sound` and `audio.play_music` now reference sound effect and music
   definitions instead of `audio` assets.
 - Fixed triggers never firing on `sequence_completed`.
+
+## 0.1.0 — Phase 19.1 editor foundation
+- Added `retroforge_editor`: dockable panels, project loading, asset browser,
+  name and description editing with undo/redo, sprite layout preview and errors.
+- Added the project file `retroforge.project.json`.

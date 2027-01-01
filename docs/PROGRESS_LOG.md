@@ -1461,3 +1461,19 @@ session did not have. Marked Phase 18 done and added the 19.1 task.
 
 **Not run:** every build and test (no checkout, documentation only), sanitizers,
 Windows/MSVC, manual checks, GitHub Actions.
+
+## 2026-12-31 — Phase 19.1 editor application foundation
+
+**Branch:** phase-19-1-editor-foundation
+
+**Done:** editor framework (project, session, history, settings), the
+`retroforge_editor` SDL3 and Dear ImGui v1.92.9b-docking application, the sample
+project file, 7 tests and manual checks. Added option `RETROFORGE_BUILD_EDITOR`.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja:** Debug and Release built; CTest passed
+430/430 in each. The editor opened `samples` with SDL's dummy video driver and was
+stopped by a timeout. One temporary, uncommitted screenshot build showed the
+default layout with an asset selected. `git diff --check` was clean.
+
+**Not run:** Windows/MSVC, manual checks (no interaction was possible), folder
+dialog, sanitizers, GitHub Actions.

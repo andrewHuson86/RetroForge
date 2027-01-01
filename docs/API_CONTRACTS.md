@@ -628,3 +628,46 @@ not touch learned abilities or call the event interpreter.
 - Other errors: `save.corrupted`, `save.unsupported_version`,
   `save.no_migration`, `save.invalid_contents`, and the error of the store or
   asset that refused its part.
+
+## Asset operations (Phase 19.3, `editors/framework`, `asset_operations.hpp`)
+
+`retroforge::editor::AssetOperations` is the library interface for asset work
+without the editor UI. There is no command-line tool.
+
+| Operation | Input | Output |
+|---|---|---|
+| `open`, `reload` | project directory | snapshot, or the project loading error |
+| `read` | asset ID | `AssetInfo`: metadata, path, document text, direct dependents |
+| `query` | optional kind, text, direct dependency | matching `AssetInfo`, in path order |
+| `required_assets` | asset ID | transitive dependency IDs in load order |
+| `validate` | optional profile (default editor) | load problems and validator findings |
+| `validate_asset` | asset ID | findings about that asset, editor profile |
+| `check` | document text | `WriteReport`; writes nothing |
+| `create` | relative path, document text | `WriteReport`; writes a new file |
+| `update` | asset ID, document text | `WriteReport`; replaces that file |
+
+- `asset_operations()` lists every operation. `remove`, `import_media` and
+  `export_media` are unsupported and fail with `unsupported_operation`.
+- `WriteReport` holds `status` (`Result<void>`), `diagnostics` and, once the
+  document decodes, `id`. Nothing is written unless `status` succeeds.
+- Writes are judged with the editor profile: a change is refused
+  (`validation_failed`) only if it adds an error, in this asset or another.
+  Errors already there do not block it. Missing dependencies and cycles are
+  warnings, but validators of typed references report some missing targets as
+  errors, so create referenced assets first.
+- Validation uses the shared codecs, every engine object and project validator
+  and `AssetDependencyResolver`. Diagnostics carry the asset ID and relative
+  path where known.
+- The document is written as given. To keep unknown members, change the text
+  that `read` returned. `update` cannot change the ID or kind and touches no
+  other file.
+- `create` needs a new relative `.json` path inside the project, not the project
+  file's name and not in a linked directory. Missing directories are made.
+- Stable error codes: `asset_not_found`, `duplicate_asset_id`,
+  `asset_path_exists`, `invalid_asset_path`, `invalid_resource_path`,
+  `resource_path_escape`, `asset_identity_changed`, `file_changed_on_disk`,
+  `validation_failed`, `unresolved_dependencies`, `unsupported_operation`,
+  `unreadable_asset` and `filesystem_error`. Codec and project loading errors
+  keep their own codes.
+- It is a snapshot without locking. `update` refuses a file changed since it was
+  read; other outside changes are seen after `reload`.

@@ -45,3 +45,11 @@ types, required flags, defaults, validators, dependency role names and project
 diagnostic codes. It does not check role counts or targets, limitations,
 `documents`, `project`, `editor`, `media` or `features`, and cannot see an
 unlisted optional field that the codec omits when empty.
+
+## Asset operations
+
+`asset_operations` in the registry lists what the C++ library
+`retroforge::editor::AssetOperations` supports; the contract is in
+`docs/API_CONTRACTS.md`. `test_asset_operations.cpp` checks the operation names
+and `supported` flags against the code. An operation with `supported` false is
+not available.

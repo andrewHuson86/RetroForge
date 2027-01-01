@@ -1493,3 +1493,18 @@ and Release built; CTest passed 434/434 in each. `git diff --check` was clean.
 
 **Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
 No manual checks added (no runtime behaviour changed).
+
+## 2026-12-31 — Phase 19.3 structured asset operations
+
+**Branch:** phase-19-3-asset-operations
+
+**Done:** `editor::AssetOperations` (create, read, update, validate, query;
+delete and media import/export report `unsupported_operation`), `Project::add`
+and `load_issues`, 8 tests, registry revision 2, contracts and the 19.4 task.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, editor off, SDL console build without X11 or
+Wayland:** Debug (Ninja) and Release (Unix Makefiles) built, resumed after
+command time limits; CTest passed 442/442 in each. `git diff --check` was clean.
+
+**Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
+No manual checks added (no runtime behaviour changed).

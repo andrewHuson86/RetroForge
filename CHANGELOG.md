@@ -221,3 +221,7 @@
 - Added `retroforge_editor`: dockable panels, project loading, asset browser,
   name and description editing with undo/redo, sprite layout preview and errors.
 - Added the project file `retroforge.project.json`.
+
+## 0.1.0 — Phase 19.3 asset operations
+- Added the `AssetOperations` library API: create, read, update, validate and
+  query assets; delete and media import/export report `unsupported_operation`.

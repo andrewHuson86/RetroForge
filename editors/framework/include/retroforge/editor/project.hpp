@@ -49,8 +49,13 @@ public:
     // The document text with one field changed; nothing is modified.
     [[nodiscard]] core::Result<std::string> with_field(
         core::AssetId id, AssetField field, std::string_view value) const;
+    // Adds a new asset in memory; save() creates its file. relative_path is
+    // UTF-8 and names a ".json" file, inside the project, that does not exist.
+    [[nodiscard]] core::Result<core::AssetId> add(std::string_view relative_path, std::string text);
     // Refuses to overwrite a file that changed on disk since it was read.
     [[nodiscard]] core::Result<void> save(core::AssetId id);
+    // Files that open() could not load.
+    [[nodiscard]] const core::ValidationResult& load_issues() const { return load_issues_; }
 
 private:
     AssetEntry* find_mutable(core::AssetId id);

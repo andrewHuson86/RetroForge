@@ -1542,3 +1542,19 @@ of required and allowed top-level fields (not full schema validation);
 **Not run:** C++ build and CTest (no checkout or write access), so the new tests
 have not been compiled; Windows/MSVC; GitHub Actions. No manual checks added
 (no runtime behaviour changed).
+
+## 2027-01-01 — Phase 19.6 validation and revision workflow
+
+**Branch:** phase-19-6-validation-workflow
+
+**Done:** `editors/framework` `validation_workflow.hpp` (reports, revision,
+completion, revalidation), `TaskGraph::record`, project name and root accessors,
+5 tests, report format in `VALIDATION.md`, registry revision 4, prompt library
+version 2 and the 19.7 task.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, editor off, SDL console build without
+X11 or Wayland:** Debug and Release built, resumed after command time limits;
+CTest passed 456/456 in each.
+
+**Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
+No manual checks added (no runtime behaviour changed).

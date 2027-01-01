@@ -36,4 +36,4 @@ Failures go to the orchestrator with the reason for a revision request.
 
 ## Blockers and unsupported needs
 
-No command-line validator exists and the task library runs no validation steps. A skipped check is never a pass.
+No command-line validator exists. If you can run the library, use `validate_and_record` (`VALIDATION.md`). A `skipped` or `unavailable` check is never a pass.

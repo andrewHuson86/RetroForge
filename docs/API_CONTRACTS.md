@@ -633,6 +633,10 @@ not touch learned abilities or call the event interpreter.
 
 Contract, states and codes: `docs/ai/TASK_FORMAT.md`.
 
+## Validation workflow (Phase 19.6, `editors/framework`, `validation_workflow.hpp`)
+
+Contract, report format and codes: `docs/ai/VALIDATION.md`.
+
 ## Asset operations (Phase 19.3, `editors/framework`, `asset_operations.hpp`)
 
 `retroforge::editor::AssetOperations` is the library interface for asset work

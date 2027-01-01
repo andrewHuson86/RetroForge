@@ -28,7 +28,7 @@ A planner's tasks. A task is ready only when upstream tasks are complete and `in
 
 ## Acceptance criteria
 
-Every status change is allowed; every complete task has passing evidence for each criterion.
+Route each finding to its `task_id`. Every status change is allowed; every complete task has passing evidence for each criterion.
 
 ## Handoff
 

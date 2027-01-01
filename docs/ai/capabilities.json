@@ -1,7 +1,7 @@
 {
  "format": "retroforge.capabilities",
  "format_version": 1,
- "registry_revision": 3,
+ "registry_revision": 4,
  "engine_version": "0.1.0",
  "maturity_levels": {
   "implemented": "Codec, validation and tests exist. Runtime use may still be limited; see limitations.",
@@ -113,10 +113,22 @@
   "schema": "docs/ai/schemas/task.schema.json",
   "limitations": [
    "Tasks are held in memory; the library does not discover, read or write task files.",
-   "Validation steps are not run; evidence is what the caller reports.",
+   "Validation steps are run only through the validation workflow; evidence is what the caller reports.",
    "Asset and input changes are not detected; the caller names them.",
    "File references in inputs are not checked for availability.",
    "No permissions, locking, agent assignment or orchestration."
+  ]
+ },
+ "validation_workflow": {
+  "maturity": "partial",
+  "interface": "retroforge::editor validation functions (C++ library; no command line)",
+  "header": "editors/framework/include/retroforge/editor/validation_workflow.hpp",
+  "documentation": "docs/ai/VALIDATION.md",
+  "report_format": {"format": "retroforge.validation_report", "format_version": 1},
+  "limitations": [
+   "Media content, visual, runtime and gameplay checks are unavailable unless the caller registers a validator.",
+   "Acceptance criteria are not judged.",
+   "Task files are not read or written; no locking or orchestration."
   ]
  },
  "media": {
@@ -131,6 +143,10 @@
   },
   {
    "id": "agent_task_framework",
+   "maturity": "partial"
+  },
+  {
+   "id": "validation_workflow",
    "maturity": "partial"
   },
   {

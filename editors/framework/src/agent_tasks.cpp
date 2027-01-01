@@ -493,6 +493,19 @@ core::Result<void> TaskGraph::add_evidence(std::string_view id, const TaskEviden
     return core::Result<void>::success();
 }
 
+core::Result<void> TaskGraph::record(std::string_view id, std::string_view entry) {
+    const auto found = tasks_.find(id);
+    if (found == tasks_.end()) return refuse("task_not_found", "No such task.");
+    auto parsed = Json::parse(entry.begin(), entry.end(), nullptr, false);
+    if (!parsed.is_object() || !parsed.contains("validation"))
+        return refuse("task_invalid_record", "A record is an object with a validation member.");
+    auto& task = found->second;
+    auto root = Json::parse(task.document);
+    root["history"].push_back(std::move(parsed));
+    task.document = root.dump(2, ' ', false, Json::error_handler_t::replace) + "\n";
+    return core::Result<void>::success();
+}
+
 std::vector<std::string> TaskGraph::affected_by(const TaskChange& change) const {
     const std::set<AssetId> assets(change.assets.begin(), change.assets.end());
     const std::set<std::string> inputs(change.inputs.begin(), change.inputs.end());

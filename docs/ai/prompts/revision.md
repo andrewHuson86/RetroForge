@@ -8,7 +8,7 @@ Fix the findings of a review without disturbing valid work.
 
 ## Inputs
 
-The task, its findings and current outputs.
+The task, the findings (with IDs) in its latest validation record and current outputs.
 
 ## Discovery
 
@@ -32,7 +32,7 @@ Each finding is addressed and earlier passing checks still pass.
 
 ## Handoff
 
-Return to the validation agent; name downstream tasks to recheck.
+Return to the validation agent; name downstream tasks to recheck (`revalidate`, if you can run it).
 
 ## Blockers and unsupported needs
 

@@ -1,12 +1,13 @@
 # Status
 
-- **Current task:** Phase 19.6 AI validation and revision workflow (`docs/prompts/phase-19-6-validation-workflow.md`)
+- **Current task:** Phase 19.7 shared editor widgets (`docs/prompts/phase-19-7-editor-widgets.md`)
 - **State:** not started
-- **Last completed:** Phase 19.5 agent prompts and roles (`docs/ai/prompts/`)
+- **Last completed:** Phase 19.6 validation and revision workflow (`docs/ai/VALIDATION.md`)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
-- Agent tasks are in memory only: no task file loading or saving, permissions or orchestration, and validation steps are not run.
+- Agent tasks are in memory only: no task file loading or saving, permissions or orchestration.
+- The validation workflow has no command line, checks no media content and omits the engine revision from reports.
 - Asset operations cannot delete, import or export, have no command line and take no lock against other writers.
 - The editor's Errors panel runs only metadata and dependency validators, not all those the asset operations run.
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.

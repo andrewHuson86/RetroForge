@@ -98,6 +98,7 @@ This is an orchestration example, not a claim that the current engine supports t
 - `order` lists dependencies first, then higher priority, then task ID; tasks with missing or cyclic dependencies are omitted.
 - `blockers` says why a task cannot be ready.
 - `transition` and `add_evidence` update the task and its `document`; evidence is accepted in in_progress and review.
+- `record` appends a validation record to history. The validation workflow (`VALIDATION.md`) runs checks and uses it.
 - `affected_by` takes changed asset IDs, input strings (matched exactly against any string in `inputs`) or task IDs. `trace` lists the producers and consumers of an asset.
 
 Diagnostic codes: `task.json.invalid`, `task.field.missing`, `task.field.unknown`, `task.field.invalid`, `task.id.duplicate`, `task.game.mixed`, `task.dependency.missing`, `task.dependency.cycle` and the warning `task.state.inconsistent`. Error codes: `task_not_found`, `task_transition_not_allowed`, `task_reason_required`, `task_attempts_exhausted`, `task_not_ready`, `task_outputs_missing`, `task_evidence_incomplete`, `task_evidence_not_accepted`, `task_invalid_evidence`.

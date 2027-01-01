@@ -108,6 +108,10 @@ public:
     // Records or replaces the result for one criterion, while in_progress or review.
     [[nodiscard]] core::Result<void> add_evidence(std::string_view id, const TaskEvidence& evidence);
 
+    // Appends a validation record, a JSON object with a "validation" member, to
+    // the task's history. Status and evidence are unchanged.
+    [[nodiscard]] core::Result<void> record(std::string_view id, std::string_view entry);
+
     // Consumers of what changed and everything downstream of them, in order().
     [[nodiscard]] std::vector<std::string> affected_by(const TaskChange& change) const;
     [[nodiscard]] TaskTrace trace(core::AssetId id) const;

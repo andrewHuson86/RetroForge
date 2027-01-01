@@ -2,9 +2,9 @@
 
 ## Status and intent
 
-This document records non-binding proposals and remaining product/tooling gaps after the Phase 18 implementation. It is not an implementation specification, approved milestone sequence, or claim that the proposed applications and pipelines exist. Current source, public headers, tests, and canonical API/data-format documents take precedence.
+This document records non-binding proposals and remaining product/tooling gaps after the Phase 19 implementation. It is not an implementation specification, approved milestone sequence, or claim that the proposed applications and pipelines exist. Current source, public headers, tests, and canonical API/data-format documents take precedence.
 
-The repository now contains implemented dialogue and sequence runtime foundations (Phase 17) and an audio backend, mixer, synthesis, sequencer, transitions, effects, and gameplay event integration (Phase 18). Those systems must not be described as wholly future work. The remaining opportunities are primarily authoring, project orchestration, asset import/build/package workflows, and consumer examples.
+The repository contains implemented dialogue/sequence runtime foundations (Phase 17), audio runtime and gameplay integration (Phase 18), and a partial desktop editor plus project/asset/task/validation framework (Phase 19). Do not describe these foundations as wholly future work. Remaining opportunities include deeper asset-kind authoring, dialogue/sequence/audio workflows, media import/export, persistent agent orchestration, richer project management, build/package workflows, and consumer examples.
 
 Useful current references: [API contracts](../../../docs/API_CONTRACTS.md), [data formats](../../../docs/DATA_FORMATS.md), [testing guide](../../../docs/TESTING_GUIDE.md), [sample asset catalog](sample-asset-catalog.md), [runtime launcher guide](runtime-launcher-guide.md), and [editor framework guide](editor-framework-guide.md).
 
@@ -135,4 +135,4 @@ This is a dependency suggestion, not a change to the active phase sequence. The 
 
 ## Evidence and maintenance
 
-The proposal was refreshed after Phase 18 by inspecting current public headers, implementations, focused tests, root/launcher CMake composition, and canonical API/data-format/testing documentation. It intentionally does not prescribe unverified APIs, schemas, media formats, or target layouts. When an area receives further implementation, update this document to link its verified guide and record remaining gaps; put authoritative API and schema details in the canonical documents.
+The proposal was refreshed after Phase 19 by inspecting current public headers, implementations, focused tests, editor/app CMake composition, the capability registry, and canonical API/data-format/testing documentation. It intentionally does not prescribe unverified APIs, schemas, media formats, or target layouts. When an area receives further implementation, update this document to link its verified guide and record remaining gaps; put authoritative API and schema details in the canonical documents.

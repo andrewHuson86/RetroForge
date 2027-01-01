@@ -60,8 +60,8 @@ Example:
 - `format_version` is the required unsigned 32-bit envelope version. This
   implementation supports version 1 and rejects other versions explicitly.
 - `asset.id` is a canonical UUID string accepted by `AssetId::parse`.
-- `asset.kind` is one of `texture`, `sprite`, `animation`, `map`,
-  `entity_definition`, `item_definition`, or `audio`.
+- `asset.kind` names a concrete `AssetKind`; `docs/ai/capabilities.json` lists
+  them all.
 - `schema_version` contains non-negative 32-bit `major`, `minor`, and
   `patch` integers. The metadata validator additionally requires major >= 1.
 - `display_name` is required and must pass common metadata validation.
@@ -970,3 +970,9 @@ A project is a directory holding `retroforge.project.json`:
 Every `.json` file below it whose `format` is `retroforge.asset` is an asset of
 the project; other valid JSON files are ignored. This is the minimum the editor
 needs, not the full game definition of README section 25.
+
+## Capability registry (Phase 19.2)
+
+`docs/ai/capabilities.json` is UTF-8 JSON with `format`
+`retroforge.capabilities` and `format_version` 1. See
+`docs/ai/CAPABILITIES.md`.

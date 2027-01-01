@@ -63,8 +63,10 @@ add_executable(retroforge_tests
     test_game_audio.cpp
     test_save_game.cpp
     test_editor_framework.cpp
+    test_capability_registry.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
+    RETROFORGE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples"
     RETROFORGE_RUNTIME_ASSETS_DIR="${PROJECT_SOURCE_DIR}/runtime/game_launcher/assets")
 target_compile_features(retroforge_tests PRIVATE cxx_std_20)

@@ -1,0 +1,3216 @@
+{
+ "format": "retroforge.capabilities",
+ "format_version": 1,
+ "registry_revision": 1,
+ "engine_version": "0.1.0",
+ "maturity_levels": {
+  "implemented": "Codec, validation and tests exist. Runtime use may still be limited; see limitations.",
+  "partial": "Only part of the capability exists; see limitations.",
+  "experimental": "Exists but may change without notice.",
+  "planned": "Not implemented. Do not use."
+ },
+ "coverage": "Payload fields are listed at the top level only. Nested fields, value constraints, enumerations and defaults are in docs/DATA_FORMATS.md and the codec sources. Engine system operations are not listed.",
+ "envelope": {
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "fields": [
+   {
+    "name": "id",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "kind",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "schema_version",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "display_name",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "description",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "dependencies",
+    "type": "array",
+    "required": true
+   }
+  ]
+ },
+ "documents": [
+  {
+   "id": "retroforge.asset",
+   "format_version": 1,
+   "maturity": "implemented"
+  },
+  {
+   "id": "retroforge.project",
+   "format_version": 1,
+   "maturity": "partial"
+  },
+  {
+   "id": "retroforge.save",
+   "format_version": 1,
+   "maturity": "implemented"
+  }
+ ],
+ "project": {
+  "file": "retroforge.project.json",
+  "format": "retroforge.project",
+  "format_version": 1,
+  "fields": [
+   {
+    "name": "name",
+    "type": "string",
+    "required": true
+   }
+  ],
+  "asset_discovery": "Every .json file below the project directory whose format is retroforge.asset."
+ },
+ "editor": {
+  "maturity": "partial",
+  "editable_fields": [
+   "display_name",
+   "description"
+  ],
+  "limitations": [
+   "Cannot create, delete or import assets.",
+   "The preview shows sprite rectangles only.",
+   "The default font lacks many non-Latin characters.",
+   "Does not watch files changed on disk; only refuses to overwrite them."
+  ]
+ },
+ "media": {
+  "import": [],
+  "export": [],
+  "notes": "No image, audio or other media files are imported or exported. Texture and audio assets are metadata only."
+ },
+ "features": [
+  {
+   "id": "asset_operations_interface",
+   "maturity": "planned"
+  },
+  {
+   "id": "agent_task_framework",
+   "maturity": "planned"
+  },
+  {
+   "id": "media_import_export",
+   "maturity": "planned"
+  }
+ ],
+ "asset_kinds": [
+  {
+   "id": "texture",
+   "maturity": "partial",
+   "codec": "JsonAssetDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "JSON asset definition format (Phase 2.2)",
+   "sources": [
+    "shared/core/src/json_asset_definition_codec.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator"
+   ],
+   "payloads": {},
+   "diagnostic_prefixes": [],
+   "diagnostic_codes": [],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "texture",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": []
+    }
+   },
+   "limitations": [
+    "Metadata envelope only: no typed payload, media file reference or media import."
+   ]
+  },
+  {
+   "id": "entity_definition",
+   "maturity": "partial",
+   "codec": "JsonAssetDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "JSON asset definition format (Phase 2.2)",
+   "sources": [
+    "shared/core/src/json_asset_definition_codec.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator"
+   ],
+   "payloads": {},
+   "diagnostic_prefixes": [],
+   "diagnostic_codes": [],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "entity_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": []
+    }
+   },
+   "limitations": [
+    "Metadata envelope only: no typed payload, media file reference or media import."
+   ]
+  },
+  {
+   "id": "audio",
+   "maturity": "partial",
+   "codec": "JsonAssetDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "JSON asset definition format (Phase 2.2)",
+   "sources": [
+    "shared/core/src/json_asset_definition_codec.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator"
+   ],
+   "payloads": {},
+   "diagnostic_prefixes": [],
+   "diagnostic_codes": [],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "audio",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": []
+    }
+   },
+   "limitations": [
+    "Metadata envelope only: no typed payload, media file reference or media import."
+   ]
+  },
+  {
+   "id": "sprite",
+   "maturity": "implemented",
+   "codec": "JsonSpriteDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Sprite definitions (Phase 5.2)",
+   "sources": [
+    "shared/core/src/sprite_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "texture",
+     "target_kinds": [
+      "texture"
+     ],
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SpriteDefinitionValidator"
+   ],
+   "payloads": {
+    "sprite": [
+     {
+      "name": "source",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "display_size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "origin",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "offset",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "flip_horizontal",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "flip_vertical",
+      "type": "boolean",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.sprite."
+   ],
+   "diagnostic_codes": [
+    "asset.sprite.invalid_asset_kind",
+    "asset.sprite.invalid_sprite_size",
+    "asset.sprite.invalid_sprite_source",
+    "asset.sprite.invalid_sprite_texture"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "sprite",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "00000000-0000-4000-8000-000000000002",
+       "role": "texture"
+      }
+     ],
+     "sprite": {
+      "source": {
+       "x": 0,
+       "y": 0,
+       "width": 16,
+       "height": 16
+      },
+      "display_size": {
+       "x": 0,
+       "y": 0
+      },
+      "origin": {
+       "x": 0,
+       "y": 0
+      },
+      "offset": {
+       "x": 0,
+       "y": 0
+      },
+      "flip_horizontal": false,
+      "flip_vertical": false
+     }
+    }
+   }
+  },
+  {
+   "id": "animation",
+   "maturity": "implemented",
+   "codec": "JsonAnimationDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Animation definitions (Phase 6.1)",
+   "sources": [
+    "shared/core/src/animation_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "sprite",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 1,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "AnimationDefinitionValidator",
+    "AnimationReferenceValidator"
+   ],
+   "payloads": {
+    "animation": [
+     {
+      "name": "loop",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "direction",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "completion",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "frames",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.animation."
+   ],
+   "diagnostic_codes": [
+    "asset.animation.invalid_animation_playback",
+    "asset.animation.invalid_asset_kind",
+    "asset.animation.invalid_frame_duration",
+    "asset.animation.invalid_frame_event",
+    "asset.animation.missing_animation_sprite",
+    "asset.animation.no_animation_frames",
+    "asset.animation.unused_animation_sprite",
+    "project.animation.not_a_sprite"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "animation",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "00000000-0000-4000-8000-000000000002",
+       "role": "sprite"
+      }
+     ],
+     "animation": {
+      "loop": true,
+      "direction": "forward",
+      "completion": "hide",
+      "frames": [
+       {
+        "sprite_id": "00000000-0000-4000-8000-000000000002",
+        "duration_ms": 100,
+        "events": []
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "tile",
+   "maturity": "implemented",
+   "codec": "JsonTileDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Tile definitions (Phase 9.1)",
+   "sources": [
+    "shared/core/src/tile_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "sprite",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 0,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "TileDefinitionValidator",
+    "TileReferenceValidator"
+   ],
+   "payloads": {
+    "tile": [
+     {
+      "name": "size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "visual",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "collision",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "terrain",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "movement",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "layer",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "interaction",
+      "type": "object",
+      "required": false
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.tile."
+   ],
+   "diagnostic_codes": [
+    "asset.tile.invalid_asset_kind",
+    "asset.tile.invalid_tile_area",
+    "asset.tile.invalid_tile_collision",
+    "asset.tile.invalid_tile_enum",
+    "asset.tile.invalid_tile_interaction",
+    "asset.tile.invalid_tile_movement",
+    "asset.tile.invalid_tile_size",
+    "asset.tile.invalid_tile_sprite",
+    "asset.tile.invalid_tile_terrain",
+    "project.tile.not_a_sprite"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "tile",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "00000000-0000-4000-8000-000000000002",
+       "role": "sprite"
+      }
+     ],
+     "tile": {
+      "size": {
+       "x": 16,
+       "y": 16
+      },
+      "visual": {
+       "visible": true,
+       "tint": {
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255
+       }
+      },
+      "collision": {
+       "shape": "none",
+       "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+       },
+       "layer": 0,
+       "mask": 0
+      },
+      "terrain": "",
+      "movement": {
+       "speed_scale": 1.0,
+       "blocked_capabilities": [],
+       "area": "none"
+      },
+      "layer": "ground",
+      "interaction": {
+       "action": "read",
+       "range": 8.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "map",
+   "maturity": "implemented",
+   "codec": "JsonMapDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Map definitions (Phase 9.2)",
+   "sources": [
+    "shared/core/src/map_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "tile",
+     "target_kinds": [
+      "tile"
+     ],
+     "min": 0,
+     "max": null
+    },
+    {
+     "role": "object",
+     "target_kinds": [],
+     "min": 0,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "MapDefinitionValidator",
+    "MapReferenceValidator"
+   ],
+   "payloads": {
+    "map": [
+     {
+      "name": "size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "tile_size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "layers",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "objects",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "properties",
+      "type": "object",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.map."
+   ],
+   "diagnostic_codes": [
+    "asset.map.invalid_asset_kind",
+    "asset.map.invalid_map_cells",
+    "asset.map.invalid_map_layer",
+    "asset.map.invalid_map_object",
+    "asset.map.invalid_map_size",
+    "asset.map.invalid_map_tile_size",
+    "project.map.not_a_tile",
+    "project.map.tile_size_mismatch"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "map",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "map": {
+      "size": {
+       "x": 1,
+       "y": 1
+      },
+      "tile_size": {
+       "x": 16,
+       "y": 16
+      },
+      "layers": [],
+      "objects": [],
+      "properties": {}
+     }
+    }
+   }
+  },
+  {
+   "id": "map_piece",
+   "maturity": "implemented",
+   "codec": "JsonMapPieceDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Map piece definitions (Phase 10.1)",
+   "sources": [
+    "shared/core/src/map_piece_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "tile",
+     "target_kinds": [
+      "tile"
+     ],
+     "min": 0,
+     "max": null
+    },
+    {
+     "role": "object",
+     "target_kinds": [],
+     "min": 0,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "MapPieceDefinitionValidator",
+    "MapReferenceValidator"
+   ],
+   "payloads": {
+    "map": [
+     {
+      "name": "size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "tile_size",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "layers",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "objects",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "properties",
+      "type": "object",
+      "required": true
+     }
+    ],
+    "map_piece": [
+     {
+      "name": "entry_points",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "exit_points",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "connections",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "environment",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "triggers",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.map_piece."
+   ],
+   "diagnostic_codes": [
+    "asset.map_piece.invalid"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "map_piece",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "map": {
+      "size": {
+       "x": 8,
+       "y": 6
+      },
+      "tile_size": {
+       "x": 16,
+       "y": 16
+      },
+      "layers": [
+       {
+        "name": "ground",
+        "depth": "ground",
+        "visible": true,
+        "collision": false,
+        "cells": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ]
+       }
+      ],
+      "objects": [],
+      "properties": {}
+     },
+     "map_piece": {
+      "entry_points": [
+       {
+        "name": "west",
+        "position": {
+         "x": 0,
+         "y": 48
+        }
+       }
+      ],
+      "exit_points": [
+       {
+        "name": "east",
+        "position": {
+         "x": 127,
+         "y": 48
+        }
+       }
+      ],
+      "connections": [
+       {
+        "name": "main_hall",
+        "exit_point": "east",
+        "entry_point": "west"
+       }
+      ],
+      "environment": {
+       "music": "cavern",
+       "weather": "none"
+      },
+      "triggers": [
+       {
+        "name": "doorway",
+        "position": {
+         "x": 112,
+         "y": 32
+        },
+        "size": {
+         "x": 16,
+         "y": 32
+        },
+        "action": "enter_hall"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "item_definition",
+   "maturity": "implemented",
+   "codec": "JsonItemDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Item definitions (Phase 11.1)",
+   "sources": [
+    "shared/core/src/item_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "icon",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 0,
+     "max": 1
+    },
+    {
+     "role": "sprite",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 0,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "ItemDefinitionValidator",
+    "ItemReferenceValidator"
+   ],
+   "payloads": {
+    "item": [
+     {
+      "name": "category",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "value",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "weight",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "stack_limit",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "max_quantity",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "max_durability",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "usable",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "consumable",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "equipment",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "quest_item",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "properties",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "use",
+      "type": "object",
+      "required": false
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.item."
+   ],
+   "diagnostic_codes": [
+    "asset.item.invalid_asset_kind",
+    "asset.item.invalid_item_category",
+    "asset.item.invalid_item_durability",
+    "asset.item.invalid_item_equipment",
+    "asset.item.invalid_item_property",
+    "asset.item.invalid_item_sprite",
+    "asset.item.invalid_item_stack",
+    "asset.item.invalid_item_use",
+    "project.item.invalid_use_reference",
+    "project.item.not_a_sprite"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "item_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "item": {
+      "category": "consumables",
+      "value": 25,
+      "weight": 3,
+      "stack_limit": 10,
+      "max_quantity": 30,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {},
+      "use": {
+       "target": "object",
+       "range": 0,
+       "conditions": [],
+       "effect_ids": [],
+       "spells": [],
+       "interaction": "read"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "currency_definition",
+   "maturity": "implemented",
+   "codec": "JsonCurrencyDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Currency definitions (Phase 11.3)",
+   "sources": [
+    "shared/core/src/currency_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "denomination.<name>",
+     "target_kinds": [
+      "item_definition"
+     ],
+     "min": 0,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "CurrencyDefinitionValidator",
+    "CurrencyReferenceValidator"
+   ],
+   "payloads": {
+    "currency": [
+     {
+      "name": "max_balance",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "denominations",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.currency."
+   ],
+   "diagnostic_codes": [
+    "asset.currency.invalid_asset_kind",
+    "asset.currency.invalid_currency_base",
+    "asset.currency.invalid_currency_denomination",
+    "asset.currency.invalid_currency_item",
+    "project.currency.not_an_item"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "currency_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "currency": {
+      "max_balance": 0,
+      "denominations": [
+       {
+        "id": "coin",
+        "value": 1
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "equipment_layout",
+   "maturity": "implemented",
+   "codec": "JsonEquipmentLayoutCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Equipment (Phase 12.1)",
+   "sources": [
+    "shared/core/src/equipment_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "EquipmentValidator"
+   ],
+   "payloads": {
+    "equipment_layout": [
+     {
+      "name": "slots",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "categories",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.equipment."
+   ],
+   "diagnostic_codes": [
+    "asset.equipment.invalid_asset_kind",
+    "asset.equipment.invalid_equipment_effect",
+    "asset.equipment.invalid_equipment_layout",
+    "asset.equipment.invalid_equipment_reference",
+    "asset.equipment.invalid_equipment_requirement",
+    "asset.equipment.invalid_equipment_slot",
+    "asset.equipment.invalid_equipment_statistic",
+    "project.equipment.undefined_item"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "equipment_layout",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "equipment_layout": {
+      "slots": [
+       "main_hand",
+       "off_hand",
+       "head",
+       "body",
+       "accessory_1",
+       "accessory_2"
+      ],
+      "categories": [
+       "weapon",
+       "armor",
+       "shield",
+       "accessory",
+       "clothing"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "equipment_definition",
+   "maturity": "implemented",
+   "codec": "JsonEquipmentDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Equipment (Phase 12.1)",
+   "sources": [
+    "shared/core/src/equipment_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "item",
+     "target_kinds": [
+      "item_definition"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    {
+     "role": "layout",
+     "target_kinds": [
+      "equipment_layout"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    {
+     "role": "appearance",
+     "target_kinds": [
+      "sprite",
+      "animation"
+     ],
+     "min": 0,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "EquipmentValidator",
+    "EquipmentReferenceValidator"
+   ],
+   "payloads": {
+    "equipment": [
+     {
+      "name": "slots",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "requirements",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "modifiers",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "attack",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "protection",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "effects",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.equipment."
+   ],
+   "diagnostic_codes": [
+    "asset.equipment.invalid_asset_kind",
+    "asset.equipment.invalid_equipment_effect",
+    "asset.equipment.invalid_equipment_layout",
+    "asset.equipment.invalid_equipment_reference",
+    "asset.equipment.invalid_equipment_requirement",
+    "asset.equipment.invalid_equipment_slot",
+    "asset.equipment.invalid_equipment_statistic",
+    "project.equipment.duplicate_item",
+    "project.equipment.invalid_appearance",
+    "project.equipment.not_a_layout",
+    "project.equipment.not_an_item",
+    "project.equipment.unclassified_item",
+    "project.equipment.undefined_item",
+    "project.equipment.unknown_category",
+    "project.equipment.unknown_slot"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "equipment_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "ef1ed3e1-c3d6-4a72-8b48-90a0f0b2e74c",
+       "role": "item"
+      },
+      {
+       "asset_id": "f0f335cc-6238-47b1-a3af-4d9230df4ed9",
+       "role": "layout"
+      }
+     ],
+     "equipment": {
+      "slots": [
+       "main_hand"
+      ],
+      "requirements": {
+       "strength": 5
+      },
+      "modifiers": {
+       "agility": -1
+      },
+      "attack": {
+       "slash": 12
+      },
+      "protection": {},
+      "effects": [
+       {
+        "trigger": "equip",
+        "effect": "play_sound",
+        "parameters": {
+         "sound": "unsheathe"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "character_definition",
+   "maturity": "implemented",
+   "codec": "JsonCharacterDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Characters (Phase 12.3)",
+   "sources": [
+    "shared/core/src/character_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "layout",
+     "target_kinds": [
+      "equipment_layout"
+     ],
+     "min": 1,
+     "max": 1
+    },
+    {
+     "role": "sprite",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 0,
+     "max": 1
+    },
+    {
+     "role": "animation.<name>",
+     "target_kinds": [
+      "animation"
+     ],
+     "min": 0,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "CharacterDefinitionValidator",
+    "CharacterReferenceValidator"
+   ],
+   "payloads": {
+    "character": [
+     {
+      "name": "statistics",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "max_health",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "movement_capabilities",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "interactions",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "behavior",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "max_stacks",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "max_weight",
+      "type": "integer",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.character."
+   ],
+   "diagnostic_codes": [
+    "asset.character.invalid_asset_kind",
+    "asset.character.invalid_character_health",
+    "asset.character.invalid_character_interaction",
+    "asset.character.invalid_character_movement",
+    "asset.character.invalid_character_reference",
+    "asset.character.invalid_character_statistic",
+    "project.character.invalid_reference"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "character_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "f0f335cc-6238-47b1-a3af-4d9230df4ed9",
+       "role": "layout"
+      }
+     ],
+     "character": {
+      "statistics": {
+       "strength": 5
+      },
+      "max_health": 20,
+      "movement_capabilities": [
+       "walk",
+       "run"
+      ],
+      "interactions": [
+       "talk",
+       "open"
+      ],
+      "behavior": "follower",
+      "max_stacks": 20,
+      "max_weight": 100
+     }
+    }
+   }
+  },
+  {
+   "id": "container_definition",
+   "maturity": "implemented",
+   "codec": "JsonContainerDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Container definitions (Phase 13.2)",
+   "sources": [
+    "shared/core/src/container_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "content.<name>",
+     "target_kinds": [
+      "item_definition"
+     ],
+     "min": 0,
+     "max": null
+    },
+    {
+     "role": "key",
+     "target_kinds": [
+      "item_definition"
+     ],
+     "min": 0,
+     "max": 1
+    },
+    {
+     "role": "sprite",
+     "target_kinds": [
+      "sprite"
+     ],
+     "min": 0,
+     "max": 1
+    },
+    {
+     "role": "animation.open",
+     "target_kinds": [
+      "animation"
+     ],
+     "min": 0,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "ContainerDefinitionValidator",
+    "ContainerReferenceValidator"
+   ],
+   "payloads": {
+    "container": [
+     {
+      "name": "contents",
+      "type": "object",
+      "required": true
+     },
+     {
+      "name": "max_stacks",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "max_weight",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "locked",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "consume_key",
+      "type": "boolean",
+      "required": true
+     },
+     {
+      "name": "auto_collect",
+      "type": "boolean",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.container."
+   ],
+   "diagnostic_codes": [
+    "asset.container.invalid_asset_kind",
+    "asset.container.invalid_container_contents",
+    "asset.container.invalid_container_lock",
+    "asset.container.invalid_container_reference",
+    "project.container.invalid_reference"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "container_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "container": {
+      "contents": {},
+      "max_stacks": 0,
+      "max_weight": 0,
+      "locked": false,
+      "consume_key": false,
+      "auto_collect": false
+     }
+    }
+   }
+  },
+  {
+   "id": "reputation_definition",
+   "maturity": "implemented",
+   "codec": "JsonReputationDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Reputation definitions and runtime state (Phase 14.1)",
+   "sources": [
+    "shared/core/src/reputation_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "ReputationDefinitionValidator"
+   ],
+   "payloads": {
+    "reputation": [
+     {
+      "name": "target_type",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "minimum",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "maximum",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "default",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "levels",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.reputation."
+   ],
+   "diagnostic_codes": [
+    "asset.reputation.invalid_asset_kind",
+    "asset.reputation.invalid_reputation_bounds",
+    "asset.reputation.invalid_reputation_level",
+    "asset.reputation.invalid_reputation_range",
+    "asset.reputation.invalid_reputation_target"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "reputation_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "reputation": {
+      "target_type": "faction",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 0,
+      "levels": [
+       {
+        "id": "n",
+        "name": "Neutral",
+        "minimum": 0,
+        "maximum": 10
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "quest_definition",
+   "maturity": "implemented",
+   "codec": "JsonQuestDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Quest definitions and runtime instances (Phase 14.2)",
+   "sources": [
+    "shared/core/src/quest_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "QuestDefinitionValidator"
+   ],
+   "payloads": {
+    "quest": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": false,
+      "default": ""
+     },
+     {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "default": ""
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "required": false,
+      "default": ""
+     },
+     {
+      "name": "repeatable",
+      "type": "boolean",
+      "required": false,
+      "default": false
+     },
+     {
+      "name": "requirements",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "steps",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "rewards",
+      "type": "array",
+      "required": false,
+      "default": []
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.quest."
+   ],
+   "diagnostic_codes": [
+    "asset.quest.invalid_asset_kind",
+    "asset.quest.invalid_quest_branch",
+    "asset.quest.invalid_quest_objective",
+    "asset.quest.invalid_quest_requirement",
+    "asset.quest.invalid_quest_reward",
+    "asset.quest.invalid_quest_step"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "quest_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "quest": {
+      "name": "",
+      "description": "",
+      "category": "main",
+      "repeatable": false,
+      "requirements": [],
+      "steps": [
+       {
+        "id": "talk",
+        "description": "",
+        "sequential": true,
+        "objectives": [
+         {
+          "id": "greet",
+          "description": "",
+          "type": "dialogue",
+          "key": "hello",
+          "count": 1
+         }
+        ],
+        "branches": [],
+        "final": false
+       }
+      ],
+      "rewards": []
+     }
+    }
+   }
+  },
+  {
+   "id": "event_definition",
+   "maturity": "implemented",
+   "codec": "JsonEventDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Event and trigger definitions (Phase 14.3–14.5)",
+   "sources": [
+    "shared/core/src/event_definition.cpp",
+    "shared/core/src/event_codec.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "EventDefinitionValidator",
+    "EventReferenceValidator"
+   ],
+   "payloads": {
+    "event": [
+     {
+      "name": "reentry",
+      "type": "string",
+      "required": false,
+      "default": "queue"
+     },
+     {
+      "name": "variables",
+      "type": "object",
+      "required": false,
+      "default": {}
+     },
+     {
+      "name": "condition",
+      "type": "object",
+      "required": false
+     },
+     {
+      "name": "actions",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.event."
+   ],
+   "diagnostic_codes": [
+    "asset.event.invalid_action",
+    "asset.event.invalid_action_parameter",
+    "asset.event.invalid_asset_kind",
+    "asset.event.invalid_condition",
+    "asset.event.invalid_event_policy",
+    "asset.event.invalid_nested_definition",
+    "asset.event.invalid_payload_field",
+    "asset.event.invalid_reference",
+    "asset.event.invalid_runtime_definition",
+    "asset.event.invalid_trigger_filter",
+    "asset.event.invalid_trigger_policy",
+    "asset.event.invalid_value",
+    "asset.event.invalid_variable",
+    "asset.event.unknown_action"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "event_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "event": {
+      "reentry": "queue",
+      "variables": {},
+      "condition": {
+       "type": "world",
+       "key": "night"
+      },
+      "actions": [
+       {
+        "id": "say",
+        "type": "message.show",
+        "parameters": {
+         "text": {
+          "type": "text",
+          "value": "Hi"
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "limitations": [
+    "The runtime launcher does not run events."
+   ]
+  },
+  {
+   "id": "trigger_definition",
+   "maturity": "implemented",
+   "codec": "JsonTriggerDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Event and trigger definitions (Phase 14.3–14.5)",
+   "sources": [
+    "shared/core/src/event_definition.cpp",
+    "shared/core/src/event_codec.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "EventDefinitionValidator",
+    "EventReferenceValidator"
+   ],
+   "payloads": {
+    "trigger": [
+     {
+      "name": "category",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "policy",
+      "type": "string",
+      "required": false,
+      "default": "once"
+     },
+     {
+      "name": "persistence",
+      "type": "string",
+      "required": false,
+      "default": "saved"
+     },
+     {
+      "name": "enabled",
+      "type": "boolean",
+      "required": false,
+      "default": true
+     },
+     {
+      "name": "match",
+      "type": "object",
+      "required": false
+     },
+     {
+      "name": "actor",
+      "type": "string",
+      "required": false
+     },
+     {
+      "name": "source",
+      "type": "string",
+      "required": false
+     },
+     {
+      "name": "condition",
+      "type": "object",
+      "required": false
+     },
+     {
+      "name": "event",
+      "type": "object",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.trigger."
+   ],
+   "diagnostic_codes": [
+    "asset.trigger.invalid_action",
+    "asset.trigger.invalid_action_parameter",
+    "asset.trigger.invalid_asset_kind",
+    "asset.trigger.invalid_condition",
+    "asset.trigger.invalid_event_policy",
+    "asset.trigger.invalid_nested_definition",
+    "asset.trigger.invalid_payload_field",
+    "asset.trigger.invalid_reference",
+    "asset.trigger.invalid_runtime_definition",
+    "asset.trigger.invalid_trigger_filter",
+    "asset.trigger.invalid_trigger_policy",
+    "asset.trigger.invalid_value",
+    "asset.trigger.invalid_variable",
+    "asset.trigger.unknown_action"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "trigger_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "trigger": {
+      "category": "object_interacted",
+      "policy": "once",
+      "persistence": "saved",
+      "enabled": true,
+      "match": {},
+      "actor": "00000000-0000-4000-8000-000000000009",
+      "source": "00000000-0000-4000-8000-000000000009",
+      "condition": {
+       "type": "world",
+       "key": "night"
+      },
+      "event": {
+       "scope": "asset",
+       "id": "00000000-0000-4000-8000-000000000003"
+      }
+     }
+    }
+   },
+   "limitations": [
+    "The runtime launcher does not run events."
+   ]
+  },
+  {
+   "id": "progression_definition",
+   "maturity": "implemented",
+   "codec": "JsonProgressionDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Character progression definitions and runtime state (Phase 14.7)",
+   "sources": [
+    "shared/core/src/progression_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "ProgressionDefinitionValidator",
+    "ProgressionReferenceValidator"
+   ],
+   "payloads": {
+    "progression": [
+     {
+      "name": "thresholds",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "overflow",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "awards",
+      "type": "object",
+      "required": false,
+      "default": {}
+     },
+     {
+      "name": "rewards",
+      "type": "array",
+      "required": false,
+      "default": []
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.progression."
+   ],
+   "diagnostic_codes": [
+    "asset.progression.invalid_asset_kind",
+    "asset.progression.invalid_progression_award",
+    "asset.progression.invalid_progression_overflow",
+    "asset.progression.invalid_progression_reward",
+    "asset.progression.invalid_progression_thresholds",
+    "asset.progression.invalid_reference"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "progression_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "progression": {
+      "thresholds": [
+       100
+      ],
+      "overflow": "discard",
+      "awards": {},
+      "rewards": []
+     }
+    }
+   }
+  },
+  {
+   "id": "ability_definition",
+   "maturity": "implemented",
+   "codec": "JsonAbilityDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Skill trees and learned abilities (Phase 14.8)",
+   "sources": [
+    "shared/core/src/skill_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SkillDefinitionValidator"
+   ],
+   "payloads": {
+    "ability": [
+     {
+      "name": "activation",
+      "type": "string",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.skill."
+   ],
+   "diagnostic_codes": [
+    "asset.skill.invalid_ability",
+    "asset.skill.invalid_asset_kind",
+    "asset.skill.invalid_reference",
+    "asset.skill.invalid_skill_branch",
+    "asset.skill.invalid_skill_node",
+    "asset.skill.invalid_skill_prerequisite",
+    "asset.skill.skill_cycle",
+    "asset.skill.unreachable_level"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "ability_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "ability": {
+      "activation": "passive"
+     }
+    }
+   }
+  },
+  {
+   "id": "skill_tree_definition",
+   "maturity": "implemented",
+   "codec": "JsonSkillTreeDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Skill trees and learned abilities (Phase 14.8)",
+   "sources": [
+    "shared/core/src/skill_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SkillDefinitionValidator",
+    "SkillReferenceValidator"
+   ],
+   "payloads": {
+    "skill_tree": [
+     {
+      "name": "branches",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "nodes",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.skill."
+   ],
+   "diagnostic_codes": [
+    "asset.skill.invalid_ability",
+    "asset.skill.invalid_asset_kind",
+    "asset.skill.invalid_reference",
+    "asset.skill.invalid_skill_branch",
+    "asset.skill.invalid_skill_node",
+    "asset.skill.invalid_skill_prerequisite",
+    "asset.skill.skill_cycle",
+    "asset.skill.unreachable_level"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "skill_tree_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "skill_tree": {
+      "branches": [
+       "a"
+      ],
+      "nodes": [
+       {
+        "id": "n",
+        "branch": "a",
+        "max_rank": 1,
+        "cost": 1,
+        "level": 1,
+        "prerequisites": [],
+        "conditions": []
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "effect_definition",
+   "maturity": "implemented",
+   "codec": "JsonEffectDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Effects (implemented in 14.8b)",
+   "sources": [
+    "shared/core/src/effect_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "EffectDefinitionValidator"
+   ],
+   "payloads": {
+    "effect": [
+     {
+      "name": "timing",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "polarity",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "stacking",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "duration_ms",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "interval_ms",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "max_stacks",
+      "type": "integer",
+      "required": false,
+      "default": 1
+     },
+     {
+      "name": "dispellable",
+      "type": "boolean",
+      "required": false,
+      "default": true
+     },
+     {
+      "name": "group",
+      "type": "string",
+      "required": false,
+      "default": ""
+     },
+     {
+      "name": "modifiers",
+      "type": "object",
+      "required": false,
+      "default": {}
+     },
+     {
+      "name": "actions",
+      "type": "array",
+      "required": false,
+      "default": []
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.effect."
+   ],
+   "diagnostic_codes": [
+    "asset.effect.invalid_effect"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "effect_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "effect": {
+      "timing": "timed",
+      "polarity": "harmful",
+      "stacking": "refresh",
+      "duration_ms": 3000,
+      "interval_ms": 0,
+      "max_stacks": 1,
+      "dispellable": true,
+      "group": "",
+      "modifiers": {
+       "strength": -1
+      },
+      "actions": []
+     }
+    }
+   }
+  },
+  {
+   "id": "spell_definition",
+   "maturity": "implemented",
+   "codec": "JsonSpellDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Spells (implemented in 14.8c)",
+   "sources": [
+    "shared/core/src/spell_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SpellDefinitionValidator",
+    "SpellReferenceValidator"
+   ],
+   "payloads": {
+    "spell": [
+     {
+      "name": "ability_id",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "target",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "range",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "cooldown_ms",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "health_cost",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "item_costs",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "currency_costs",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "conditions",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "effect_ids",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "interaction",
+      "type": "string",
+      "required": false,
+      "default": ""
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.spell."
+   ],
+   "diagnostic_codes": [
+    "asset.spell.invalid_spell"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "spell_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "spell": {
+      "ability_id": "00000000-0000-4000-8000-000000000004",
+      "target": "character",
+      "range": 50,
+      "cooldown_ms": 0,
+      "health_cost": 0,
+      "item_costs": [],
+      "currency_costs": [],
+      "conditions": [],
+      "effect_ids": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "interaction": ""
+     }
+    }
+   }
+  },
+  {
+   "id": "recipe_definition",
+   "maturity": "implemented",
+   "codec": "JsonRecipeDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Crafting recipe definitions (Phase 14.9)",
+   "sources": [
+    "shared/core/src/recipe_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "RecipeDefinitionValidator",
+    "RecipeReferenceValidator"
+   ],
+   "payloads": {
+    "recipe": [
+     {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "default": ""
+     },
+     {
+      "name": "inputs",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "outputs",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "tools",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "item_costs",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "currency_costs",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "ability_ids",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "requirements",
+      "type": "array",
+      "required": false,
+      "default": []
+     },
+     {
+      "name": "conditions",
+      "type": "array",
+      "required": false,
+      "default": []
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.recipe."
+   ],
+   "diagnostic_codes": [
+    "asset.recipe.invalid_recipe"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "recipe_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "recipe": {
+      "description": "",
+      "inputs": [
+       {
+        "item_id": "00000000-0000-4000-8000-000000000006",
+        "quantity": 2
+       }
+      ],
+      "outputs": [
+       {
+        "item_id": "00000000-0000-4000-8000-000000000007",
+        "quantity": 1
+       }
+      ],
+      "tools": [],
+      "item_costs": [],
+      "currency_costs": [],
+      "ability_ids": [],
+      "requirements": [],
+      "conditions": []
+     }
+    }
+   }
+  },
+  {
+   "id": "dialogue_definition",
+   "maturity": "implemented",
+   "codec": "JsonDialogueDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Dialogue definitions (Phase 17.1)",
+   "sources": [
+    "shared/core/src/dialogue_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "DialogueDefinitionValidator",
+    "DialogueReferenceValidator"
+   ],
+   "payloads": {
+    "dialogue": [
+     {
+      "name": "key",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "characters_per_second",
+      "type": "integer",
+      "required": false,
+      "default": 0
+     },
+     {
+      "name": "speakers",
+      "type": "object",
+      "required": false,
+      "default": {}
+     },
+     {
+      "name": "start",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "nodes",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.dialogue."
+   ],
+   "diagnostic_codes": [
+    "asset.dialogue.broken_reference",
+    "asset.dialogue.invalid_asset_kind",
+    "asset.dialogue.invalid_choice",
+    "asset.dialogue.invalid_key",
+    "asset.dialogue.invalid_link",
+    "asset.dialogue.invalid_node",
+    "asset.dialogue.invalid_nodes",
+    "asset.dialogue.invalid_speaker"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "dialogue_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "dialogue": {
+      "key": "k",
+      "characters_per_second": 0,
+      "speakers": {},
+      "start": "a",
+      "nodes": [
+       {
+        "id": "a",
+        "text": "Hi"
+       }
+      ]
+     }
+    }
+   },
+   "limitations": [
+    "The runtime does not draw dialogue; conversations are not saved."
+   ]
+  },
+  {
+   "id": "sequence_definition",
+   "maturity": "implemented",
+   "codec": "JsonSequenceDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Sequence definitions (Phase 17.2)",
+   "sources": [
+    "shared/core/src/sequence_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SequenceDefinitionValidator",
+    "SequenceReferenceValidator"
+   ],
+   "payloads": {
+    "sequence": [
+     {
+      "name": "key",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "skippable",
+      "type": "boolean",
+      "required": false,
+      "default": false
+     },
+     {
+      "name": "block_input",
+      "type": "boolean",
+      "required": false,
+      "default": true
+     },
+     {
+      "name": "skip_event",
+      "type": "string",
+      "required": false
+     },
+     {
+      "name": "scenes",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.sequence."
+   ],
+   "diagnostic_codes": [
+    "asset.sequence.broken_reference",
+    "asset.sequence.invalid_asset_kind",
+    "asset.sequence.invalid_element",
+    "asset.sequence.invalid_key",
+    "asset.sequence.invalid_reference",
+    "asset.sequence.invalid_scenes"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "sequence_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "sequence": {
+      "key": "k",
+      "skippable": false,
+      "block_input": true,
+      "skip_event": "00000000-0000-4000-8000-000000000009",
+      "scenes": [
+       {
+        "id": "a"
+       }
+      ]
+     }
+    }
+   },
+   "limitations": [
+    "The runtime does not draw or play sequences; audio references are not played."
+   ]
+  },
+  {
+   "id": "instrument_definition",
+   "maturity": "implemented",
+   "codec": "JsonInstrumentDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Instruments and sound effects (Phase 18.3)",
+   "sources": [
+    "shared/core/src/synth_definition.cpp"
+   ],
+   "dependency_roles": [],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SynthDefinitionValidator"
+   ],
+   "payloads": {
+    "instrument": [
+     {
+      "name": "waveform",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "pulse_duty",
+      "type": "number",
+      "required": true
+     },
+     {
+      "name": "attack_ms",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "decay_ms",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "release_ms",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "sustain",
+      "type": "number",
+      "required": true
+     },
+     {
+      "name": "volume",
+      "type": "number",
+      "required": true
+     },
+     {
+      "name": "tune_cents",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "vibrato_hz",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "vibrato_cents",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "noise_seed",
+      "type": "integer",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.instrument."
+   ],
+   "diagnostic_codes": [
+    "asset.instrument.invalid_asset_kind",
+    "asset.instrument.invalid_envelope",
+    "asset.instrument.invalid_instrument",
+    "asset.instrument.invalid_modulation",
+    "asset.instrument.invalid_pulse_duty",
+    "asset.instrument.invalid_sound_effect",
+    "asset.instrument.invalid_volume",
+    "asset.instrument.invalid_waveform"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "instrument_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [],
+     "instrument": {
+      "waveform": "sine",
+      "pulse_duty": 0.5,
+      "attack_ms": 1,
+      "decay_ms": 1,
+      "release_ms": 1,
+      "sustain": 0.5,
+      "volume": 0.5,
+      "tune_cents": 0,
+      "vibrato_hz": 0,
+      "vibrato_cents": 0,
+      "noise_seed": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "sound_effect_definition",
+   "maturity": "implemented",
+   "codec": "JsonSoundEffectDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Instruments and sound effects (Phase 18.3)",
+   "sources": [
+    "shared/core/src/synth_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "instrument",
+     "target_kinds": [
+      "instrument_definition"
+     ],
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "SynthDefinitionValidator",
+    "SoundEffectReferenceValidator"
+   ],
+   "payloads": {
+    "sound_effect": [
+     {
+      "name": "note",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "duration_ms",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "slide_semitones",
+      "type": "integer",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.sound_effect."
+   ],
+   "diagnostic_codes": [
+    "asset.sound_effect.invalid_asset_kind",
+    "asset.sound_effect.invalid_envelope",
+    "asset.sound_effect.invalid_instrument",
+    "asset.sound_effect.invalid_modulation",
+    "asset.sound_effect.invalid_pulse_duty",
+    "asset.sound_effect.invalid_sound_effect",
+    "asset.sound_effect.invalid_volume",
+    "asset.sound_effect.invalid_waveform",
+    "asset.sound_effect.wrong_instrument_kind"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "sound_effect_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "00000000-0000-4000-8000-000000000008",
+       "role": "instrument"
+      }
+     ],
+     "sound_effect": {
+      "note": 69,
+      "duration_ms": 100,
+      "slide_semitones": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "music_definition",
+   "maturity": "implemented",
+   "codec": "JsonMusicDefinitionCodec",
+   "schema_version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+   },
+   "documentation": "Music (Phase 18.4)",
+   "sources": [
+    "shared/core/src/music_definition.cpp"
+   ],
+   "dependency_roles": [
+    {
+     "role": "instrument",
+     "target_kinds": [
+      "instrument_definition"
+     ],
+     "min": 0,
+     "max": null
+    }
+   ],
+   "validators": [
+    "AssetMetadataValidator",
+    "AssetDependencyGraphValidator",
+    "MusicDefinitionValidator",
+    "MusicReferenceValidator"
+   ],
+   "payloads": {
+    "music": [
+     {
+      "name": "tempo_bpm",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "beats_per_bar",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "beat_unit",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "loop_start",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "loop_end",
+      "type": "integer",
+      "required": true
+     },
+     {
+      "name": "patterns",
+      "type": "array",
+      "required": true
+     },
+     {
+      "name": "tracks",
+      "type": "array",
+      "required": true
+     }
+    ]
+   },
+   "diagnostic_prefixes": [
+    "asset.music."
+   ],
+   "diagnostic_codes": [
+    "asset.music.empty_arrangement",
+    "asset.music.invalid_arrangement",
+    "asset.music.invalid_asset_kind",
+    "asset.music.invalid_loop",
+    "asset.music.invalid_note",
+    "asset.music.invalid_pattern",
+    "asset.music.invalid_pattern_count",
+    "asset.music.invalid_tempo",
+    "asset.music.invalid_time_signature",
+    "asset.music.invalid_track",
+    "asset.music.invalid_track_count",
+    "asset.music.missing_instrument_dependency",
+    "asset.music.too_many_notes",
+    "asset.music.wrong_instrument_kind"
+   ],
+   "example": {
+    "format": "retroforge.asset",
+    "format_version": 1,
+    "asset": {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "kind": "music_definition",
+     "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+     },
+     "display_name": "Example",
+     "description": "",
+     "dependencies": [
+      {
+       "asset_id": "00000000-0000-4000-8000-000000000008",
+       "role": "instrument"
+      }
+     ],
+     "music": {
+      "tempo_bpm": 120,
+      "beats_per_bar": 4,
+      "beat_unit": 4,
+      "loop_start": 0,
+      "loop_end": 0,
+      "patterns": [
+       {
+        "length": 96,
+        "notes": []
+       }
+      ],
+      "tracks": [
+       {
+        "name": "t",
+        "instrument": "00000000-0000-4000-8000-000000000008",
+        "volume": 1.0,
+        "pan": 0.0,
+        "arrangement": [
+         {
+          "pattern": 0,
+          "start": 0
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "common_diagnostic_codes": [
+  "asset.metadata.dependency.duplicate",
+  "asset.metadata.dependency.id.null",
+  "asset.metadata.dependency.role.empty",
+  "asset.metadata.dependency.self",
+  "asset.metadata.display_name.empty",
+  "asset.metadata.id.null",
+  "asset.metadata.kind.invalid",
+  "asset.metadata.schema_version.invalid",
+  "project.dependency.cycle",
+  "project.dependency.missing"
+ ]
+}

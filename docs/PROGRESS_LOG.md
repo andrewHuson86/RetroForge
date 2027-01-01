@@ -1477,3 +1477,19 @@ default layout with an asset selected. `git diff --check` was clean.
 
 **Not run:** Windows/MSVC, manual checks (no interaction was possible), folder
 dialog, sanitizers, GitHub Actions.
+
+## 2026-12-31 — Phase 19.2 capability registry
+
+**Branch:** phase-19-2-capability-registry
+
+**Done:** `docs/ai/capabilities.json` (29 asset kinds, project file, editor
+limits), `docs/ai/CAPABILITIES.md`, 4 tests checking the registry against the
+codecs and sources, removed a stale asset kind list in `DATA_FORMATS.md`, and
+added the 19.3 task. Nested payload fields, value constraints and engine system
+operations are not in the registry.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, editor off, SDL console build:** Debug
+and Release built; CTest passed 434/434 in each. `git diff --check` was clean.
+
+**Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
+No manual checks added (no runtime behaviour changed).

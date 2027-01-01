@@ -19,7 +19,7 @@ Use this short command in a new AI coding-agent chat:
 - [Unit-test index](unit-test-index.md): unit-test sources grouped by subsystem, coverage summaries, and CMake/CTest execution.
 - [Sample asset catalog](sample-asset-catalog.md): current sample JSON inventory, declared dependencies, and sample-loading test evidence.
 - [Runtime launcher guide](runtime-launcher-guide.md): current executable composition, demo assets, input/UI flow, and implementation boundaries.
-- [Editor framework guide](editor-framework-guide.md): the minimal implemented editor library foundation, public identity API, build integration, and test evidence.
-- [Future-area proposals](future-area-proposals.md): refreshed non-binding boundaries and remaining tooling gaps after Phases 17–18, grounded in current dialogue, sequence, and audio implementations.
+- [Editor framework guide](editor-framework-guide.md): the Phase 19 editor framework and desktop application, project/asset services, agent-task and validation APIs, current limitations, and test evidence.
+- [Future-area proposals](future-area-proposals.md): refreshed non-binding boundaries after Phases 17–19, distinguishing implemented editor/project and agent-workflow foundations from remaining authoring, media, build, and packaging gaps.
 
 The task log is the handoff source between chats. A new pass should start from the latest `main` only after the previous workstream PR has been merged by the owner.

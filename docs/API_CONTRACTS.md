@@ -629,6 +629,10 @@ not touch learned abilities or call the event interpreter.
   `save.no_migration`, `save.invalid_contents`, and the error of the store or
   asset that refused its part.
 
+## Agent tasks (Phase 19.4, `editors/framework`, `agent_tasks.hpp`)
+
+Contract, states and codes: `docs/ai/TASK_FORMAT.md`.
+
 ## Asset operations (Phase 19.3, `editors/framework`, `asset_operations.hpp`)
 
 `retroforge::editor::AssetOperations` is the library interface for asset work

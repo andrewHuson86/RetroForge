@@ -64,6 +64,7 @@ add_executable(retroforge_tests
     test_save_game.cpp
     test_editor_framework.cpp
     test_asset_operations.cpp
+    test_agent_tasks.cpp
     test_capability_registry.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE

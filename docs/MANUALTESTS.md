@@ -152,3 +152,25 @@ the Music sequencer and Music transitions checks: N and P must behave as before.
 ## Save games
 - Nothing to check yet: the runtime does not save or load (the Save and Load
   menus remain demo only). Saving is covered by CTest.
+
+## Editor application (Phase 19.1)
+Launch `build\\editors\\app\\Release\\retroforge_editor.exe`. First copy the `samples`
+folder somewhere outside the repository and edit the copy.
+- The window has a menu bar, toolbar and the Assets, Preview, Inspector, Log and
+  Errors panels. Panels can be dragged to new docks, closed and reopened from
+  View; Reset layout restores them.
+- Open (Ctrl+O) shows a folder dialog. Choosing the copy lists its assets and
+  Errors says there are no problems. Cancelling the dialog changes nothing.
+- Filtering for `grass` leaves the Grass sprite and tile.
+- Selecting the Grass sprite shows its ID, name, dependency and a rectangle
+  preview that the zoom slider resizes.
+- Change the name and press Tab: the list shows `*`. Ctrl+S removes it and the
+  file holds the new name. Undo restores the old name, Redo the new one.
+- Type a new name and, without leaving the field, click another asset: the edit
+  stays on the first asset.
+- Clear a name and press Tab: the old name returns and Log shows an error.
+- With an unsaved change, closing the window asks Save all, Discard or Cancel.
+- Restart: File > Open recent lists the folder; panel layout and UI scale remain.
+- Open a folder without `retroforge.project.json`: Log shows an error and the
+  current project stays open.
+- The text stays sharp and readable at Windows display scaling above 100%.

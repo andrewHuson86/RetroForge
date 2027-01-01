@@ -749,3 +749,13 @@ There are no alternate or random outcomes and no crafting save state.
 place; characters and containers are returned new. Everything is read and
 checked first; triggers load last because their snapshot omits transient runtime
 definitions, so it cannot serve as a rollback.
+
+## Phase 19.1 — Editor application foundation
+
+- `RetroForge::EditorFramework` (Core only, no SDL or ImGui) holds project
+  loading, selection, undo/redo, logging and editor settings, so all of it is
+  tested without a display. Assets are decoded by the shared codecs.
+- A property edit patches the common metadata in the asset's JSON document and
+  decodes the result with the kind's codec, so payloads are preserved.
+- `retroforge_editor` (`editors/app`) is the SDL3 and Dear ImGui shell. Set
+  `RETROFORGE_BUILD_EDITOR=OFF` to skip it and the Dear ImGui download.

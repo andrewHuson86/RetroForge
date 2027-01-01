@@ -954,3 +954,19 @@ damage, not deliberate edits.
 
 A newer `version` is refused. An older one needs a `SaveMigrations` step for
 each version up to the current one; a step rewrites the payload only.
+
+## Project file (Phase 19.1)
+
+A project is a directory holding `retroforge.project.json`:
+
+```json
+{
+  "format": "retroforge.project",
+  "format_version": 1,
+  "name": "My game"
+}
+```
+
+Every `.json` file below it whose `format` is `retroforge.asset` is an asset of
+the project; other valid JSON files are ignored. This is the minimum the editor
+needs, not the full game definition of README section 25.

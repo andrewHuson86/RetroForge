@@ -62,6 +62,7 @@ add_executable(retroforge_tests
     test_audio.cpp
     test_game_audio.cpp
     test_save_game.cpp
+    test_editor_framework.cpp
 )
 target_compile_definitions(retroforge_tests PRIVATE
     RETROFORGE_SAMPLES_DIR="${PROJECT_SOURCE_DIR}/samples"

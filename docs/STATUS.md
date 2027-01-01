@@ -1,11 +1,15 @@
 # Status
 
-- **Current task:** Phase 19.1 editor application foundation (`docs/prompts/phase-19-1-editor-foundation.md`)
+- **Current task:** Phase 19.2 capability registry (`docs/prompts/phase-19-2-capability-registry.md`)
 - **State:** not started
-- **Last completed:** Phase 18 review (by reading code; nothing built or run)
+- **Last completed:** Phase 19.1 editor application foundation
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
+- The editor edits only asset names and descriptions; it cannot create, delete or import assets.
+- The editor preview shows sprite rectangles only: texture assets name no image file.
+- The editor's default font lacks many non-Latin characters.
+- The editor does not watch for files changed on disk; it only refuses to overwrite them.
 - Input profiles are not saved to disk.
 - The runtime does not save or load games.
 - Saves omit game-created entities, inventories outside characters and containers, and world object components other than position.

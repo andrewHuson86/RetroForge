@@ -69,3 +69,13 @@ This is an opportunity map, not a verification of every subsystem or sample. Eac
 ## Post-Phase 19 review
 
 The Phase 19 implementation changes the earlier editor-framework opportunity substantially. The framework is no longer only an identity library: it now has project/session/history/settings, structured asset operations, agent task graph, validation/revision workflow, and widget helpers, alongside a desktop editor executable. The editor is still partial: its visible inspector edits common metadata, previews are limited, and media import/export and several asset operations remain unsupported. The capability registry and focused tests are the starting evidence for any follow-up documentation; do not infer a complete authoring or orchestration workflow from the framework APIs.
+
+
+### Related AI-guidance follow-up outside this workstream's edit boundary
+
+The Phase 19 review also found two adjacent files under `docs/ai/` that should be reconciled by their owning documentation task, but they are outside this workstream's permitted `docs/ai/docs/` change boundary:
+
+- `docs/ai/AGENT_GUIDE.md` still says not to assume an editor, renderer, or audio backend exists. The repository now has a desktop editor and implemented rendering/audio foundations; the guidance should instead direct agents to check the current capability registry and distinguish partial support from absence.
+- `docs/ai/VALIDATION.md` still introduces the machine-readable report as a future proposal, although Phase 19 implements `ValidationReport::to_json` and documents its version-1 fields later in the same file. Clarify that the report exists and identify the fields still absent (including engine revision and a separate output-artifact inventory).
+
+These files were inspected for context but intentionally not modified here.

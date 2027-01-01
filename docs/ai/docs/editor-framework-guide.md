@@ -4,7 +4,7 @@
 
 The editor is now a **partial, implemented desktop application and supporting C++ framework**, introduced across Phase 19. It can open a project, discover and inspect asset definitions, edit common metadata, save changes, undo/redo, show project diagnostics, and preview sprite layouts and animations.
 
-It is not yet a complete asset-authoring environment or production pipeline. The application inspector currently edits only `display_name` and `description`; media import/export and asset deletion are unsupported; sprite previews show layout rather than actual texture pixels; and agent task orchestration is a library API rather than an integrated application workflow. The capability registry at [`docs/ai/capabilities.json`](../../capabilities.json) is the concise machine-readable maturity reference.
+It is not yet a complete asset-authoring environment or production pipeline. The application inspector currently edits only `display_name` and `description`; media import/export and asset deletion are unsupported; sprite previews show layout rather than actual texture pixels; and agent task orchestration is a library API rather than an integrated application workflow. The capability registry at [`docs/ai/capabilities.json`](../capabilities.json) is the concise machine-readable maturity reference.
 
 ## Build targets and dependencies
 
@@ -60,7 +60,7 @@ The library reports `remove`, `import_media`, and `export_media` as unsupported.
 
 [`agent_tasks.hpp`](../../../editors/framework/include/retroforge/editor/agent_tasks.hpp) parses version-1 task documents and holds a game's task graph in memory. It checks task dependencies and status transitions, orders ready work, reports blockers, records acceptance evidence, traces asset producers/consumers, and identifies downstream tasks affected by changes.
 
-Task dependencies are task IDs, distinct from asset IDs. The caller supplies task documents and available asset IDs. `TaskGraph` does not read or write task files, launch agents, call external models, or provide a persistent orchestration service. See the normative [task format and schema](../../TASK_FORMAT.md).
+Task dependencies are task IDs, distinct from asset IDs. The caller supplies task documents and available asset IDs. `TaskGraph` does not read or write task files, launch agents, call external models, or provide a persistent orchestration service. See the normative [task format and schema](../TASK_FORMAT.md).
 
 ### Validation and revision workflow
 
@@ -72,7 +72,7 @@ Task dependencies are task IDs, distinct from asset IDs. The caller supplies tas
 - `complete_task` refuses failed reports and, by default, reports with checks that did not run.
 - `revalidate` records reports for affected producing/downstream tasks in review or complete and lists other affected tasks as not run.
 
-Custom validation kinds can be supplied by the caller. Media content checks are unavailable, and preview/runtime/game acceptance is not judged by this workflow. Reports use the version-1 `retroforge.validation_report` JSON format. See [AI validation guidance](../../VALIDATION.md).
+Custom validation kinds can be supplied by the caller. Media content checks are unavailable, and preview/runtime/game acceptance is not judged by this workflow. Reports use the version-1 `retroforge.validation_report` JSON format. See [AI validation guidance](../VALIDATION.md).
 
 ### Shared editor widgets
 
@@ -111,7 +111,7 @@ These tests exercise framework logic and integration without serving as a substi
 ## Boundaries and maintenance
 
 - Keep project and asset-format details aligned with [Data Formats](../../../docs/DATA_FORMATS.md), [API Contracts](../../../docs/API_CONTRACTS.md), and the capability registry.
-- Keep task schema and task-state rules aligned with [`TASK_FORMAT.md`](../../TASK_FORMAT.md) and [`schemas/task.schema.json`](../../schemas/task.schema.json).
-- Keep validation report and workflow details aligned with [`VALIDATION.md`](../../VALIDATION.md).
+- Keep task schema and task-state rules aligned with [`TASK_FORMAT.md`](../TASK_FORMAT.md) and [`schemas/task.schema.json`](../schemas/task.schema.json).
+- Keep validation report and workflow details aligned with [`VALIDATION.md`](../VALIDATION.md).
 - Treat the capability registry's `partial` maturity and limitations as authoritative for editor completeness.
 - When source or tests change, update this guide and the [Unit-Test Index](unit-test-index.md) through the documentation workstream. Do not update engine status, phase records, or canonical docs here.

@@ -189,7 +189,6 @@ TEST_CASE("unsupported operations are listed and reported", "[asset_operations]"
     TempProject temp;
     auto operations = open(temp.path);
     CHECK(operations.remove(grass).error().code == "unsupported_operation");
-    CHECK(operations.import_media("a.png").error().code == "unsupported_operation");
     CHECK(operations.export_media(grass, "a.png").error().code == "unsupported_operation");
     CHECK(operations.read(grass));
 
@@ -219,4 +218,42 @@ TEST_CASE("asset operations run every engine validator", "[asset_operations]") {
         }
     }
     CHECK(count > 30);
+}
+
+TEST_CASE("import_media copies a PNG and creates its texture", "[asset_operations]") {
+    TempProject temp;
+    TempProject outside;
+    const auto source = outside.path / "hero.png";
+    REQUIRE(FileSystem::write_text_file(source, "\x89PNG\r\n\x1a\n"));
+    auto operations = open(temp.path);
+
+    const auto imported = operations.import_media(source, "art/hero.png");
+    REQUIRE(imported.status);
+    REQUIRE(imported.id);
+    CHECK(read_file(temp.path / "art/hero.png") == read_file(source));
+    const auto info = open(temp.path).read(*imported.id);
+    REQUIRE(info);
+    CHECK(info.value().relative_path == "art/hero.texture.json");
+    CHECK(info.value().metadata.display_name == "hero");
+    CHECK(Json::parse(info.value().document)["asset"]["texture"]["file"] == "art/hero.png");
+    CHECK(operations.validate_asset(*imported.id).value().empty());
+
+    const auto code = [&](const fs::path& from, std::string_view to) {
+        const auto report = operations.import_media(from, to);
+        REQUIRE_FALSE(report.status);
+        return report.status.error().code;
+    };
+    CHECK(code(source, "art/hero.png") == "media_path_exists");
+    CHECK(code(source, "../escape.png") == "resource_path_escape");
+    CHECK(code(source, "art/hero.bmp") == "invalid_texture_file");
+    CHECK(code(outside.path / "none.png", "art/none.png") == "media_not_found");
+    REQUIRE(FileSystem::write_text_file(source, "not an image"));
+    CHECK(code(source, "art/text.png") == "media_not_png");
+    CHECK_FALSE(fs::exists(temp.path / "art/text.png"));
+
+    // A taken asset path leaves no image behind.
+    REQUIRE(FileSystem::write_text_file(source, "\x89PNG\r\n\x1a\n"));
+    REQUIRE(FileSystem::write_text_file(temp.path / "art/taken.texture.json", "{}"));
+    CHECK(code(source, "art/taken.png") == "asset_path_exists");
+    CHECK_FALSE(fs::exists(temp.path / "art/taken.png"));
 }

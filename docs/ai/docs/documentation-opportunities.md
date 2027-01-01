@@ -44,7 +44,9 @@ The task log controls priority and status. Each item below should be handled as 
 | 11–13: items/inventory/equipment/characters/interactions/containers | Architecture, data formats, source/tests. | Gameplay-data guide distinguishing definitions from runtime state. |
 | 14: progression/quests/events/skills/spells/effects/crafting | Architecture, data formats, partial API coverage. | Progression-and-events guide. |
 | 15: input/player assignment/camera/split-screen | Source/tests; documentation coverage varies. | Document only verified contracts and limitations. |
-| 16: UI and menus | Architecture, data formats, API, manual tests, source/tests. | UI subsystem guide. |\n| 17–18: dialogue, sequences, and audio | Runtime definitions, runners, audio backend, gameplay integration, and focused tests; authoring/media pipelines remain partial or proposed. | Keep future-area boundaries aligned with implemented runtime contracts. |\n| 19: editor and AI production workflow | Desktop editor, project discovery, asset operations, task graph, validation/revision workflow, capability registry, role prompts, and shared widgets. | Refresh the editor guide and test index; map implemented library services separately from app UI and remaining workflow gaps. |
+| 16: UI and menus | Architecture, data formats, API, manual tests, source/tests. | UI subsystem guide. |
+| 17–18: dialogue, sequences, and audio | Runtime definitions, runners, audio backend, gameplay integration, and focused tests; authoring/media pipelines remain partial or proposed. | Keep future-area boundaries aligned with implemented runtime contracts. |
+| 19: editor and AI production workflow | Desktop editor, project discovery, asset operations, task graph, validation/revision workflow, capability registry, role prompts, and shared widgets. | Refresh the editor guide and test index; map implemented library services separately from app UI and remaining workflow gaps. |
 
 This table does not declare every milestone complete. Do not infer completion from the presence of code or documentation, and do not resolve discrepancies in phase status in this workstream.
 

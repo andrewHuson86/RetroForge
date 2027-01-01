@@ -1,8 +1,8 @@
 # Status
 
-- **Current task:** Phase 19.5 agent prompts and roles (`docs/prompts/phase-19-5-agent-prompts.md`)
+- **Current task:** Phase 19.6 AI validation and revision workflow (`docs/prompts/phase-19-6-validation-workflow.md`)
 - **State:** not started
-- **Last completed:** Phase 19.4 agent task framework (`docs/ai/TASK_FORMAT.md`)
+- **Last completed:** Phase 19.5 agent prompts and roles (`docs/ai/prompts/`)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues

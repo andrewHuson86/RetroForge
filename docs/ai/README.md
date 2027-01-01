@@ -26,6 +26,7 @@ This directory supplements the engine documentation:
 - ASSET_PRODUCTION_GUIDE.md: category-specific production expectations.
 - TASK_FORMAT.md: task contract for orchestration and workers.
 - VALIDATION.md: validation stages and diagnostic expectations.
+- prompts/: versioned role prompts and shared agent instructions.
 
 ## Maturity
 These documents establish requirements and workflow; they do not claim that a complete orchestrator, command-line validator, JSON Schema catalog, generator, or editor automation API already exists. Implemented formats and actual APIs remain authoritative.

@@ -64,22 +64,42 @@ Reuse stable asset IDs, schema versions, dependency roles, codecs, validation, a
 
 Choose source decoders and licenses after portability/maintenance review; define the binary sample payload and import metadata; decide resident versus streaming playback and memory limits; define sample conversion quality and channel/rate policy; and specify hot reload, device-loss recovery, and package compatibility. Also decide whether instrument/music editing belongs in a dedicated audio tool or in a broader editor application.
 
-## Game project manager
+## Editor framework and application
 
-**Status: proposed; no project-manager application or general project-opening workflow is established by the inspected root build.**
+**Status: partial implementation landed in Phase 19; a complete asset-authoring and agent-orchestration environment remains future work.**
+
+Phase 19 added the `retroforge_editor` desktop application and a supporting `RetroForge::EditorFramework` library. The framework now includes project/session/history/settings services, structured asset operations, an in-memory agent task graph, validation/revision workflow, and display-free widget helpers. The app can open a project, browse assets, edit common metadata, save, undo/redo, display diagnostics, and preview sprite layouts and animation frames. See the [Editor Framework and Application Guide](editor-framework-guide.md).
+
+The current capability registry deliberately marks the editor and its asset/task/validation features as `partial`. The app inspector edits only `display_name` and `description`; sprite previews do not show source image pixels because texture assets do not yet identify image files; and the app does not provide an agent-task orchestration UI. `TaskGraph` and the validation workflow are caller-driven library services: callers load and persist task documents and provide any custom validators. The library's structured asset operations support read/query/validate/create/update, while remove and media import/export report unsupported operations.
 
 ### Proposed responsibility boundary
 
-- **Project manifest:** project identity/version, asset roots, default game settings, target/runtime settings, and project-level references.
+- **Asset authoring:** expand from common metadata editing to kind-specific editing with shared codecs and validators remaining authoritative.
+- **Narrative/audio authoring:** add dialogue, sequence, instrument, sound-effect, and music workflows that reuse existing definitions and runtime APIs.
+- **Agent integration:** define explicit persistence, scheduling, external-agent adapters, permission boundaries, and human review around the existing task graph and validation services.
+- **Presentation:** keep editor widgets as consumers of shared data/validation contracts; do not duplicate engine rules or claim preview/runtime equivalence where no such path exists.
+
+### Open decisions
+
+Decide which asset kinds receive authoring panels first; how previews obtain media and runtime context; how task documents are discovered, persisted, scheduled, and audited; how external agents are permissioned; and how revision/validation outcomes are surfaced to users.
+
+## Game project manager
+
+**Status: partial project opening and asset discovery are implemented; a complete project manager remains proposed.**
+
+### Implemented foundation and proposed responsibility boundary
+
+Phase 19 adds a version-1 `retroforge.project.json` with a required project name, recursive discovery of JSON `retroforge.asset` documents, and `Project::open` / `Session::open` services. The desktop app can browse for a project folder, open recent projects, inspect discovered assets, save supported metadata edits, and show project diagnostics. The manifest is not yet a rich project configuration: it does not define multiple asset roots, build targets, runtime settings, or package configuration.
+
+The remaining proposed boundary is:
+- **Project manifest:** project identity/version, explicit asset roots, game settings, target/runtime settings, and project-level references.
 - **Headless project services:** safe project discovery/open/close, root-constrained path resolution, asset enumeration and registry construction, validation orchestration, and explicit save behavior.
 - **Editor integration:** project selection and settings UI should call project services rather than own asset semantics.
 - **Runtime integration:** runtime receives a validated project or build output through a narrow contract; it does not depend on project-manager UI.
 
 ### Reuse and exclusions
 
-Reuse `FileSystem` path-safety behavior, asset IDs, metadata, codecs, registry/dependency resolution, and validation profiles. Keep project configuration separate from asset definitions and playthrough/save state. The existing launcher is not a project manager: its source composes a demonstration, creates several definitions in memory, loads a small set of adjacent runtime assets, and keeps demo save slots in memory only. The current `editors/framework` target is a minimal library foundation, not an editor application.
-
-Do not infer project discovery, project persistence, complete registry loading, or asset-root management from sample JSON files or the launcher asset-copy step.
+Reuse `FileSystem` path-safety behavior, asset IDs, metadata, codecs, registry/dependency resolution, and validation profiles. Keep project configuration separate from asset definitions and playthrough/save state. The existing launcher remains a demonstration harness, not a general project launcher. The editor's project and asset services are partial: the capability registry records the editor as `partial`, and the visible app does not provide full payload authoring, media import, or package management. Do not infer richer project configuration, multi-root support, media discovery, build output, or complete production workflow from current project opening.
 
 ### Open decisions
 

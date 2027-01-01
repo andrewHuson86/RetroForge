@@ -1527,3 +1527,18 @@ was clean.
 
 **Not run:** editor application build, Windows/MSVC, sanitizers, GitHub Actions.
 No manual checks added (no runtime behaviour changed).
+
+## 2027-01-01 — Phase 19.5 agent prompts and roles
+
+**Branch:** phase-19-5-agent-prompts
+
+**Done:** version 1 prompt library in `docs/ai/prompts/` (15 roles and shared
+instructions), `tests/unit/test_agent_prompts.cpp` (2 tests) and the 19.6 task.
+
+**Run:** the three JSON examples parse; the two task examples pass a Python check
+of required and allowed top-level fields (not full schema validation);
+`git apply --check` passed against stand-in copies of the changed lines.
+
+**Not run:** C++ build and CTest (no checkout or write access), so the new tests
+have not been compiled; Windows/MSVC; GitHub Actions. No manual checks added
+(no runtime behaviour changed).

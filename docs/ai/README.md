@@ -20,6 +20,7 @@ This directory supplements the engine documentation:
 8. Preserve human review and owner control over acceptance and release.
 
 ## Documents
+- CAPABILITIES.md and capabilities.json: what this revision implements.
 - AGENT_GUIDE.md: agent discovery and operating rules.
 - GAME_CREATION_WORKFLOW.md: translating a brief into a dependency-aware plan.
 - ASSET_PRODUCTION_GUIDE.md: category-specific production expectations.

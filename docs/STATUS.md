@@ -1,11 +1,12 @@
 # Status
 
-- **Current task:** Phase 19.2 capability registry (`docs/prompts/phase-19-2-capability-registry.md`)
+- **Current task:** Phase 19.3 structured asset operations (`docs/prompts/phase-19-3-asset-operations.md`)
 - **State:** not started
-- **Last completed:** Phase 19.1 editor application foundation
+- **Last completed:** Phase 19.2 capability registry (`docs/ai/CAPABILITIES.md`)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
+- The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.
 - The editor preview shows sprite rectangles only: texture assets name no image file.
 - The editor's default font lacks many non-Latin characters.

@@ -20,7 +20,7 @@
       "interval_ms": 0,
       "max_stacks": 1,
       "dispellable": true,
-      "group": "consumable_healing",
+      "group": "",
       "modifiers": {},
       "actions": [
         {

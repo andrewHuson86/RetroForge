@@ -1,6 +1,11 @@
 #include <retroforge/editor/widgets.hpp>
 
+#include <utility>
+
 #include <nlohmann/json.hpp>
+
+#include <retroforge/core/filesystem.hpp>
+#include <retroforge/core/texture_definition.hpp>
 
 namespace retroforge::editor {
 namespace {
@@ -120,6 +125,62 @@ std::optional<SpriteLayout> sprite_layout(const Project& project, core::AssetId 
     return SpriteLayout{data,
         static_cast<int>(data.display_size.x ? data.display_size.x : data.source.width),
         static_cast<int>(data.display_size.y ? data.display_size.y : data.source.height)};
+}
+
+core::Result<std::filesystem::path> preview_image_path(
+    const Project& project, core::AssetId id) try {
+    using Path = core::Result<std::filesystem::path>;
+    const auto none = [](const char* code, std::string message) {
+        return Path::failure({core::ErrorCategory::not_found, code, std::move(message)});
+    };
+    const auto* entry = project.find(id);
+    if (entry) {
+        if (const auto* sprite = dynamic_cast<const core::SpriteDefinition*>(entry->definition.get())) {
+            const auto texture = sprite->texture_id();
+            if (!texture) return Path::failure(texture.error());
+            entry = project.find(texture.value());
+        }
+    }
+    const auto* texture = entry
+        ? dynamic_cast<const core::TextureDefinition*>(entry->definition.get()) : nullptr;
+    if (!texture) return none("texture_not_found", "There is no texture to show.");
+    const auto& file = texture->data().file;
+    if (file.empty()) return none("image_not_set", "The texture names no image file.");
+    if (const auto valid = texture->validate(); !valid) return Path::failure(valid.error());
+    const auto relative = from_utf8(file);
+    if (!core::FileSystem::resolve_project_path(project.root(), relative))
+        return none("image_outside_project", "Image is outside the project: " + file);
+    auto path = project.root() / relative;
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(path, error))
+        return none("image_not_found", "Image file not found: " + file);
+    return Path::success(std::move(path));
+} catch (const std::exception&) {
+    return core::Result<std::filesystem::path>::failure(
+        {core::ErrorCategory::io, "image_unreadable", "Image file not readable."});
+}
+
+std::optional<ImageRegion> image_region(
+    const core::SpriteData& sprite, int image_width, int image_height) {
+    if (image_width <= 0 || image_height <= 0) return std::nullopt;
+    auto source = sprite.source;
+    if (source == core::RectI{})
+        source = {0, 0, image_width, image_height};
+    // Subtractions, so that large values cannot overflow.
+    if (source.x < 0 || source.y < 0 || source.width <= 0 || source.height <= 0 ||
+        source.width > image_width - source.x || source.height > image_height - source.y)
+        return std::nullopt;
+    const auto w = static_cast<float>(image_width);
+    const auto h = static_cast<float>(image_height);
+    ImageRegion region{
+        static_cast<float>(sprite.display_size.x ? sprite.display_size.x : source.width),
+        static_cast<float>(sprite.display_size.y ? sprite.display_size.y : source.height),
+        static_cast<float>(source.x) / w, static_cast<float>(source.y) / h,
+        static_cast<float>(source.x + source.width) / w,
+        static_cast<float>(source.y + source.height) / h};
+    if (sprite.flip_horizontal) std::swap(region.u0, region.u1);
+    if (sprite.flip_vertical) std::swap(region.v0, region.v1);
+    return region;
 }
 
 } // namespace retroforge::editor

@@ -40,13 +40,17 @@ void SDLCALL on_folder(void*, const char* const* files, int) {
 
 class Editor {
 public:
-    Editor(SDL_Window* window, std::string preferences)
-        : window_(window), preferences_(std::move(preferences)) {
+    Editor(SDL_Window* window, SDL_Renderer* renderer, std::string preferences)
+        : window_(window), renderer_(renderer), preferences_(std::move(preferences)) {
         if (preferences_.empty()) return;
         auto loaded = editor::load_settings(settings_path());
         if (loaded) settings = std::move(loaded).value();
         else session_.log().write(core::LogLevel::warning, loaded.error().message);
     }
+
+    ~Editor() { SDL_DestroyTexture(image_.texture); }
+    Editor(const Editor&) = delete;
+    Editor& operator=(const Editor&) = delete;
 
     editor::EditorSettings settings;
     bool running{true};
@@ -287,6 +291,8 @@ private:
             const auto* entry = session_.selected();
             if (!entry) {
                 ImGui::TextWrapped("No asset selected.");
+            } else if (entry->definition->kind() == core::AssetKind::texture) {
+                texture_preview(entry->definition->id());
             } else if (entry->definition->kind() == core::AssetKind::sprite) {
                 sprite_preview(entry->definition->id());
             } else if (auto animation = std::dynamic_pointer_cast<const core::AnimationDefinition>(
@@ -305,9 +311,53 @@ private:
             ImGui::TextWrapped("The sprite is missing or is not a sprite.");
             return;
         }
-        ImGui::TextWrapped("Sprite layout only: the editor does not draw texture images yet.");
+        const auto& image = load_image(id);
+        if (!image.texture) ImGui::TextWrapped("Layout only. %s", image_error_.c_str());
         ImGui::SliderFloat("Zoom", &zoom_, 1.0f, 16.0f, "%.0fx");
-        widgets::image_preview(*sprite, zoom_);
+        widgets::image_preview(*sprite, image, zoom_);
+    }
+
+    void texture_preview(core::AssetId id) {
+        const auto& image = load_image(id);
+        if (!image.texture) {
+            ImGui::TextWrapped("%s", image_error_.c_str());
+            return;
+        }
+        ImGui::Text("%dx%d pixels", image.width, image.height);
+        ImGui::SliderFloat("Zoom", &zoom_, 1.0f, 16.0f, "%.0fx");
+        const ImVec2 size(image.width * zoom_, image.height * zoom_);
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        widgets::pixel_image(image.texture, at, ImVec2(at.x + size.x, at.y + size.y), {0, 0}, {1, 1});
+        ImGui::Dummy(size);
+    }
+
+    // Keeps the last image, and reads it again when the file changes. Call once
+    // a frame at most: replacing a texture that was already drawn is not safe.
+    const widgets::PreviewImage& load_image(core::AssetId id) {
+        const auto path = editor::preview_image_path(*session_.project(), id);
+        std::error_code error;
+        const auto time = path ? std::filesystem::last_write_time(path.value(), error)
+                               : std::filesystem::file_time_type{};
+        const auto file = path ? path.value() : std::filesystem::path{};
+        if (path && file == image_file_ && time == image_time_) return image_;
+        SDL_DestroyTexture(image_.texture);
+        image_ = {};
+        image_file_ = file;
+        image_time_ = time;
+        if (!path) {
+            image_error_ = path.error().message;
+            return image_;
+        }
+        SDL_Surface* surface = SDL_LoadPNG(editor::utf8(file).c_str());
+        if (surface) image_.texture = SDL_CreateTextureFromSurface(renderer_, surface);
+        if (image_.texture) {
+            image_.width = surface->w;
+            image_.height = surface->h;
+        } else {
+            image_error_ = std::string("The image cannot be shown: ") + SDL_GetError();
+        }
+        SDL_DestroySurface(surface);
+        return image_;
     }
 
     // Plays with the runtime's controller, so timing matches the game.
@@ -391,6 +441,7 @@ private:
     }
 
     SDL_Window* window_;
+    SDL_Renderer* renderer_;
     std::string preferences_;
     editor::Session session_;
     core::ValidationResult issues_;
@@ -399,6 +450,10 @@ private:
     core::AssetId edit_id_{};
     bool editing_{}, name_edited_{}, description_edited_{}, reset_layout_{};
     float zoom_{8.0f};
+    widgets::PreviewImage image_;
+    std::filesystem::path image_file_;
+    std::filesystem::file_time_type image_time_{};
+    std::string image_error_;
     engine::AnimationController player_;
 };
 
@@ -442,7 +497,7 @@ int main(int argc, char** argv) {
         return fail("Dear ImGui backend");
 
     {
-        Editor app(window, preferences);
+        Editor app(window, renderer, preferences);
         if (argc > 1) app.open(argv[1]);
         float applied_scale = 0;
         while (app.running) {

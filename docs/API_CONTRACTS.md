@@ -644,6 +644,12 @@ text, project folder check and sprite layout. `read_value`, `with_value` and
 `Session::set_value` read and replace an existing document value by JSON pointer
 (numbers, enumerations, colors, references). The shared codec checks the result;
 a rejected value changes nothing. Dependencies are not updated automatically.
+`preview_image_path` returns the image file of a texture, or of a sprite's
+texture, without decoding it. Errors: `texture_not_found`, `image_not_set`,
+`image_outside_project`, `image_not_found`, `image_unreadable`, or the sprite's
+or texture's own validation error. `image_region` returns the texture coordinates
+and display size of a sprite, or nothing if its source rectangle does not fit.
+The editor app decodes the PNG and draws it; that is not covered by CTest.
 Drawing is in `editors/app/src/widgets.hpp`. Animation preview uses the engine's
 `AnimationController`.
 

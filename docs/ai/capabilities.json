@@ -84,7 +84,7 @@
   ],
   "limitations": [
    "Cannot create, delete or import assets.",
-   "The preview shows sprite rectangles only, including animation frames.",
+   "Previews only textures, sprites and animation frames.",
    "The default font lacks many non-Latin characters.",
    "Does not watch files changed on disk; only refuses to overwrite them."
   ]
@@ -212,7 +212,7 @@
     }
    },
    "limitations": [
-    "The texture object is optional. Only the PNG signature is checked; no preview or runtime loading from assets."
+    "The texture object is optional. Only the PNG signature is checked; the editor previews the image; no runtime loading from assets."
    ]
   },
   {

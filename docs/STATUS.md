@@ -1,7 +1,7 @@
 # Status
 
 - **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
-- **State:** in progress; duplicate detection (no UI) texture image file references with validation, PNG import and remove (both library only) done. Next: preview.
+- **State:** in progress; duplicate detection (no UI) texture image file references with validation, PNG import and remove (both library only), texture and sprite image preview done. Next: import and remove in the editor UI.
 - **Last completed:** Phase 19 review
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
@@ -12,7 +12,7 @@
 - `docs/DEVELOPMENT_ROADMAP.md` calls Phase 20 audio authoring tools; `README.md` calls it individual editors, starting with the asset manager. Task files follow `README.md`; the owner should confirm.
 - The capability registry lists top-level payload fields only; nested fields, constraints and engine system operations are not in it.
 - The editor edits only asset names and descriptions; it cannot create, delete or import assets.
-- The editor preview shows sprite rectangles only: texture images are not drawn.
+- The editor previews only textures, sprites and animations; other kinds have no preview.
 - Numeric, color, enumeration and kind-specific selection widgets have logic only; the editor draws none.
 - Texture image checks read only the PNG signature; the runtime does not load images from texture assets.
 - The editor's default font lacks many non-Latin characters.

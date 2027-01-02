@@ -2,7 +2,7 @@
 
 ## Scope and maturity
 
-The editor is now a **partial, implemented desktop application and supporting C++ framework**, introduced across Phase 19. It can open a project, discover and inspect asset definitions, edit common metadata, save changes, undo/redo, show project diagnostics, and preview sprite layouts and animations.
+The editor is now a **partial, implemented desktop application and supporting C++ framework**, introduced across Phase 19. It can open a project, discover and inspect asset definitions, edit common metadata, save changes, undo/redo, show project diagnostics, and preview texture images, sprites and animations.
 
 It is not yet a complete asset-authoring environment or production pipeline. The application inspector currently edits only `display_name` and `description`; media import is PNG only, media export is unsupported and the application offers neither import nor deletion; sprite previews show layout rather than actual texture pixels; and agent task orchestration is a library API rather than an integrated application workflow. The capability registry at [`docs/ai/capabilities.json`](../capabilities.json) is the concise machine-readable maturity reference.
 
@@ -76,9 +76,9 @@ Custom validation kinds can be supplied by the caller. Media content checks are 
 
 ### Shared editor widgets
 
-[`widgets.hpp`](../../../editors/framework/include/retroforge/editor/widgets.hpp) contains display-free helpers for asset choices, reference resolution, issue text, project-folder detection, JSON-pointer value access/replacement, color values, and sprite layout. These helpers use project definitions and shared codecs; they do not own asset rules.
+[`widgets.hpp`](../../../editors/framework/include/retroforge/editor/widgets.hpp) contains display-free helpers for asset choices, reference resolution, issue text, project-folder detection, JSON-pointer value access/replacement, color values, sprite layout, preview image lookup and sprite image regions. These helpers use project definitions and shared codecs; they do not own asset rules.
 
-The app-side ImGui helpers in [`editors/app/src/widgets.hpp`](../../../editors/app/src/widgets.hpp) draw IDs, selections, references, and sprite layout previews. Do not confuse these UI helpers with a full asset-kind-specific editor.
+The app-side ImGui helpers in [`editors/app/src/widgets.hpp`](../../../editors/app/src/widgets.hpp) draw IDs, selections, references, and texture and sprite previews. Do not confuse these UI helpers with a full asset-kind-specific editor.
 
 ## Desktop application
 

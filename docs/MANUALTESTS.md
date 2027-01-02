@@ -182,6 +182,16 @@ Texture image files (Phase 20.1), in the copy:
 - Save any text file as `tiles\tileset.png` and reopen: Errors reports that it is
   not a PNG. Replace it with a real PNG and reopen: the finding is gone.
 
+Image preview (Phase 20.1), in the copy, with `texture.file` set as above and a
+real PNG of at least 32x32 pixels saved as `tiles\tileset.png`:
+- Selecting Sample tileset shows the whole image, its size and a zoom slider.
+- Selecting the Grass sprite shows the top left 16x16 pixels, sharp when zoomed.
+- With the project open, overwrite the PNG with a different one: the preview
+  changes without reopening.
+- Replace it with a PNG smaller than 16x16: the Grass preview shows a rectangle
+  and says the source rectangle does not fit.
+- Remove the PNG: the preview says the image file is not found.
+
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
 - In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the

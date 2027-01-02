@@ -192,6 +192,17 @@ real PNG of at least 32x32 pixels saved as `tiles\tileset.png`:
   and says the source rectangle does not fit.
 - Remove the PNG: the preview says the image file is not found.
 
+Import and remove (Phase 20.1), in the copy:
+- File > Import PNG... opens a file dialog. Choosing a PNG asks for a path,
+  starting at `textures/<name>.png`. Import adds and selects the texture, and
+  its image is previewed. Cancel changes nothing.
+- Importing to the same path again reports that a file already has it and keeps
+  the dialog open.
+- Remove asset... in the Inspector asks first. Delete removes the texture from
+  the list and deletes its `.texture.json`; the PNG stays.
+- Removing the Grass sprite is refused: Log names the asset that depends on it.
+- With an unsaved change, Import PNG... and Remove asset... are disabled.
+
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
 - In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the

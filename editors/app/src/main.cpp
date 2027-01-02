@@ -29,6 +29,7 @@ namespace {
 struct DialogAnswer {
     std::mutex mutex;
     std::optional<std::string> folder;
+    std::optional<std::string> image;
     std::string error;
 } dialog_answer;
 
@@ -36,6 +37,12 @@ void SDLCALL on_folder(void*, const char* const* files, int) {
     const std::lock_guard lock(dialog_answer.mutex);
     if (!files) dialog_answer.error = SDL_GetError();
     else if (files[0]) dialog_answer.folder = files[0];
+}
+
+void SDLCALL on_image(void*, const char* const* files, int) {
+    const std::lock_guard lock(dialog_answer.mutex);
+    if (!files) dialog_answer.error = SDL_GetError();
+    else if (files[0]) dialog_answer.image = files[0];
 }
 
 class Editor {
@@ -79,6 +86,8 @@ public:
         if (settings.show_log) log_panel();
         if (settings.show_errors) errors_panel();
         resolve_pending();
+        import_popup();
+        remove_popup();
     }
 
 private:
@@ -91,13 +100,79 @@ private:
     void take_dialog_answer() {
         const std::lock_guard lock(dialog_answer.mutex);
         if (dialog_answer.folder) open(*dialog_answer.folder);
+        if (dialog_answer.image) {
+            import_source_ = *dialog_answer.image;
+            const auto stem = editor::utf8(editor::from_utf8(import_source_).stem());
+            import_path_ = "textures/" + stem + ".png";
+            open_import_ = true;
+        }
         if (!dialog_answer.error.empty())
-            session_.log().write(core::LogLevel::error, "Folder dialog: " + dialog_answer.error);
+            session_.log().write(core::LogLevel::error, "File dialog: " + dialog_answer.error);
+        dialog_answer.image.reset();
         dialog_answer.folder.reset();
         dialog_answer.error.clear();
     }
 
     void browse() { SDL_ShowOpenFolderDialog(on_folder, nullptr, window_, nullptr, false); }
+
+    void browse_image() {
+        static constexpr SDL_DialogFileFilter filter{"PNG images", "png"};
+        SDL_ShowOpenFileDialog(on_image, nullptr, window_, &filter, 1, nullptr, false);
+    }
+
+    // Import and removal write at once, so unsaved changes must be saved first.
+    bool can_change_files() const { return session_.project() && !unsaved(); }
+
+    void import_popup() {
+        if (open_import_ && session_.project()) ImGui::OpenPopup("Import PNG");
+        open_import_ = false;
+        if (!ImGui::BeginPopupModal("Import PNG", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+        ImGui::TextUnformatted(import_source_.c_str());
+        ImGui::InputText("Path in project", &import_path_);
+        if (unsaved()) ImGui::TextUnformatted("Save the changes before importing.");
+        ImGui::BeginDisabled(!can_change_files() || import_path_.empty());
+        // A failed import keeps the popup open, so the path can be corrected.
+        if (ImGui::Button("Import")) {
+            const auto imported =
+                session_.import_media(editor::from_utf8(import_source_), import_path_);
+            if (imported) {
+                import_error_.clear();
+                refresh_issues();
+                ImGui::CloseCurrentPopup();
+            } else {
+                import_error_ = imported.error().message;
+            }
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel")) {
+            import_error_.clear();
+            ImGui::CloseCurrentPopup();
+        }
+        if (!import_error_.empty()) ImGui::TextUnformatted(import_error_.c_str());
+        ImGui::EndPopup();
+    }
+
+    void remove_popup() {
+        if (open_remove_) ImGui::OpenPopup("Remove asset");
+        open_remove_ = false;
+        if (!ImGui::BeginPopupModal("Remove asset", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+        const auto* entry = session_.project() ? session_.project()->find(remove_id_) : nullptr;
+        if (!entry) {
+            ImGui::CloseCurrentPopup();
+        } else {
+            ImGui::Text("Delete %s?", entry->relative_path.c_str());
+            ImGui::TextUnformatted("This cannot be undone and clears the undo history.");
+            ImGui::TextUnformatted("Image files are kept.");
+            if (ImGui::Button("Delete")) {
+                if (session_.remove_asset(remove_id_)) refresh_issues(); // The log says why not.
+                ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Cancel")) ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
+    }
 
     void refresh_issues() {
         issues_ = session_.project() ? session_.project()->issues() : core::ValidationResult{};
@@ -138,6 +213,7 @@ private:
                     if (ImGui::MenuItem(path.c_str())) open(path);
                 ImGui::EndMenu();
             }
+            if (ImGui::MenuItem("Import PNG...", nullptr, false, can_change_files())) browse_image();
             if (ImGui::MenuItem("Save all", "Ctrl+S", false, open_project)) save();
             if (ImGui::MenuItem("Close project", nullptr, false, open_project)) pending_ = Pending::close;
             ImGui::Separator();
@@ -276,6 +352,13 @@ private:
                 ImGui::SeparatorText("Dependencies");
                 const auto go_to = widgets::reference_list(
                     editor::reference_list(*session_.project(), *entry));
+                ImGui::Separator();
+                ImGui::BeginDisabled(!can_change_files());
+                if (ImGui::Button("Remove asset...")) {
+                    remove_id_ = metadata.id;
+                    open_remove_ = true;
+                }
+                ImGui::EndDisabled();
                 ImGui::PopID();
                 if (done || go_to) commit(); // Last: this replaces the definition used above.
                 if (go_to) session_.select(go_to);
@@ -447,7 +530,9 @@ private:
     core::ValidationResult issues_;
     Pending pending_{Pending::none};
     std::string pending_open_, path_, filter_, name_, description_;
-    core::AssetId edit_id_{};
+    core::AssetId edit_id_{}, remove_id_{};
+    std::string import_source_, import_path_, import_error_;
+    bool open_import_{}, open_remove_{};
     bool editing_{}, name_edited_{}, description_edited_{}, reset_layout_{};
     float zoom_{8.0f};
     widgets::PreviewImage image_;

@@ -151,3 +151,40 @@ TEST_CASE("editor settings round trip", "[editor]") {
     REQUIRE(FileSystem::write_text_file(path, R"({"ui_scale":"big"})"));
     CHECK_FALSE(editor::load_settings(path));
 }
+
+TEST_CASE("a session imports and removes assets only when saved", "[editor]") {
+    TempProject temp;
+    TempProject outside;
+    const auto source = outside.path / "hero.png";
+    REQUIRE(FileSystem::write_text_file(source, "\x89PNG\r\n\x1a\n"));
+    editor::Session session;
+    CHECK(session.import_media(source, "art/hero.png").error().code == "no_project");
+    REQUIRE(session.open(temp.path));
+    session.select(grass);
+    REQUIRE(session.set_field(editor::AssetField::display_name, "Meadow grass"));
+    CHECK(session.import_media(source, "art/hero.png").error().code == "unsaved_changes");
+    CHECK(session.remove_asset(grass).error().code == "unsaved_changes");
+    REQUIRE(session.save_all());
+
+    REQUIRE(session.import_media(source, "art/hero.png"));
+    REQUIRE(session.selected());
+    CHECK(session.selected()->relative_path == "art/hero.texture.json");
+    CHECK_FALSE(session.history().can_undo());
+    const auto imported = session.selected()->definition->id();
+    const auto document = session.selected()->path;
+
+    CHECK(session.import_media(source, "art/hero.png").error().code == "media_path_exists");
+    CHECK(session.remove_asset(grass).error().code == "asset_in_use");
+
+    const auto original = read(document);
+    REQUIRE(FileSystem::write_text_file(document, original + "\n"));
+    CHECK(session.remove_asset(imported).error().code == "asset_changed_on_disk");
+    CHECK(fs::exists(document));
+    REQUIRE(FileSystem::write_text_file(document, original));
+
+    REQUIRE(session.remove_asset(imported));
+    CHECK_FALSE(session.selected());
+    CHECK_FALSE(session.project()->find(imported));
+    CHECK_FALSE(fs::exists(document));
+    CHECK(fs::exists(temp.path / "art/hero.png"));
+}

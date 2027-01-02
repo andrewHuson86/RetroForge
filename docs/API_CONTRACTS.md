@@ -671,6 +671,10 @@ without the editor UI. There is no command-line tool.
 | `update` | asset ID, document text | `WriteReport`; replaces that file |
 | `remove` | asset ID | `WriteReport`; deletes that file |
 
+- `Session::import_media` and `Session::remove_asset` run these for the open
+  project and reload it. They are refused while there are unsaved changes and
+  clear the undo history. `remove_asset` also refuses a document that changed on
+  disk since the project read it.
 - `validate`, `validate_asset`, `check`, `create`, `update` and
   `Project::issues` also check that each texture's image file is a PNG inside
   the project (see DATA_FORMATS.md).

@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include <retroforge/core/filesystem.hpp>
 #include <retroforge/editor/widgets.hpp>
 
 namespace retroforge::editor {
@@ -86,6 +87,59 @@ core::Result<void> Session::save_all() {
         else outcome = saved;
     }
     return outcome;
+}
+
+core::Result<void> Session::ready_to_write() {
+    if (!project_) return report(missing("no_project", "No project is open."));
+    if (dirty())
+        return report(core::Result<void>::failure({core::ErrorCategory::invalid_argument,
+            "unsaved_changes", "Save the changes first."}));
+    return core::Result<void>::success();
+}
+
+// Reads the project again, so the session shows what is now on disk.
+core::Result<void> Session::finish_write(const WriteReport& written) {
+    if (!written.status) {
+        for (const auto& message : written.diagnostics.messages())
+            if (message.severity == core::ValidationSeverity::error &&
+                message.message != written.status.error().message)
+                log_.write(core::LogLevel::error, message.code + ": " + message.message);
+        return report(written.status);
+    }
+    history_.clear();
+    auto reopened = Project::open(project_->root());
+    if (!reopened) return report(core::Result<void>::failure(reopened.error()));
+    project_ = std::move(reopened).value();
+    select(selection_);
+    return core::Result<void>::success();
+}
+
+core::Result<void> Session::import_media(
+    const std::filesystem::path& source, std::string_view relative_path) {
+    if (auto ready = ready_to_write(); !ready) return ready;
+    auto operations = AssetOperations::open(project_->root());
+    if (!operations) return report(core::Result<void>::failure(operations.error()));
+    const auto written = operations.value().import_media(source, relative_path);
+    if (auto done = finish_write(written); !done) return done;
+    select(written.id);
+    log_.write(core::LogLevel::info, "Imported " + std::string(relative_path));
+    return core::Result<void>::success();
+}
+
+core::Result<void> Session::remove_asset(core::AssetId id) {
+    if (auto ready = ready_to_write(); !ready) return ready;
+    const auto* entry = project_->find(id);
+    if (!entry) return report(missing("asset_not_found", "No such asset."));
+    const auto on_disk = core::FileSystem::read_text_file(entry->path);
+    if (!on_disk || on_disk.value() != entry->saved_text)
+        return report(core::Result<void>::failure({core::ErrorCategory::io, "asset_changed_on_disk",
+            "The file changed on disk; reopen the project first."}));
+    const std::string path = entry->relative_path;
+    auto operations = AssetOperations::open(project_->root());
+    if (!operations) return report(core::Result<void>::failure(operations.error()));
+    if (auto done = finish_write(operations.value().remove(id)); !done) return done;
+    log_.write(core::LogLevel::info, "Removed " + path);
+    return core::Result<void>::success();
 }
 
 bool Session::dirty() const {

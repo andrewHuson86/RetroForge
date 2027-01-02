@@ -1,12 +1,14 @@
 # Status
 
-- **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
-- **State:** in progress; import, remove, texture and sprite preview, kind filter and duplicate detection are in the editor. Next: list the selected asset's dependents in the Inspector, then review the step against `docs/prompts/phase-20-1.md`.
-- **Last completed:** Phase 19 review
+- **Current task:** Phase 20.2 sprite editor (`docs/prompts/phase-20-2.md`)
+- **State:** not started.
+- **Last completed:** Phase 20.1 asset manager (checkpoint met; gaps under Known issues)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
-- The sample files added in `5179f55` make 8 tests fail and have validation errors (immediate effects with non-apply actions, missing references, duplicate names). The owner's script stops at these tests.
+- The asset manager cannot move or rename asset files, so "organize" in README 20.1 covers only names and descriptions.
+- Sample items name effects in `use.effect_ids` without declaring dependencies, so those effects show no dependents.
+- The sample collection has a second Iron Sword item and layout beside the older `samples/equipment/` files.
 - Agent tasks are in memory only: no task file loading or saving, permissions or orchestration.
 - The validation workflow has no command line, checks no media content and omits the engine revision from reports.
 - Asset operations cannot export, import only PNG textures, keep images when removing assets, have no command line and take no lock against other writers.

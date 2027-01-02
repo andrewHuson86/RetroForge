@@ -643,6 +643,9 @@ Contract, report format and codes: `docs/ai/VALIDATION.md`.
 functions under "Duplicate assets" over the project, including unsaved edits;
 `duplicate_choices` returns a whole group if any member passes the kind and text
 filters, otherwise nothing.
+`dependent_list` returns the assets that declare a direct dependency on one, in
+path order, including unsaved edits. IDs used only inside a document, without a
+declared dependency, are not listed.
 
 Display-free widget logic: asset choices by kind, reference resolution, issue
 text, project folder check and sprite layout. `read_value`, `with_value` and

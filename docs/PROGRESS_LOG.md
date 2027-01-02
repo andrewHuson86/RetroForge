@@ -1712,3 +1712,20 @@ a dummy video driver screenshot, using a temporary hook that was not committed.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks (no clicking),
 sanitizers, GitHub Actions.
+
+## Phase 20.1 dependents and review; sample fixes
+
+**Branch:** phase-20-1-samples-dependents
+
+**Done:** Cleared `group` on the 8 immediate sample effects, which also resolved
+the item references to them. Removed `samples/terrain_blink.animation.json`, a
+copy of the `tests/data` fixture that the manual tests add to a project copy. The
+Inspector now lists dependents (`dependent_list`; 1 test added). Reviewed 20.1
+against its task file: the checkpoint is met; moving and renaming asset files is
+not implemented. Next task file: `docs/prompts/phase-20-2.md`.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug and Release, editor on, SDL
+console build with X11 and Wayland off:** built; CTest passed 474/474 in both.
+
+**Not run:** Windows/MSVC, the new Inspector list on screen, other manual GUI
+checks, sanitizers, GitHub Actions.

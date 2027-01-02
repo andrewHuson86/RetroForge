@@ -50,6 +50,9 @@ struct Reference {
     std::optional<core::AssetKind> expected = std::nullopt);
 // The asset's dependencies, in document order.
 [[nodiscard]] std::vector<Reference> reference_list(const Project& project, const AssetEntry& entry);
+// The assets that depend directly on this one, in path order, including unsaved
+// edits. Each has the dependent's ID and name, and the role it uses this one in.
+[[nodiscard]] std::vector<Reference> dependent_list(const Project& project, const AssetEntry& entry);
 
 // "error  path  code: message".
 [[nodiscard]] std::string issue_text(const Project* project, const core::ValidationMessage& issue);

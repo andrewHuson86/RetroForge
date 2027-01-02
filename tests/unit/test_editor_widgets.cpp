@@ -241,3 +241,26 @@ TEST_CASE("kind filter and duplicate groups", "[editor][widgets]") {
     REQUIRE(after.size() == 1);
     CHECK(after[0].same_content);
 }
+
+TEST_CASE("dependents are listed as asset operations reports them", "[editor][widgets]") {
+    const auto opened = editor::Project::open(RETROFORGE_SAMPLES_DIR);
+    REQUIRE(opened);
+    const auto& project = opened.value();
+    const auto operations = editor::AssetOperations::open(RETROFORGE_SAMPLES_DIR);
+    REQUIRE(operations);
+
+    for (const auto& entry : project.assets()) {
+        const auto info = operations.value().read(entry.definition->id());
+        REQUIRE(info);
+        std::vector<core::AssetId> listed;
+        for (const auto& dependent : editor::dependent_list(project, entry))
+            listed.push_back(dependent.id);
+        std::sort(listed.begin(), listed.end());
+        CHECK(listed == info.value().dependents);
+    }
+
+    const auto users = editor::dependent_list(project, *project.find(sprite));
+    REQUIRE(users.size() == 1);
+    CHECK(users[0].role == "sprite");
+    CHECK(users[0].state == editor::ReferenceState::resolved);
+}

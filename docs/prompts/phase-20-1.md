@@ -20,3 +20,8 @@ references, with tests that run without a display.
 
 Textures name their image with `texture.file` (`docs/DATA_FORMATS.md`), which
 media import must write. Split the step if it is too large for one task.
+
+## Remaining
+
+Show the assets that depend on the selected one (`AssetInfo::dependents` logic,
+display-free) in the Inspector, then review the scope above.

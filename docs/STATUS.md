@@ -1,11 +1,12 @@
 # Status
 
 - **Current task:** Phase 20.1 asset manager (`docs/prompts/phase-20-1.md`)
-- **State:** in progress; duplicate detection (no UI) texture image file references with validation, PNG import and remove (both library only), texture and sprite image preview, import and remove in the editor UI done. Next: kind filter and duplicate detection in the editor UI.
+- **State:** in progress; import, remove, texture and sprite preview, kind filter and duplicate detection are in the editor. Next: list the selected asset's dependents in the Inspector, then review the step against `docs/prompts/phase-20-1.md`.
 - **Last completed:** Phase 19 review
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
+- The sample files added in `5179f55` make 8 tests fail and have validation errors (immediate effects with non-apply actions, missing references, duplicate names). The owner's script stops at these tests.
 - Agent tasks are in memory only: no task file loading or saving, permissions or orchestration.
 - The validation workflow has no command line, checks no media content and omits the engine revision from reports.
 - Asset operations cannot export, import only PNG textures, keep images when removing assets, have no command line and take no lock against other writers.

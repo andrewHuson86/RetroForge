@@ -175,7 +175,14 @@ private:
     }
 
     void refresh_issues() {
-        issues_ = session_.project() ? session_.project()->issues() : core::ValidationResult{};
+        const auto* project = session_.project();
+        issues_ = project ? project->issues() : core::ValidationResult{};
+        // Cached, because finding duplicates parses every document.
+        duplicates_ = project ? editor::duplicate_groups(*project)
+                              : std::vector<editor::DuplicateGroup>{};
+        // Do not keep filtering by a kind that no asset has any more.
+        const auto kinds = project ? editor::asset_kinds(*project) : std::vector<core::AssetKind>{};
+        if (kind_ && std::find(kinds.begin(), kinds.end(), *kind_) == kinds.end()) kind_.reset();
     }
 
     // Writes typed but uncommitted inspector text to the selected asset.
@@ -313,10 +320,14 @@ private:
                 if (!valid && !path_.empty()) ImGui::TextWrapped("No project file in that folder.");
             } else {
                 ImGui::InputTextWithHint("##filter", "Filter by name, kind or path", &filter_);
+                kind_filter(*project);
+                ImGui::Checkbox("Duplicates only", &duplicates_only_);
                 const auto* selected = session_.selected();
-                const auto clicked = widgets::asset_list(
-                    editor::asset_choices(*project, std::nullopt, filter_),
-                    selected ? std::optional(selected->definition->id()) : std::nullopt);
+                const auto current =
+                    selected ? std::optional(selected->definition->id()) : std::nullopt;
+                const auto clicked = duplicates_only_
+                    ? duplicate_list(*project, current)
+                    : widgets::asset_list(editor::asset_choices(*project, kind_, filter_), current);
                 if (clicked) {
                     commit();
                     session_.select(clicked);
@@ -324,6 +335,37 @@ private:
             }
         }
         ImGui::End();
+    }
+
+    void kind_filter(const editor::Project& project) {
+        const auto label = [](core::AssetKind kind) { return std::string(editor::kind_label(kind)); };
+        const auto preview = kind_ ? label(*kind_) : std::string("All kinds");
+        if (!ImGui::BeginCombo("Kind", preview.c_str())) return;
+        if (ImGui::Selectable("All kinds", !kind_)) kind_.reset();
+        for (const auto kind : editor::asset_kinds(project))
+            if (ImGui::Selectable(label(kind).c_str(), kind_ == kind)) kind_ = kind;
+        ImGui::EndCombo();
+    }
+
+    // Returns the asset clicked this frame.
+    std::optional<core::AssetId> duplicate_list(
+        const editor::Project& project, std::optional<core::AssetId> selected) {
+        std::optional<core::AssetId> clicked;
+        bool any = false;
+        int index = 0;
+        for (const auto& group : duplicates_) {
+            const auto members = editor::duplicate_choices(project, group, kind_, filter_);
+            if (members.empty()) continue;
+            any = true;
+            ImGui::PushID(index++); // An asset can be in two groups.
+            ImGui::SeparatorText(group.same_content ? "Same content" : "Same name and kind");
+            if (const auto id = widgets::asset_list(members, selected)) clicked = id;
+            ImGui::PopID();
+        }
+        if (!any)
+            ImGui::TextWrapped(duplicates_.empty() ? "No duplicates found."
+                                                   : "No duplicates match the filters.");
+        return clicked;
     }
 
     void inspector() {
@@ -528,6 +570,9 @@ private:
     std::string preferences_;
     editor::Session session_;
     core::ValidationResult issues_;
+    std::vector<editor::DuplicateGroup> duplicates_;
+    std::optional<core::AssetKind> kind_;
+    bool duplicates_only_{};
     Pending pending_{Pending::none};
     std::string pending_open_, path_, filter_, name_, description_;
     core::AssetId edit_id_{}, remove_id_{};

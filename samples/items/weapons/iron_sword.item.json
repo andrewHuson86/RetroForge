@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "bc7d4ca4-60c5-5b4d-94ce-ed6ea3c93308",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Iron Sword",
+    "description": "A dependable one-handed blade forged for a town guard.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 85,
+      "weight": 7,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 60,
+      "usable": false,
+      "consumable": false,
+      "equipment": "weapon",
+      "quest_item": false,
+      "properties": {
+        "material": "steel"
+      }
+    }
+  }
+}

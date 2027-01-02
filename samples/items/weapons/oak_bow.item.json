@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "9d1c7d59-a4a2-5a9a-a333-971d959f8e21",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Oak Bow",
+    "description": "A simple hunting bow backed with seasoned oak.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 72,
+      "weight": 5,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 45,
+      "usable": false,
+      "consumable": false,
+      "equipment": "weapon",
+      "quest_item": false,
+      "properties": {
+        "material": "oak"
+      }
+    }
+  }
+}

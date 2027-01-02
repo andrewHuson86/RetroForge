@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "56b96c58-83dc-575c-bd30-8e6ea0f4de11",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Silver Coin",
+    "description": "A silver coin worth ten copper coins.",
+    "dependencies": [],
+    "item": {
+      "category": "currency",
+      "value": 10,
+      "weight": 0,
+      "stack_limit": 999,
+      "max_quantity": 0,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "denomination_value": 10
+      }
+    }
+  }
+}

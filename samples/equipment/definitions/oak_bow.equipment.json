@@ -1,0 +1,39 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "b0f135ad-7225-5958-b163-ab0bf789e99f",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Oak Bow Equipment",
+    "description": "Equipment configuration for Oak Bow.",
+    "dependencies": [
+      {
+        "asset_id": "9d1c7d59-a4a2-5a9a-a333-971d959f8e21",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "main_hand"
+      ],
+      "requirements": {
+        "agility": 3
+      },
+      "modifiers": {},
+      "attack": {
+        "pierce": 10
+      },
+      "protection": {},
+      "effects": []
+    }
+  }
+}

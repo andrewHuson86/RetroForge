@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "8d55d166-61c8-5ee9-b8d1-ad045c2284d4",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "War Axe Equipment",
+    "description": "Equipment configuration for War Axe.",
+    "dependencies": [
+      {
+        "asset_id": "90a50c9b-2a1b-5378-98d2-16ad04be2932",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "main_hand"
+      ],
+      "requirements": {
+        "strength": 7
+      },
+      "modifiers": {
+        "agility": -1
+      },
+      "attack": {
+        "chop": 16
+      },
+      "protection": {},
+      "effects": []
+    }
+  }
+}

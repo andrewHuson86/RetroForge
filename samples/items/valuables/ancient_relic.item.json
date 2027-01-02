@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "72e4940f-5cab-5222-8f3f-5a8fbffc758f",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Ancient Relic",
+    "description": "A fragile relic bearing markings from a forgotten age.",
+    "dependencies": [],
+    "item": {
+      "category": "valuables",
+      "value": 250,
+      "weight": 3,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "",
+      "quest_item": true,
+      "properties": {
+        "rarity": "unique"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "cfd42af3-5525-5c91-8c80-96a53cd1e883",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Leather Cap Equipment",
+    "description": "Equipment configuration for Leather Cap.",
+    "dependencies": [
+      {
+        "asset_id": "a1ecc168-ca6f-5adc-8ba3-994265b6941e",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "head"
+      ],
+      "requirements": {},
+      "modifiers": {
+        "defense": 2
+      },
+      "attack": {},
+      "protection": {
+        "physical": 2
+      },
+      "effects": []
+    }
+  }
+}

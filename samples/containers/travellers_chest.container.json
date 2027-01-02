@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "fb7c2d16-b5dc-52d4-8e7e-92e65dd84032",
+    "kind": "container_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Traveller's Chest",
+    "description": "A sturdy unlocked chest containing modest travel supplies.",
+    "dependencies": [
+      {
+        "asset_id": "1ea8c6f4-314f-5b16-89a4-c58e2573b471",
+        "role": "content.copper_coins"
+      },
+      {
+        "asset_id": "f1fb6e7d-7afb-5f8c-92eb-89db7f5fbef4",
+        "role": "content.minor_health_potion"
+      },
+      {
+        "asset_id": "f3203d40-1e0e-51bf-9985-69c94cb350da",
+        "role": "content.field_ration"
+      }
+    ],
+    "container": {
+      "contents": {
+        "copper_coins": 24,
+        "minor_health_potion": 2,
+        "field_ration": 1
+      },
+      "max_stacks": 0,
+      "max_weight": 0,
+      "locked": false,
+      "consume_key": false,
+      "auto_collect": false
+    }
+  }
+}

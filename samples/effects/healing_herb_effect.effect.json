@@ -1,0 +1,35 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "49e6851a-6b28-5a8e-bd4f-726240b19f13",
+    "kind": "effect_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Healing Herb Effect",
+    "description": "Immediate beneficial health restoration associated with Healing Herb.",
+    "dependencies": [],
+    "effect": {
+      "timing": "immediate",
+      "polarity": "beneficial",
+      "stacking": "reject",
+      "duration_ms": 0,
+      "interval_ms": 0,
+      "max_stacks": 1,
+      "dispellable": true,
+      "group": "consumable_healing",
+      "modifiers": {},
+      "actions": [
+        {
+          "phase": "apply",
+          "type": "health",
+          "name": "",
+          "amount": 12
+        }
+      ]
+    }
+  }
+}

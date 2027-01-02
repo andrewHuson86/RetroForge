@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "af84dde4-0a6f-5a39-b83c-831bc02fd4ee",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Healing Herb",
+    "description": "A bundled medicinal herb with a mild restorative effect.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 8,
+      "weight": 1,
+      "stack_limit": 5,
+      "max_quantity": 25,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 12
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "49e6851a-6b28-5a8e-bd4f-726240b19f13"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

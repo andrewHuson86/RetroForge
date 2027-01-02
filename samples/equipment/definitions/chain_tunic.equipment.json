@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "316c9a23-dd2d-500e-8e7b-62364813e58f",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Chain Tunic Equipment",
+    "description": "Equipment configuration for Chain Tunic.",
+    "dependencies": [
+      {
+        "asset_id": "4b3a1bbe-29d0-55bb-8c7f-ab5bd79258a3",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "body"
+      ],
+      "requirements": {
+        "strength": 2
+      },
+      "modifiers": {
+        "agility": -1
+      },
+      "attack": {},
+      "protection": {
+        "physical": 8
+      },
+      "effects": []
+    }
+  }
+}

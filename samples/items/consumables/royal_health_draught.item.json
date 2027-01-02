@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "cc7f6bfa-180f-5567-9e7d-8a99e3ebcc06",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Royal Health Draught",
+    "description": "A rare restorative prepared for experienced adventurers.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 150,
+      "weight": 1,
+      "stack_limit": 1,
+      "max_quantity": 5,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 100
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "013a2e96-a9d7-5615-b5fc-f19b78fbf081"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

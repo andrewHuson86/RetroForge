@@ -1,0 +1,35 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "9f0eb8e8-7736-58a3-b706-e5a40e301987",
+    "kind": "effect_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Field Ration Effect",
+    "description": "Immediate beneficial health restoration associated with Field Ration.",
+    "dependencies": [],
+    "effect": {
+      "timing": "immediate",
+      "polarity": "beneficial",
+      "stacking": "reject",
+      "duration_ms": 0,
+      "interval_ms": 0,
+      "max_stacks": 1,
+      "dispellable": true,
+      "group": "consumable_healing",
+      "modifiers": {},
+      "actions": [
+        {
+          "phase": "apply",
+          "type": "health",
+          "name": "",
+          "amount": 8
+        }
+      ]
+    }
+  }
+}

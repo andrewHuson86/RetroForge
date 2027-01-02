@@ -1,0 +1,24 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00000000-0000-4000-9000-0000000000a0",
+    "kind": "animation",
+    "schema_version": { "major": 1, "minor": 0, "patch": 0 },
+    "display_name": "Terrain blink",
+    "description": "Alternates two tile sprites to try the animation preview.",
+    "dependencies": [
+      { "asset_id": "00000000-0000-4000-9000-000000000010", "role": "sprite" },
+      { "asset_id": "00000000-0000-4000-9000-000000000011", "role": "sprite" }
+    ],
+    "animation": {
+      "frames": [
+        { "sprite_id": "00000000-0000-4000-9000-000000000010", "duration_ms": 500, "events": [] },
+        { "sprite_id": "00000000-0000-4000-9000-000000000011", "duration_ms": 500, "events": [] }
+      ],
+      "loop": true,
+      "direction": "forward",
+      "completion": "hold_last_frame"
+    }
+  }
+}

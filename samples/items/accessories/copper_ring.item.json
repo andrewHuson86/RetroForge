@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "56f7d681-b216-515b-a4ed-bf88335cc213",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Copper Ring",
+    "description": "A plain copper band worn as a small keepsake.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 40,
+      "weight": 0,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "accessory",
+      "quest_item": false,
+      "properties": {
+        "material": "copper"
+      }
+    }
+  }
+}

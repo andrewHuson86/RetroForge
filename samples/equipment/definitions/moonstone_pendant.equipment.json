@@ -1,0 +1,38 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "65937dd1-801b-5105-9e71-adcf3b66dd11",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Moonstone Pendant Equipment",
+    "description": "Equipment configuration for Moonstone Pendant.",
+    "dependencies": [
+      {
+        "asset_id": "47722cb7-15cc-57c7-b7c2-54b21273dc16",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "accessory_1",
+        "accessory_2"
+      ],
+      "requirements": {},
+      "modifiers": {
+        "wisdom": 2
+      },
+      "attack": {},
+      "protection": {},
+      "effects": []
+    }
+  }
+}

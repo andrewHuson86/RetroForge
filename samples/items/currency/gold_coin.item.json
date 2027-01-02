@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "829bc905-7616-5612-b1a2-d9cb6891c975",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Gold Coin",
+    "description": "A gold coin worth one hundred copper coins.",
+    "dependencies": [],
+    "item": {
+      "category": "currency",
+      "value": 100,
+      "weight": 0,
+      "stack_limit": 999,
+      "max_quantity": 0,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "denomination_value": 100
+      }
+    }
+  }
+}

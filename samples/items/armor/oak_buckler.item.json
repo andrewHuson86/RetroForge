@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "d9f7ae7b-6406-5207-b8e1-6e37acad635f",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Oak Buckler",
+    "description": "A compact wooden shield reinforced with an iron rim.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 64,
+      "weight": 6,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 55,
+      "usable": false,
+      "consumable": false,
+      "equipment": "shield",
+      "quest_item": false,
+      "properties": {
+        "material": "oak"
+      }
+    }
+  }
+}

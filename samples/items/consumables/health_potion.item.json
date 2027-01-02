@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "2e9bf9e4-f1ec-57a8-8933-70e855d9e722",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Health Potion",
+    "description": "A balanced restorative draught for everyday adventuring.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 28,
+      "weight": 1,
+      "stack_limit": 2,
+      "max_quantity": 10,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 35
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "406bc645-ffd2-5320-af47-abb391a6706a"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

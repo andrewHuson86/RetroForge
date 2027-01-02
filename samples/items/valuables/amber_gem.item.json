@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "6a01a7ea-6ad2-52bc-a85e-b213bb895c00",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Amber Gem",
+    "description": "A warm golden gemstone traded by collectors.",
+    "dependencies": [],
+    "item": {
+      "category": "valuables",
+      "value": 95,
+      "weight": 0,
+      "stack_limit": 20,
+      "max_quantity": 20,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "rarity": "uncommon"
+      }
+    }
+  }
+}

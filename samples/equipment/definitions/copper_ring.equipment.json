@@ -1,0 +1,38 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "ca8b6a2c-9147-5124-94c5-503d19665511",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Copper Ring Equipment",
+    "description": "Equipment configuration for Copper Ring.",
+    "dependencies": [
+      {
+        "asset_id": "56f7d681-b216-515b-a4ed-bf88335cc213",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "accessory_1",
+        "accessory_2"
+      ],
+      "requirements": {},
+      "modifiers": {
+        "luck": 1
+      },
+      "attack": {},
+      "protection": {},
+      "effects": []
+    }
+  }
+}

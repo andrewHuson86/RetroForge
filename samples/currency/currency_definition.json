@@ -1,0 +1,46 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "5cca00fd-1a5b-5efb-860a-6c3a45b5c47f",
+    "kind": "currency_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Copper-Silver-Gold Currency",
+    "description": "Three-denomination currency system using copper as the base unit.",
+    "dependencies": [
+      {
+        "asset_id": "1ea8c6f4-314f-5b16-89a4-c58e2573b471",
+        "role": "denomination.copper"
+      },
+      {
+        "asset_id": "56b96c58-83dc-575c-bd30-8e6ea0f4de11",
+        "role": "denomination.silver"
+      },
+      {
+        "asset_id": "829bc905-7616-5612-b1a2-d9cb6891c975",
+        "role": "denomination.gold"
+      }
+    ],
+    "currency": {
+      "max_balance": 0,
+      "denominations": [
+        {
+          "id": "copper",
+          "value": 1
+        },
+        {
+          "id": "silver",
+          "value": 10
+        },
+        {
+          "id": "gold",
+          "value": 100
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "f1fb6e7d-7afb-5f8c-92eb-89db7f5fbef4",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Minor Health Potion",
+    "description": "A small red draught that restores a little health.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 18,
+      "weight": 1,
+      "stack_limit": 1,
+      "max_quantity": 5,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 20
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "29f89014-f384-5e9e-af7a-73823407cb56"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

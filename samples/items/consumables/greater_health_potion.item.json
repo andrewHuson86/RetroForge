@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "c2731a79-db6d-56a5-b821-a127808b0381",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Greater Health Potion",
+    "description": "A concentrated potion that restores a substantial amount of health.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 65,
+      "weight": 1,
+      "stack_limit": 3,
+      "max_quantity": 15,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 60
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "4dacb7d3-7331-51d7-b69f-9b983533e094"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

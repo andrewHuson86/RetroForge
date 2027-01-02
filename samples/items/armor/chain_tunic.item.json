@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "4b3a1bbe-29d0-55bb-8c7f-ab5bd79258a3",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Chain Tunic",
+    "description": "A linked-metal tunic that balances mobility and defense.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 145,
+      "weight": 12,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 90,
+      "usable": false,
+      "consumable": false,
+      "equipment": "armor",
+      "quest_item": false,
+      "properties": {
+        "material": "iron"
+      }
+    }
+  }
+}

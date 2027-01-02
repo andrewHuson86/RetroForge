@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "26ce254e-6db8-5d52-ab12-2d2b9a932933",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Oak Buckler Equipment",
+    "description": "Equipment configuration for Oak Buckler.",
+    "dependencies": [
+      {
+        "asset_id": "d9f7ae7b-6406-5207-b8e1-6e37acad635f",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "off_hand"
+      ],
+      "requirements": {
+        "strength": 2
+      },
+      "modifiers": {
+        "agility": -1
+      },
+      "attack": {},
+      "protection": {
+        "physical": 5
+      },
+      "effects": []
+    }
+  }
+}

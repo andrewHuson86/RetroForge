@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "5f2f01c7-ac97-52b8-944d-74c5c75afdbe",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Phoenix Tonic",
+    "description": "A brilliant amber tonic prized by veteran explorers.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 120,
+      "weight": 1,
+      "stack_limit": 1,
+      "max_quantity": 5,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 80
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "8d94337b-0c09-5216-b979-3539a0c491d1"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

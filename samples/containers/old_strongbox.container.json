@@ -1,0 +1,45 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "f32d799b-0bcd-5d76-9e08-ca8518587d58",
+    "kind": "container_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Old Strongbox",
+    "description": "A locked iron-bound strongbox requiring the rusty key.",
+    "dependencies": [
+      {
+        "asset_id": "829bc905-7616-5612-b1a2-d9cb6891c975",
+        "role": "content.gold_coin"
+      },
+      {
+        "asset_id": "1ccdc9d2-bfb8-5836-aa5b-f17e4ac4ac29",
+        "role": "content.moonstone"
+      },
+      {
+        "asset_id": "72e4940f-5cab-5222-8f3f-5a8fbffc758f",
+        "role": "content.ancient_relic"
+      },
+      {
+        "asset_id": "82afff12-cf4d-5eea-ba2f-723eb6005f7c",
+        "role": "key"
+      }
+    ],
+    "container": {
+      "contents": {
+        "gold_coin": 3,
+        "moonstone": 1,
+        "ancient_relic": 1
+      },
+      "max_stacks": 0,
+      "max_weight": 0,
+      "locked": true,
+      "consume_key": false,
+      "auto_collect": false
+    }
+  }
+}

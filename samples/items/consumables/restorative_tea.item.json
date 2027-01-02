@@ -1,0 +1,41 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "00ef9af6-31b9-5ff2-90f8-bd770f79c654",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Restorative Tea",
+    "description": "A fragrant herbal infusion used to recover after a difficult trek.",
+    "dependencies": [],
+    "item": {
+      "category": "consumables",
+      "value": 14,
+      "weight": 1,
+      "stack_limit": 3,
+      "max_quantity": 15,
+      "max_durability": 0,
+      "usable": true,
+      "consumable": true,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "healing_amount": 18
+      },
+      "use": {
+        "target": "self",
+        "range": 0,
+        "conditions": [],
+        "effect_ids": [
+          "aa61d860-0871-534a-8208-561b919dd67a"
+        ],
+        "spells": [],
+        "interaction": ""
+      }
+    }
+  }
+}

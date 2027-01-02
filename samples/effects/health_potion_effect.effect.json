@@ -1,0 +1,35 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "406bc645-ffd2-5320-af47-abb391a6706a",
+    "kind": "effect_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Health Potion Effect",
+    "description": "Immediate beneficial health restoration associated with Health Potion.",
+    "dependencies": [],
+    "effect": {
+      "timing": "immediate",
+      "polarity": "beneficial",
+      "stacking": "reject",
+      "duration_ms": 0,
+      "interval_ms": 0,
+      "max_stacks": 1,
+      "dispellable": true,
+      "group": "consumable_healing",
+      "modifiers": {},
+      "actions": [
+        {
+          "phase": "apply",
+          "type": "health",
+          "name": "",
+          "amount": 35
+        }
+      ]
+    }
+  }
+}

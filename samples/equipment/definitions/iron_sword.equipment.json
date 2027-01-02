@@ -1,0 +1,39 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "8324df54-ec62-5093-8402-31bbf30243a5",
+    "kind": "equipment_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Iron Sword Equipment",
+    "description": "Equipment configuration for Iron Sword.",
+    "dependencies": [
+      {
+        "asset_id": "bc7d4ca4-60c5-5b4d-94ce-ed6ea3c93308",
+        "role": "item"
+      },
+      {
+        "asset_id": "c0684844-2f45-5716-b26a-38ec60daa257",
+        "role": "layout"
+      }
+    ],
+    "equipment": {
+      "slots": [
+        "main_hand"
+      ],
+      "requirements": {
+        "strength": 3
+      },
+      "modifiers": {},
+      "attack": {
+        "slash": 12
+      },
+      "protection": {},
+      "effects": []
+    }
+  }
+}

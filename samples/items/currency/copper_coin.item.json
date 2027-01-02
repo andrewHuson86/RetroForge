@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "1ea8c6f4-314f-5b16-89a4-c58e2573b471",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Copper Coin",
+    "description": "A common copper coin; the base unit of local trade.",
+    "dependencies": [],
+    "item": {
+      "category": "currency",
+      "value": 1,
+      "weight": 0,
+      "stack_limit": 999,
+      "max_quantity": 0,
+      "max_durability": 0,
+      "usable": false,
+      "consumable": false,
+      "equipment": "",
+      "quest_item": false,
+      "properties": {
+        "denomination_value": 1
+      }
+    }
+  }
+}

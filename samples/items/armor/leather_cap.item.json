@@ -1,0 +1,31 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "a1ecc168-ca6f-5adc-8ba3-994265b6941e",
+    "kind": "item_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Leather Cap",
+    "description": "A padded leather cap offering modest protection.",
+    "dependencies": [],
+    "item": {
+      "category": "equipment",
+      "value": 28,
+      "weight": 2,
+      "stack_limit": 1,
+      "max_quantity": 1,
+      "max_durability": 35,
+      "usable": false,
+      "consumable": false,
+      "equipment": "armor",
+      "quest_item": false,
+      "properties": {
+        "material": "leather"
+      }
+    }
+  }
+}

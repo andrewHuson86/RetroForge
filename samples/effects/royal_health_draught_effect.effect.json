@@ -1,0 +1,35 @@
+{
+  "format": "retroforge.asset",
+  "format_version": 1,
+  "asset": {
+    "id": "013a2e96-a9d7-5615-b5fc-f19b78fbf081",
+    "kind": "effect_definition",
+    "schema_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "display_name": "Royal Health Draught Effect",
+    "description": "Immediate beneficial health restoration associated with Royal Health Draught.",
+    "dependencies": [],
+    "effect": {
+      "timing": "immediate",
+      "polarity": "beneficial",
+      "stacking": "reject",
+      "duration_ms": 0,
+      "interval_ms": 0,
+      "max_stacks": 1,
+      "dispellable": true,
+      "group": "consumable_healing",
+      "modifiers": {},
+      "actions": [
+        {
+          "phase": "apply",
+          "type": "health",
+          "name": "",
+          "amount": 100
+        }
+      ]
+    }
+  }
+}

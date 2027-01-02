@@ -1678,3 +1678,20 @@ dummy video driver, using a temporary hook that was not committed.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks, sanitizers,
 GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 import and remove in the editor
+
+**Branch:** phase-20-1-editor-import-remove
+
+**Done:** `Session::import_media` and `Session::remove_asset` wrap asset
+operations; the editor adds File > Import PNG... and Remove asset... in the
+Inspector. Updated contracts, capability registry, AI docs and manual checks;
+1 test added.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** built (resumed after command time limits); CTest
+passed 472/472. The editor opened a copy of `samples` with the dummy video
+driver and ran until stopped after 3 s.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks (the new menu item,
+button and dialogs were never clicked or seen), sanitizers, GitHub Actions.

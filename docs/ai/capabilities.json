@@ -83,7 +83,8 @@
    "description"
   ],
   "limitations": [
-   "Cannot create, delete or import assets.",
+   "Imports only PNG textures; cannot create other assets.",
+   "Import and removal need saved changes, cannot be undone and clear the undo history.",
    "Previews only textures, sprites and animation frames.",
    "The default font lacks many non-Latin characters.",
    "Does not watch files changed on disk; only refuses to overwrite them."

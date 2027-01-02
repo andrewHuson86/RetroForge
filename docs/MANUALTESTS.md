@@ -216,6 +216,11 @@ the copy's `asset.id` to any unused UUID, and reopen:
 - A filter that matches nothing says no duplicates match.
 - Open another project while a Kind is chosen that it lacks: Kind shows All kinds.
 
+Dependents (Phase 20.1), in the copy:
+- Selecting the Grass sprite shows Used by in the Inspector with `sprite: Grass`
+  (the tile). Clicking it selects the tile.
+- The tile's Used by lists the assets that depend on it, or says none does.
+
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
 - In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the

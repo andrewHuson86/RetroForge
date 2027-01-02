@@ -392,8 +392,14 @@ private:
                 editing_ |= ImGui::IsItemActive();
                 done |= ImGui::IsItemDeactivatedAfterEdit();
                 ImGui::SeparatorText("Dependencies");
-                const auto go_to = widgets::reference_list(
+                auto go_to = widgets::reference_list(
                     editor::reference_list(*session_.project(), *entry));
+                ImGui::SeparatorText("Used by");
+                const auto dependents = editor::dependent_list(*session_.project(), *entry);
+                if (dependents.empty()) ImGui::TextWrapped("No asset declares a dependency on this one.");
+                ImGui::PushID("dependents"); // Both lists number their rows from 0.
+                if (const auto clicked = widgets::reference_list(dependents)) go_to = clicked;
+                ImGui::PopID();
                 ImGui::Separator();
                 ImGui::BeginDisabled(!can_change_files());
                 if (ImGui::Button("Remove asset...")) {

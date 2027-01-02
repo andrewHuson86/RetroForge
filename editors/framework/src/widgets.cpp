@@ -86,6 +86,19 @@ std::vector<Reference> reference_list(const Project& project, const AssetEntry& 
     return result;
 }
 
+std::vector<Reference> dependent_list(const Project& project, const AssetEntry& entry) {
+    const auto id = entry.definition->id();
+    std::vector<Reference> result;
+    for (const auto& other : project.assets())
+        for (const auto& dependency : other.definition->metadata().dependencies)
+            if (dependency.asset_id == id) {
+                result.push_back({other.definition->id(), dependency.role,
+                    other.definition->metadata().display_name, ReferenceState::resolved});
+                break;
+            }
+    return result;
+}
+
 std::string issue_text(const Project* project, const core::ValidationMessage& issue) {
     std::string where = issue.file_path;
     if (where.empty() && issue.asset_id && project)

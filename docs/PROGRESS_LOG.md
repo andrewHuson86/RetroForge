@@ -1695,3 +1695,20 @@ driver and ran until stopped after 3 s.
 
 **Not run:** Release build, Windows/MSVC, manual GUI checks (the new menu item,
 button and dialogs were never clicked or seen), sanitizers, GitHub Actions.
+
+## 2027-01-01 — Phase 20.1 kind filter and duplicates in the editor
+
+**Branch:** phase-20-1-editor-filter-duplicates
+
+**Done:** The Assets panel has a Kind filter and a Duplicates only view. Added
+`asset_kinds`, `duplicate_groups` and `duplicate_choices` to the display-free
+widgets; 1 test added. Updated contracts and manual checks.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug, editor on, SDL console build
+with X11 and Wayland off:** built; CTest passed 465/473. The 8 failures also
+occur on unmodified `main` (`5179f55`). With the files that commit added moved
+aside, the same binaries passed 473/473. The Duplicates only view was checked in
+a dummy video driver screenshot, using a temporary hook that was not committed.
+
+**Not run:** Release build, Windows/MSVC, manual GUI checks (no clicking),
+sanitizers, GitHub Actions.

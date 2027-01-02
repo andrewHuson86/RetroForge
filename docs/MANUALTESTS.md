@@ -203,6 +203,19 @@ Import and remove (Phase 20.1), in the copy:
 - Removing the Grass sprite is refused: Log names the asset that depends on it.
 - With an unsaved change, Import PNG... and Remove asset... are disabled.
 
+Kind filter and duplicates (Phase 20.1), in the copy. First copy
+`tiles\\grass.sprite.json` to `tiles\\grass_copy.sprite.json`, change the ID in
+the copy's `asset.id` to any unused UUID, and reopen:
+- Kind lists All kinds and each kind in the project. Choosing `sprite` lists only
+  sprites, and the text filter narrows that further.
+- Duplicates only, with Kind `sprite` and filter `grass`, shows the two Grass
+  sprites under both Same name and kind and Same content. Clicking either entry
+  selects that file.
+- Rename one of them and press Tab: the Same name and kind group goes, Same
+  content stays. Undo brings the group back.
+- A filter that matches nothing says no duplicates match.
+- Open another project while a Kind is chosen that it lacks: Kind shows All kinds.
+
 Shared widgets (Phase 19.7). Before opening the copy, also copy
 `tests\data\terrain_blink.animation.json` into it.
 - In the copy, change the dependency `asset_id` in `tiles\grass.tile.json` to the

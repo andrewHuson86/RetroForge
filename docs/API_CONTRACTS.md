@@ -639,6 +639,11 @@ Contract, report format and codes: `docs/ai/VALIDATION.md`.
 
 ## Editor widgets (Phase 19.7, `editors/framework`, `widgets.hpp`)
 
+`asset_kinds` lists the kinds a project holds. `duplicate_groups` runs both
+functions under "Duplicate assets" over the project, including unsaved edits;
+`duplicate_choices` returns a whole group if any member passes the kind and text
+filters, otherwise nothing.
+
 Display-free widget logic: asset choices by kind, reference resolution, issue
 text, project folder check and sprite layout. `read_value`, `with_value` and
 `Session::set_value` read and replace an existing document value by JSON pointer
@@ -726,5 +731,5 @@ nothing and read no files.
 - `find_duplicate_content` groups assets whose documents hold the same JSON,
   ignoring `asset.id`, `asset.display_name` and `asset.description`. Member order
   and formatting do not matter; array order and unknown members do. Documents
-  without an `asset` object are ignored. Texture assets name no image file, so
-  textures with otherwise equal documents are grouped.
+  without an `asset` object are ignored. Image files are not compared: textures
+  naming different `texture.file` paths are not grouped, even if the images match.

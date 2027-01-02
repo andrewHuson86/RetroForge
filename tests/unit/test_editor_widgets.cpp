@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -190,4 +191,53 @@ TEST_CASE("the editor reports the same findings as asset operations", "[editor][
     const auto operations = editor::AssetOperations::open(temp.path);
     REQUIRE(operations);
     CHECK(shown.messages() == operations.value().validate().messages());
+}
+
+TEST_CASE("kind filter and duplicate groups", "[editor][widgets]") {
+    const TempProject temp;
+    // A copy of the grass sprite under another ID is a duplicate by name and content.
+    const auto copy_id = core::AssetId::generate().value();
+    std::ifstream file(temp.path / "tiles" / "grass.sprite.json", std::ios::binary);
+    std::string text{std::istreambuf_iterator<char>(file), {}};
+    const auto at = text.find(sprite.to_string());
+    REQUIRE(at != std::string::npos);
+    text.replace(at, sprite.to_string().size(), copy_id.to_string());
+    std::ofstream(temp.path / "tiles" / "grass_copy.sprite.json", std::ios::binary) << text;
+
+    auto opened = editor::Project::open(temp.path);
+    REQUIRE(opened);
+    auto& project = opened.value();
+
+    const auto kinds = editor::asset_kinds(project);
+    CHECK(std::is_sorted(kinds.begin(), kinds.end()));
+    CHECK(std::adjacent_find(kinds.begin(), kinds.end()) == kinds.end());
+    CHECK(std::count(kinds.begin(), kinds.end(), core::AssetKind::sprite) == 1);
+    CHECK(std::count(kinds.begin(), kinds.end(), core::AssetKind::event_definition) == 0);
+
+    // Only the groups holding the copy, whatever else the samples hold.
+    const auto copy_groups = [&] {
+        auto found = editor::duplicate_groups(project);
+        std::erase_if(found, [&](const editor::DuplicateGroup& group) {
+            return std::find(group.ids.begin(), group.ids.end(), copy_id) == group.ids.end();
+        });
+        return found;
+    };
+    const auto groups = copy_groups();
+    REQUIRE(groups.size() == 2);
+    CHECK_FALSE(groups[0].same_content);
+    CHECK(groups[1].same_content);
+    CHECK(editor::duplicate_choices(project, groups[0]).size() == 2);
+    // One matching member shows the whole group.
+    CHECK(editor::duplicate_choices(project, groups[0], std::nullopt, "grass_copy").size() == 2);
+    CHECK(editor::duplicate_choices(project, groups[0], core::AssetKind::sprite).size() == 2);
+    CHECK(editor::duplicate_choices(project, groups[0], core::AssetKind::tile).empty());
+    CHECK(editor::duplicate_choices(project, groups[0], std::nullopt, "mud").empty());
+
+    // Unsaved edits count.
+    const auto renamed = project.with_field(copy_id, editor::AssetField::display_name, "Other");
+    REQUIRE(renamed);
+    REQUIRE(project.replace_text(copy_id, renamed.value()));
+    const auto after = copy_groups();
+    REQUIRE(after.size() == 1);
+    CHECK(after[0].same_content);
 }

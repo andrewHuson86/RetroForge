@@ -1,11 +1,13 @@
 #include <retroforge/editor/widgets.hpp>
 
+#include <algorithm>
 #include <utility>
 
 #include <nlohmann/json.hpp>
 
 #include <retroforge/core/filesystem.hpp>
 #include <retroforge/core/texture_definition.hpp>
+#include <retroforge/editor/asset_duplicates.hpp>
 
 namespace retroforge::editor {
 namespace {
@@ -31,6 +33,38 @@ std::vector<AssetChoice> asset_choices(
             entry.relative_path});
     }
     return result;
+}
+
+std::vector<core::AssetKind> asset_kinds(const Project& project) {
+    std::vector<core::AssetKind> kinds;
+    for (const auto& entry : project.assets()) kinds.push_back(entry.definition->kind());
+    std::sort(kinds.begin(), kinds.end());
+    kinds.erase(std::unique(kinds.begin(), kinds.end()), kinds.end());
+    return kinds;
+}
+
+std::vector<DuplicateGroup> duplicate_groups(const Project& project) {
+    std::vector<AssetInfo> assets;
+    for (const auto& entry : project.assets())
+        assets.push_back({entry.definition->metadata(), entry.relative_path, entry.text, {}});
+    std::vector<DuplicateGroup> result;
+    for (auto& ids : find_duplicate_names(assets)) result.push_back({false, std::move(ids)});
+    for (auto& ids : find_duplicate_content(assets)) result.push_back({true, std::move(ids)});
+    return result;
+}
+
+std::vector<AssetChoice> duplicate_choices(const Project& project, const DuplicateGroup& group,
+    std::optional<core::AssetKind> kind, std::string_view filter) {
+    const auto contains = [&group](core::AssetId id) {
+        return std::find(group.ids.begin(), group.ids.end(), id) != group.ids.end();
+    };
+    const auto matching = asset_choices(project, kind, filter);
+    if (std::none_of(matching.begin(), matching.end(),
+            [&](const AssetChoice& choice) { return contains(choice.id); }))
+        return {};
+    auto members = asset_choices(project);
+    std::erase_if(members, [&](const AssetChoice& choice) { return !contains(choice.id); });
+    return members;
 }
 
 Reference resolve_reference(

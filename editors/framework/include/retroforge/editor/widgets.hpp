@@ -23,6 +23,22 @@ struct AssetChoice {
 [[nodiscard]] std::vector<AssetChoice> asset_choices(const Project& project,
     std::optional<core::AssetKind> kind = std::nullopt, std::string_view filter = {});
 
+// The kinds the project holds, each once, in enumeration order.
+[[nodiscard]] std::vector<core::AssetKind> asset_kinds(const Project& project);
+
+// Likely duplicates, including unsaved edits; see asset_duplicates.hpp.
+struct DuplicateGroup {
+    bool same_content{}; // Otherwise the same kind and name.
+    std::vector<core::AssetId> ids;
+};
+// Name groups first, then content groups. An asset can be in one of each.
+[[nodiscard]] std::vector<DuplicateGroup> duplicate_groups(const Project& project);
+// The group's members, or nothing if none passes the kind and text filters.
+// A group is never shown in part.
+[[nodiscard]] std::vector<AssetChoice> duplicate_choices(const Project& project,
+    const DuplicateGroup& group, std::optional<core::AssetKind> kind = std::nullopt,
+    std::string_view filter = {});
+
 enum class ReferenceState { resolved, missing, wrong_kind };
 struct Reference {
     core::AssetId id;

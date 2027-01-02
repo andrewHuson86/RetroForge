@@ -1729,3 +1729,17 @@ console build with X11 and Wayland off:** built; CTest passed 474/474 in both.
 
 **Not run:** Windows/MSVC, the new Inspector list on screen, other manual GUI
 checks, sanitizers, GitHub Actions.
+
+## Phase 20.2a sprite editing library
+
+**Branch:** phase-20-2a-sprite-editing
+
+**Done:** Split step 20.2. Added `sprite_editing.hpp` (grid region selection,
+integer-zoom mapping, PNG size, create and update sprite) with 4 tests. The
+editor screen and palette metadata move to `docs/prompts/phase-20-2b.md`. No
+runtime behaviour or data format changed.
+
+**Run on Ubuntu 24.04, GCC 13.3.0, Ninja, Debug and Release, editor on, SDL
+console build with X11 and Wayland off:** built; CTest passed 478/478 in both.
+
+**Not run:** Windows/MSVC, manual GUI checks, sanitizers, GitHub Actions.

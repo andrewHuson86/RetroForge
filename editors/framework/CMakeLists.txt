@@ -6,6 +6,7 @@ add_library(retroforge_editor_framework STATIC
     src/history.cpp
     src/project.cpp
     src/session.cpp
+    src/sprite_editing.cpp
     src/settings.cpp
     src/validation_workflow.cpp
     src/widgets.cpp

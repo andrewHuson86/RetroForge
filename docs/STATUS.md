@@ -1,11 +1,12 @@
 # Status
 
-- **Current task:** Phase 20.2 sprite editor (`docs/prompts/phase-20-2.md`)
+- **Current task:** Phase 20.2b sprite editor screen (`docs/prompts/phase-20-2b.md`)
 - **State:** not started.
-- **Last completed:** Phase 20.1 asset manager (checkpoint met; gaps under Known issues)
+- **Last completed:** Phase 20.2a sprite editing library (`sprite_editing.hpp`)
 - **Cross-cutting initiative:** AI agent readiness foundation documented in `docs/ai/`; follow-on capability schemas and tooling remain planned.
 
 ## Known issues
+- Sprite editing is library only; the editor has no sprite screen, and sprites have no palette metadata.
 - The asset manager cannot move or rename asset files, so "organize" in README 20.1 covers only names and descriptions.
 - Sample items name effects in `use.effect_ids` without declaring dependencies, so those effects show no dependents.
 - The sample collection has a second Iron Sword item and layout beside the older `samples/equipment/` files.

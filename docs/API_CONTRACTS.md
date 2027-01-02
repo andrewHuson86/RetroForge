@@ -661,6 +661,20 @@ The editor app decodes the PNG and draws it; that is not covered by CTest.
 Drawing is in `editors/app/src/widgets.hpp`. Animation preview uses the engine's
 `AnimationController`.
 
+## Sprite editing (Phase 20.2a, `editors/framework`, `sprite_editing.hpp`)
+
+Library functions for the sprite editor; no screen uses them yet.
+
+- `grid_region` returns the whole grid cells spanning two image pixels, or
+  nothing for a margin, spacing, partial cell or invalid grid.
+- `PixelView` maps between screen and image pixels at an integer zoom.
+- `texture_size` reads a texture's size from its PNG header; it is empty when
+  the texture names no image.
+- `create_sprite` and `update_sprite` write through `AssetOperations` and fail
+  with `sprite_source_outside_image` when the source leaves the image.
+  `update_sprite` replaces only the document's `sprite` object. Cropping is the
+  source rectangle; image files are not changed.
+
 ## Asset operations (Phase 19.3, `editors/framework`, `asset_operations.hpp`)
 
 `retroforge::editor::AssetOperations` is the library interface for asset work
